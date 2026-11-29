@@ -10,8 +10,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- ===== Sidebar (opens with the menu button) ===== -->
+  <!-- ===== Sidebar ===== -->
   <aside class="sidebar" id="sidebar" aria-label="Main menu">
     <div class="sidebar-top">
       <div class="sidebar-brand">
@@ -20,136 +19,146 @@
           <div class="sidebar-name">LIFE<span>LINE</span></div>
           <div class="sidebar-tag">— Your Blood. <span>Their Hope</span> —</div>
         </div>
-        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="sidebar-label">Staff Operations</div>
       <nav class="sidebar-nav">
-        <a class="nav-item" href="../dashboard/index.html">
-          <span class="material-symbols-outlined">dashboard</span> Dashboard
-        </a>
-        <a class="nav-item" href="../donation-records/index.html">
-          <span class="material-symbols-outlined">description</span> Donation Records
-        </a>
-        <a class="nav-item" href="../pending-reviews/index.html">
-          <span class="material-symbols-outlined">pending_actions</span> Pending Reviews
-        </a>
-        <a class="nav-item" href="../donation-drives/index.html">
-          <span class="material-symbols-outlined">event_available</span> Donation Drives
-        </a>
-        <a class="nav-item active" href="../facility-profile/index.html">
-          <span class="material-symbols-outlined">apartment</span> Facility Profile
-        </a>
+        <a class="nav-item" href="../dashboard/index.html"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+        <a class="nav-item" href="../donation-records/index.html"><span class="material-symbols-outlined">description</span>Donation Records</a>
+        <a class="nav-item" href="../pending-reviews/index.html"><span class="material-symbols-outlined">pending_actions</span>Pending Reviews</a>
+        <a class="nav-item" href="../donation-drives/index.html"><span class="material-symbols-outlined">event_available</span>Donation Drives</a>
+        <a class="nav-item active" href="../facility-profile/index.html"><span class="material-symbols-outlined">apartment</span>Facility Profile</a>
       </nav>
     </div>
     <div class="sidebar-bottom">
-      <a class="nav-item logout" href="../../login/index.html">
-        <span class="material-symbols-outlined">logout</span> Log Out
-      </a>
+      <a class="nav-item logout" id="logoutBtn" href="../../login/index.html"><span class="material-symbols-outlined">logout</span>Log Out</a>
     </div>
   </aside>
   <div class="overlay" id="overlay"></div>
 
   <!-- ===== Top bar ===== -->
   <header class="topbar">
-    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-    <div class="crumbs">
-      <span class="crumb-bar"></span>
-      <span>Staff Portal /</span>
-      <strong>Facility Profile</strong>
-    </div>
-    <label class="search top">
-      <span class="material-symbols-outlined">search</span>
-      <input type="search" placeholder="Search donation slots...">
-    </label>
-    <button class="icon-btn bell" type="button" aria-label="Notifications">
-      <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot"></span>
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
+    <div class="crumbs"><span class="crumb-bar"></span><span>Staff Portal /</span><strong>Facility Profile</strong></div>
+    <label class="search top"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search donation slots..."></label>
+    <button class="icon-btn bell" type="button" aria-label="Notifications"><span class="material-symbols-outlined">notifications</span><span class="bell-dot"></span></button>
     <a class="user-pill" href="../facility-profile/index.html">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
-      <span>
-        <span class="user-name">Dr. Aris Catadman</span>
-        <span class="user-type">Chief Pathologist</span>
-      </span>
+      <span><span class="user-name" id="navStaffName">Dr. Aris Catadman</span><span class="user-type">Chief Pathologist</span></span>
     </a>
   </header>
 
   <main class="page">
     <div class="container">
-
-      <div class="page-head">
-        <div><h1>Facility Profile &amp; Clinical Operations</h1><p>Facility operational status, active phlebotomy beds, cold-chain telemetry, and staff shift roster.</p></div>
-        <div class="actions"><button class="btn btn-light" type="button"><span class="material-symbols-outlined">download</span> Export Clinic Report</button><button class="btn btn-primary" type="button"><span class="material-symbols-outlined">save</span> Save Profile Changes</button></div>
-      </div>
-
-      <section class="alert">
-        <div class="alert-left"><span class="alert-icon" style="background:#fff;color:var(--red-bright)"><span class="material-symbols-outlined">emergency</span></span><div><b>Urgent Call: O-Negative Cryo Demand Alert</b> <span class="pill pill-red">PRIORITY HIGH</span><p>Regional Level 1 Trauma request received from Vicente Sotto Memorial. Beds 1–2 prioritized for immediate intake.</p></div></div>
-        <span class="pill pill-red">Dispatch Queue: 4 Units</span>
+      <section class="page-head">
+        <div>
+          <h1>Facility Profile &amp; Clinical Operations</h1>
+          <p>Authorized phlebotomy stations, cold-chain telemetry reserves, active regulatory credentials, and clinical staff directorship.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-light" type="button"><span class="material-symbols-outlined">download</span>Export Clinic Report</button>
+          <button class="btn btn-primary" type="button"><span class="material-symbols-outlined">save</span>Save Profile Changes</button>
+        </div>
       </section>
 
-      <div class="profile-grid">
-        <section class="card flush">
-          <div class="card-head"><div><h2>St. Jude Regional Blood Bank</h2><span class="green small"><b><span class="material-symbols-outlined">verified</span> ACCREDITED CENTER</b></span></div><button class="icon-btn" type="button" aria-label="Edit"><span class="material-symbols-outlined">edit</span></button></div>
-          <div class="kv"><span class="label">DOH License &amp; Regulatory ID</span><div class="row"><strong><code>DOH-BB-CEB-00063</code></strong><span class="pill pill-green">Active • Valid Dec 2026</span></div></div>
-          <div class="kv"><span class="label">Facility Address</span><strong>Banilad Gov. Cuenco Ave, Cebu City, 6000, Central Visayas</strong></div>
-          <div class="kv"><span class="label">Hotline</span><strong>+63 (032) 416-2020</strong><small>Dispatch Ext 104 / 108</small></div>
-          <div class="kv"><span class="label">Operating Hours</span><strong>Mon - Sat: 07:00 AM - 07:00 PM</strong><small class="green">Emergency Transfusion On-Call 24/7</small></div>
-          <div class="kv" style="background:none;border:0;padding:0"><span class="label">Clinical &amp; Administrative Leads</span></div>
-          <div class="kv"><div class="person"><span class="ini ">AV</span><div><b>Dr. Anthony Villamor, MD</b><small>Lead Medical Director • Pathology</small></div></div></div>
-          <div class="kv" style="margin-bottom:24px"><div class="person"><span class="ini red">MR</span><div><b>Maria Elena Ramos, RN, RMT</b><small>Chief Phlebotomist / Lab Manager</small></div></div></div>
-        </section>
-        <div>
-          <section class="card flush">
-            <div class="card-head"><h2 class="with-icon"><span class="material-symbols-outlined red">ac_unit</span> Cold Storage Telemetry</h2><span class="pill ">Live Sensors Active</span></div>
-            <div class="tele">
-              <div><span class="label">Whole Blood</span><b>340 <small>/ 500 units</small></b><div class="bar"><span style="width: 68%"></span></div><small class="green"><b>68% Capacity • Optimal Surplus</b></small></div>
-              <div><span class="label">PRBC Cells</span><b>180 <small>units</small></b><small>Target: 2°C – 6°C</small><br><small class="green"><b>● 4.1°C Stable</b></small></div>
-              <div><span class="label">FFP Vault A</span><b>88% <small>fill</small></b><small>Deep Cryo Freezer</small><br><small class="green"><b>● -30.4°C Vault</b></small></div>
-              <div><span class="label">Platelets</span><b style="font-size:20px">Agitator 1</b><small>Continuous Motion</small><br><small class="green"><b>● 22.0°C Rocking</b></small></div>
+      <section class="fp-grid">
+        <!-- Facility details -->
+        <article class="card pad fp-facility">
+          <div class="fp-top">
+            <div class="fp-id">
+              <span class="fp-ico"><span class="material-symbols-outlined">medical_services</span></span>
+              <div>
+                <div class="fp-status"><span class="pill pill-green"><span class="dot"></span>Active Center</span><span class="fp-code">CEB-BBNK-01</span></div>
+                <h2>St. Jude Regional Medical Center</h2>
+                <p class="fp-type">Level 3 General Hospital • Dedicated Blood Bank &amp; Transfusion Node</p>
+              </div>
             </div>
-          </section>
-          <section class="card flush">
-            <div class="card-head"><div><h2>Phlebotomy Station Grid</h2><p>4 clinical phlebotomy stations • Real-time telemetry</p></div><div class="chips"><span class="pill ">All (4)</span><span class="pill pill-red">Occupied (1)</span><span class="pill pill-amber">Sanitizing (1)</span><span class="pill pill-gray">Available (2)</span></div></div>
-            <div class="beds">
-        <div class="bed"><div class="bed-top"><b>Bed 01</b><span class="pill pill-red">Occupied</span></div><b>Donor #441 <span class="pill pill-red">O+</span></b><span>Session: 12 mins elapsed</span><span>Collection Volume: <b class="red">450 / 500 mL (90%)</b></span><div class="bar"><span style="width: 90%"></span></div><div class="bed-foot"><span>Phleb: M. Ramos, RN</span><button class="btn btn-sm btn-light" type="button">Telemetry</button></div></div>
-        <div class="bed"><div class="bed-top"><b>Bed 02</b><span class="pill pill-amber">Sanitizing</span></div><b>Post-Donation Sterilization</b><span>Surface disinfection &amp; line flush protocol</span><span>Sterilization Cycle: <b>ETA 3 mins remaining</b></span><div class="bar"><span style="width: 60%"></span></div><div class="bed-foot"><span>Tech: A. Calo</span><button class="btn btn-sm btn-light" type="button">Mark Ready</button></div></div>
-        <div class="bed"><div class="bed-top"><b>Bed 03</b><span class="pill pill-gray">Available</span></div><b>Ready for Intake</b><span>Station prepped &amp; calibrated at 09:12 AM</span><span>Waiting Donors: <b class="red">3 in Priority Queue</b></span><div class="bar"><span style="width: 0%"></span></div><div class="bed-foot"><span>Triage Cleared</span><button class="btn btn-sm btn-primary" type="button">Assign Donor</button></div></div>
-        <div class="bed"><div class="bed-top"><b>Bed 04</b><span class="pill pill-gray">Available</span></div><b>Ready for Intake</b><span>Station prepped &amp; sanitized at 09:30 AM</span><span>Next Slot: <b>10:15 AM (Appt #892)</b></span><div class="bar"><span style="width: 0%"></span></div><div class="bed-foot"><span>Supplies Ready</span><button class="btn btn-sm btn-primary" type="button">Assign Donor</button></div></div>
-            </div>
-          </section>
-        </div>
-      </div>
+            <button class="fp-edit" type="button" aria-label="Edit facility"><span class="material-symbols-outlined">edit</span></button>
+          </div>
 
-      <section class="card flush">
-        <div class="card-head"><div><h2>On-Duty Staff &amp; Shift Roster</h2><p>6 active clinical practitioners assigned to current station shift.</p></div><button class="btn btn-sm" style="background:#FEF2F2;color:var(--red-bright)" type="button"><span class="material-symbols-outlined">add</span> Assign New Staff Shift</button></div>
-        <div class="table-wrap"><table class="table"><thead><tr><th>Staff Member</th><th>Badge ID</th><th>Clinical Role</th><th>Current Shift</th><th>Assignment</th><th class=right>Status</th></tr></thead><tbody>
-<tr><td><div class="person"><span class="ini red">MR</span><b>Maria Elena Ramos</b></div></td><td><code>STJ-PHL-008</code></td><td>Head Phlebotomist, RN</td><td>07:00 - 15:00</td><td><span class="pill ">Station 1 &amp; 2 Lead</span></td><td class="right"><span class="pill pill-green">Active On Floor</span></td></tr>
-<tr><td><div class="person"><span class="ini ">JM</span><b>Joshua Morales</b></div></td><td><code>STJ-PHL-024</code></td><td>Phlebotomist, RMT</td><td>07:00 - 15:00</td><td><span class="pill ">Station 5</span></td><td class="right"><span class="pill pill-green">Active On Floor</span></td></tr>
-<tr><td><div class="person"><span class="ini ">AC</span><b>Althea Calo</b></div></td><td><code>STJ-MED-012</code></td><td>Sanitation &amp; Lab Tech</td><td>07:00 - 15:00</td><td><span class="pill ">Station 2 Prep</span></td><td class="right"><span class="pill pill-amber">Sterilizing</span></td></tr>
-<tr><td><div class="person"><span class="ini ">RG</span><b>Rafael Gomez</b></div></td><td><code>STJ-ENG-003</code></td><td>Biomedical Engineer</td><td>08:00 - 16:00</td><td><span class="pill ">Station 8 Calibration</span></td><td class="right"><span class="pill pill-gray">In Maintenance</span></td></tr>
-<tr><td><div class="person"><span class="ini red">SL</span><b>Dr. Sarah Lin</b></div></td><td><code>STJ-DOC-002</code></td><td>Clinical Supervisor, MD</td><td>07:00 - 15:00</td><td><span class="pill ">Triage &amp; Clearance</span></td><td class="right"><span class="pill pill-green">Consulting</span></td></tr>
-<tr><td><div class="person"><span class="ini ">BN</span><b>Bernadette Neri</b></div></td><td><code>STJ-LOG-019</code></td><td>Cold Chain Officer</td><td>15:00 - 23:00</td><td><span class="pill ">Cryo Vault &amp; Logistics</span></td><td class="right"><span class="pill ">Shift Starts 15:00</span></td></tr>
-</tbody></table></div>
+          <div class="fp-license">
+            <span><span class="material-symbols-outlined green">verified_user</span><b>DOH-BB-CEB-00063</b> ISBT-128 Verified</span>
+            <span>Valid thru <b>Dec 2026</b></span>
+          </div>
+          <div class="fp-info"><span class="material-symbols-outlined">location_on</span><div><b>Facility Location</b><p>Gov. M. Cuenco Ave, Banilad, Cebu City, 6000, Central Visayas</p></div></div>
+          <div class="fp-two">
+            <div class="fp-info"><span class="material-symbols-outlined">call</span><div><b>Hotline &amp; Dispatch</b><p>+63 (032) 416-2020</p><small>Ext. 104 / 108</small></div></div>
+            <div class="fp-info"><span class="material-symbols-outlined">mail</span><div><b>Intake Email</b><p>intake@stjudeblood.ph</p><small>24/7 Monitoring</small></div></div>
+          </div>
+          <div class="fp-info"><span class="material-symbols-outlined green">schedule</span><div><b>Operating Hours</b><p>24/7 Transfusion &amp; Emergency Dispatch</p><small>Outpatient Donor Intake: 07:00 AM – 07:00 PM (Daily)</small></div></div>
+          <div class="fp-director">
+            <span class="ini red">AC</span>
+            <div><b>Dr. Aris Catadman</b><small>Chief Pathologist &amp; Registered Lead Administrator</small></div>
+            <span class="fp-lead">Lead Admin</span>
+          </div>
+        </article>
+
+        <!-- Live inventory -->
+        <article class="card pad fp-inventory">
+          <div class="fp-inv-head">
+            <div>
+              <h2>Live Blood Reserve Inventory by Type <span class="fp-ml">450 mL / unit</span></h2>
+              <p>Automated cold-chain telemetry fed from lab barcode intake, ISBT-128 scans, and bedside dispatches.</p>
+            </div>
+            <span class="live"><span class="dot"></span>Updated 4m ago</span>
+          </div>
+          <div class="fp-inv-grid" id="invGrid"></div>
+          <div class="fp-inv-foot">
+            <div class="fp-legend">
+              <span><i class="safe"></i>Safe (&gt;50%)</span><span><i class="low"></i>Low (30–50%)</span><span><i class="crit"></i>Critical (&lt;30%)</span>
+            </div>
+            <span class="fp-buffer"><span class="material-symbols-outlined">info</span>Buffer: Min 30 days clinical consumption</span>
+          </div>
+        </article>
       </section>
     </div>
   </main>
 
-  <script src="../../supabaseClient.js"></script>
   <script>
-    // Sidebar open / close
+    // Sidebar open / close (same as the staff dashboard)
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
-
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
     }
-
     menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
     document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
-  </script>
 
+    // Blood inventory (replace with database values later). Status comes from % of target.
+    const INVENTORY = [
+      { type: 'O-',  name: 'O Negative',  note: '(Universal)',  units: 14, target: 60, buffer: 35, label: 'Critical Shortage' },
+      { type: 'O+',  name: 'O Positive',  note: '(Common)',     units: 52, target: 60, buffer: 40, label: 'Optimal Reserve' },
+      { type: 'A-',  name: 'A Negative',  note: '',             units: 22, target: 50, buffer: 30, label: 'Low Reserve' },
+      { type: 'A+',  name: 'A Positive',  note: '',             units: 42, target: 50, buffer: 30, label: 'Normal Reserve' },
+      { type: 'B-',  name: 'B Negative',  note: '',             units: 8,  target: 40, buffer: 20, label: 'Critical Shortage' },
+      { type: 'B+',  name: 'B Positive',  note: '',             units: 34, target: 45, buffer: 25, label: 'Normal Reserve' },
+      { type: 'AB-', name: 'AB Negative', note: '(Rare)',       units: 9,  target: 25, buffer: 15, label: 'Low Reserve' },
+      { type: 'AB+', name: 'AB Positive', note: '(Recipient)',  units: 21, target: 25, buffer: 15, label: 'Optimal Reserve' }
+    ];
+    const ICONS = { crit: 'warning', low: 'trending_down', safe: 'check_circle' };
+    document.getElementById('invGrid').innerHTML = INVENTORY.map(b => {
+      const pct = Math.round(b.units / b.target * 100);
+      const s = pct < 30 ? 'crit' : pct <= 50 ? 'low' : 'safe';
+      return `
+        <div class="fp-blood ${s}">
+          <div class="fp-blood-top">
+            <div class="fp-blood-id">
+              <span class="fp-type-badge">${b.type}</span>
+              <div><b>${b.name} <em>${b.note}</em></b><span class="fp-state"><span class="material-symbols-outlined">${ICONS[s]}</span>${b.label}</span></div>
+            </div>
+            <div class="fp-qty"><strong>${b.units}</strong><span> / ${b.target} U</span><small>${(b.units * 450).toLocaleString()} mL</small></div>
+          </div>
+          <div class="fp-bar"><span style="width:${pct}%"></span></div>
+          <div class="fp-blood-foot"><span>Safe buffer: ${b.buffer} Units</span><b>${pct}% of target</b></div>
+        </div>`;
+    }).join('');
+  </script>
 </body>
 </html>
