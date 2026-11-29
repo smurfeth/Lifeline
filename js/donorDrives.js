@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // 2. Populate Topbar User Pill & Hero Eligibility Status (replaces "Marcus Vance" placeholder)
+  // 2. Populate Topbar User Pill & Hero Eligibility Status
   const { data: profile } = await supabase
     .from('profiles')
     .select('*')
@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }`;
   }
 
-  // 3. Locate the drives container in your existing HTML (works with any grid/list wrapper below .hero)
+  // 3. Locate the drives container in your HTML
   const drivesContainer =
     document.getElementById('drivesList') ||
     document.getElementById('drivesGrid') ||
@@ -66,7 +66,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const hospitalMap = {};
     (hospitals || []).forEach((h) => { hospitalMap[h.id] = h; });
 
-    // Show Published/Ongoing drives (or all if status column isn't set)
     allDrives = (drives || [])
       .filter((d) => !d.status || ['published', 'ongoing', 'active'].includes(d.status.toLowerCase()))
       .map((d) => ({
@@ -118,7 +117,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const venue = drive.location || drive.hospital_location;
         const slots = drive.slots_available ?? drive.max_capacity ?? 50;
 
-        // Pass drive_id, hospital_id, and date into submit-donation/index.html
         const params = new URLSearchParams();
         params.set('drive_id', drive.id);
         if (drive.hospital_id) params.set('hospital_id', drive.hospital_id);
