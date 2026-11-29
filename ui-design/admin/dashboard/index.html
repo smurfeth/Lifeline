@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin Operations Dashboard – Lifeline Admin</title>
+  <title>Dashboard – Lifeline Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
@@ -20,12 +20,17 @@
           <div class="sidebar-name">LIFE<span>LINE</span></div>
           <div class="sidebar-tag">— Your Blood. <span>Their Hope</span> —</div>
         </div>
-        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
+          <span class="material-symbols-outlined">close</span>
+        </button>
       </div>
-
+      <div class="sidebar-label">Admin Operations</div>
       <nav class="sidebar-nav">
         <a class="nav-item active" href="../dashboard/index.html">
           <span class="material-symbols-outlined">dashboard</span> Dashboard
+        </a>
+        <a class="nav-item" href="../account-approvals/index.html">
+          <span class="material-symbols-outlined">how_to_reg</span> Account Approvals
         </a>
         <a class="nav-item" href="../hospitals-blood-banks/index.html">
           <span class="material-symbols-outlined">local_hospital</span> Hospitals &amp; Blood Banks
@@ -35,7 +40,6 @@
         </a>
       </nav>
     </div>
-
     <div class="sidebar-bottom">
       <a class="nav-item logout" href="../../login/index.html">
         <span class="material-symbols-outlined">logout</span> Log Out
@@ -46,167 +50,84 @@
 
   <!-- ===== Top bar ===== -->
   <header class="topbar">
-    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
     <div class="crumbs">
       <span class="crumb-bar"></span>
       <span>Admin Portal /</span>
       <strong>Dashboard</strong>
     </div>
-
-    <label class="search">
+    <label class="search top">
       <span class="material-symbols-outlined">search</span>
       <input type="search" placeholder="Search facilities, blood drives, hospitals...">
     </label>
-
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
       <span class="bell-dot"></span>
     </button>
-
-    <div class="admin-chip">
-      <span class="avatar"><span class="material-symbols-outlined">person</span></span>
-      <span><b>System Administrator</b><small>Root Ops</small></span>
-    </div>
+    <a class="user-pill" href="#">
+      <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
+      <span>
+        <span class="user-name">System Administrator</span>
+        <span class="user-type">Root Ops</span>
+      </span>
+    </a>
   </header>
 
   <main class="page">
-    <section class="page-head">
-      <div>
-        <p class="eyebrow"><span class="material-symbols-outlined">shield</span> CENTRAL ADMINISTRATIVE AUTHORITY</p>
-        <h1>Admin Operations Dashboard</h1>
-        <p class="lead">Overview of registered clinical facilities, scheduled blood drives, and network logistics across all healthcare sectors.</p>
-      </div>
-      <div class="head-actions">
-        <a class="btn btn-white-border" href="../hospitals-blood-banks/index.html#add-facility"><span class="material-symbols-outlined">add</span> Register Hospital / Blood Bank</a>
-        <a class="btn btn-red" href="../donation-drives/index.html"><span class="material-symbols-outlined">add</span> Schedule Blood Drive</a>
-      </div>
-    </section>
+    <div class="container">
 
-    <section class="kpis">
-      <article class="card kpi">
-        <div class="kpi-top"><span class="label">REGISTERED FACILITIES</span><span class="stat-ico c-blush"><span class="material-symbols-outlined">domain</span></span></div>
-        <div class="kpi-num"><b>42</b><span class="red">Active</span></div>
-        <p class="kpi-sub">Active Partner Network</p>
-        <div class="kpi-foot"><span class="kpi-note"><span class="dot"></span>All 42 accredited</span><span class="material-symbols-outlined">verified</span></div>
-      </article>
-      <article class="card kpi">
-        <div class="kpi-top"><span class="label">SCHEDULED DRIVES</span><span class="stat-ico c-rose"><span class="material-symbols-outlined">event</span></span></div>
-        <div class="kpi-num"><b>18</b><span class="">Drives</span></div>
-        <p class="kpi-sub">This Quarter</p>
-        <div class="kpi-foot"><span class="kpi-note"><span class="material-symbols-outlined red">event_available</span>4 drives this week</span><span class="pill pill-rose">On Track</span></div>
-      </article>
-      <article class="card kpi">
-        <div class="kpi-top"><span class="label">REGIONAL INVENTORY</span><span class="stat-ico c-blush"><span class="material-symbols-outlined">bloodtype</span></span></div>
-        <div class="kpi-num"><b>1,420</b><span class="slate">Units</span></div>
-        <p class="kpi-sub">Cold Chain Optimal</p>
-        <div class="kpi-foot"><span class="kpi-note"><span class="dot"></span><span class="red">O- Critical: 42 Units</span></span><span class="pill pill-tint">9.4 Days</span></div>
-      </article>
-      <article class="card kpi">
-        <div class="kpi-top"><span class="label">SYSTEM DISPATCHES</span><span class="stat-ico c-tint"><span class="material-symbols-outlined">local_shipping</span></span></div>
-        <div class="kpi-num"><b>28</b><span class="red">Active</span></div>
-        <p class="kpi-sub">Emergency Logistics</p>
-        <div class="kpi-foot"><span class="kpi-note"><span class="material-symbols-outlined">navigation</span>GPS En Route: 12</span><span class="pill pill-blush">100% Monitored</span></div>
-      </article>
-    </section>
+      <div class="page-head">
+        <div><h1 style="font-size:32px;line-height:40px;color:#263238">Admin Operations Dashboard</h1><p>Comprehensive oversight of network facilities, active drives, staff accreditations, donation throughput, and real-time system logs.</p></div>
+      </div>
 
-    <section class="panels">
-      <article class="card panel">
-        <div class="panel-head">
-          <div><h2>Registered Facilities Overview</h2><p>Quick monitoring of recently added or active partner institutions.</p></div>
-          <a class="link-red" href="../hospitals-blood-banks/index.html">View All 42 Facilities <span class="material-symbols-outlined">arrow_forward</span></a>
+      <section class="stats three">
+        <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Total Registered Donors</span><span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">group</span></span></div><div class="num" id="kpiDonors">0<span class="tag green">Live</span></div><p>Active Regional Donor Base</p></article>
+        <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Hospitals &amp; Blood Banks</span><span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">local_hospital</span></span></div><div class="num" id="kpiFacilities">0<span class="tag red">Accredited</span></div><p>Network Certified Facilities</p></article>
+        <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Active Donation Drives</span><span class="item-icon red" style="width:36px;height:36px"><span class="material-symbols-outlined">bloodtype</span></span></div><div class="num red" id="kpiActiveDrives">0<span class="tag ">Live Ops</span></div><p>Field &amp; Mobile Ops Active</p></article>
+        <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Upcoming Donation Drives</span><span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">event</span></span></div><div class="num" id="kpiUpcomingDrives">0<span class="tag sand">Scheduled</span></div><p>Published Pipeline</p></article>
+        <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Pending Approvals</span><span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">how_to_reg</span></span></div><div class="num" id="kpiPendingStaff">0<span class="tag red">Staff Accounts</span></div><p>Requiring ID &amp; License Verification</p></article>
+        <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Completed Donations</span><span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">water_drop</span></span></div><div class="num" id="kpiCompletedDonations">0<span class="tag sand">Units</span></div><p>Network Cumulative Tally</p></article>
+      </section>
+
+      <section class="card chart-card">
+        <div class="sec-head"><div><h2>Donation Activity &amp; Collection Trends</h2><p>Verified blood units collected across affiliated hospital donor hubs and mobile collegiate units.</p></div>
+          <div class="tabs"><button class="tab" type="button">This Week</button><button class="tab active" type="button">This Month</button><button class="tab" type="button">This Year</button></div></div>
+        <div class="chart-sum"><div class="big" id="chartTotalBig">0 <small>units this month</small></div>
+          <div class="legend" id="chartLegend"><span><i style="background:#E53935"></i>Whole Blood (0)</span><span><i style="background:#263238"></i>Platelets / Apheresis (0)</span></div>
+          <small class="small" style="color:#546E7A;font-weight:500" id="chartTargetText">Supabase Live Analytics</small></div>
+        <div class="chart">
+          <div class="y-axis" id="chartYAxis"><span>100</span><span>75</span><span>50</span><span>25</span></div>
+          <div class="plot" id="chartPlot"></div>
+          <div class="x-axis" id="chartXAxis"></div>
         </div>
-        <ul class="rows">
-          <li class="row">
-            <span class="row-ico"><span class="material-symbols-outlined">domain</span></span>
-            <div class="row-main">
-              <div class="row-title"><h3>St. Jude Regional Blood Bank</h3><span class="tag tag-tint">Blood Bank</span></div>
-              <p class="row-meta"><span class="material-symbols-outlined">location_on</span>Central Visayas<s>•</s><span class="material-symbols-outlined">phone</span>+63 (032) 416-2020</p>
-            </div>
-            <div class="row-actions"><span class="pill pill-white"><span class="dot"></span>Active</span><a class="btn btn-sm btn-dark" href="../hospitals-blood-banks/index.html">Manage</a></div>
-          </li>
-          <li class="row">
-            <span class="row-ico"><span class="material-symbols-outlined">local_hospital</span></span>
-            <div class="row-main">
-              <div class="row-title"><h3>Cebu Doctors' University Hospital</h3><span class="tag tag-tint">Level 3 Hospital</span></div>
-              <p class="row-meta"><span class="material-symbols-outlined">location_on</span>Banilad Sector<s>•</s><span class="material-symbols-outlined">bed</span>12 Transfusion Beds</p>
-            </div>
-            <div class="row-actions"><span class="pill pill-white"><span class="dot"></span>Active</span><a class="btn btn-sm btn-dark" href="../hospitals-blood-banks/index.html">Manage</a></div>
-          </li>
-          <li class="row">
-            <span class="row-ico"><span class="material-symbols-outlined">emergency</span></span>
-            <div class="row-main">
-              <div class="row-title"><h3>Vicente Sotto Memorial Medical Center</h3><span class="tag tag-red">Regional Apex Center</span></div>
-              <p class="row-meta"><span class="material-symbols-outlined">location_on</span>B. Rodriguez St.<s>•</s><span class="material-symbols-outlined">airline_seat_flat</span>24 Dedicated ICU Beds</p>
-            </div>
-            <div class="row-actions"><span class="pill pill-rose"><span class="dot"></span>High Demand</span><a class="btn btn-sm btn-red" href="../donation-drives/index.html">Dispatch</a></div>
-          </li>
-          <li class="row">
-            <span class="row-ico"><span class="material-symbols-outlined">ac_unit</span></span>
-            <div class="row-main">
-              <div class="row-title"><h3>Red Cross Regional Logistics Hub</h3><span class="tag tag-tint">Cold Storage Hub</span></div>
-              <p class="row-meta"><span class="material-symbols-outlined">location_on</span>Subangdaku District<s>•</s><span class="material-symbols-outlined">thermostat</span>-24°C Plasma Cryo</p>
-            </div>
-            <div class="row-actions"><span class="pill pill-white"><span class="dot"></span>Active</span><a class="btn btn-sm btn-dark" href="../hospitals-blood-banks/index.html">Manage</a></div>
-          </li>
-        </ul>
-        <div class="panel-foot"><span>Showing 4 of 42 active regional sites</span><span class="live"><span class="dot"></span>Encrypted Cold-Chain Feeds Online</span></div>
-      </article>
+      </section>
 
-      <article class="card panel">
-        <div class="panel-head">
-          <div><h2>Upcoming Scheduled Donation Drives</h2><p>Next field drives and collegiate mobile campaigns.</p></div>
-          <a class="link-red" href="../donation-drives/index.html">Manage All 18 Drives <span class="material-symbols-outlined">arrow_forward</span></a>
-        </div>
-        <ul class="rows">
-          <li class="row">
-            <div class="datebox"><small>NOV</small><b>25</b></div>
-            <div class="row-main">
-              <div class="row-title"><h3>Metro University Blood Crusade 2024</h3><span class="tag tag-blush">Target: 200 Units</span></div>
-              <p class="row-meta"><span class="material-symbols-outlined">location_on</span>Student Gym Hall B<s>•</s><span class="material-symbols-outlined red">check_circle</span><span class="strong">Staffed &amp; Confirmed</span></p>
-            </div>
-            <div class="row-actions"><a class="btn btn-sm btn-white" href="../donation-drives/index.html">Details</a><a class="btn btn-sm btn-dark" href="../donation-drives/index.html">Edit</a></div>
-          </li>
-          <li class="row">
-            <div class="datebox"><small>DEC</small><b>02</b></div>
-            <div class="row-main">
-              <div class="row-title"><h3>Civic Center Holiday Drive</h3><span class="tag tag-blush">Target: 150 Units</span></div>
-              <p class="row-meta"><span class="material-symbols-outlined">location_on</span>Downtown Plaza Ballroom<s>•</s><span class="material-symbols-outlined">schedule</span><span class="">Scheduled</span></p>
-            </div>
-            <div class="row-actions"><a class="btn btn-sm btn-white" href="../donation-drives/index.html">Details</a><a class="btn btn-sm btn-dark" href="../donation-drives/index.html">Edit</a></div>
-          </li>
-          <li class="row">
-            <div class="datebox"><small>DEC</small><b>08</b></div>
-            <div class="row-main">
-              <div class="row-title"><h3>Silicon Valley Tech Park Mobile Unit</h3><span class="tag tag-blush">Target: 120 Units</span></div>
-              <p class="row-meta"><span class="material-symbols-outlined">location_on</span>Courtyard Building 4<s>•</s><span class="material-symbols-outlined">schedule</span><span class="">Planning Stage</span></p>
-            </div>
-            <div class="row-actions"><a class="btn btn-sm btn-white" href="../donation-drives/index.html">Details</a><a class="btn btn-sm btn-dark" href="../donation-drives/index.html">Edit</a></div>
-          </li>
-          <li class="row">
-            <div class="datebox"><small>DEC</small><b>14</b></div>
-            <div class="row-main">
-              <div class="row-title"><h3>Eastside Medical Community Drive</h3><span class="tag tag-blush">Target: 100 Units</span></div>
-              <p class="row-meta"><span class="material-symbols-outlined">location_on</span>Cultural Center Hall<s>•</s><span class="material-symbols-outlined">schedule</span><span class="">Scheduled</span></p>
-            </div>
-            <div class="row-actions"><a class="btn btn-sm btn-white" href="../donation-drives/index.html">Details</a><a class="btn btn-sm btn-dark" href="../donation-drives/index.html">Edit</a></div>
-          </li>
-        </ul>
-        <div class="panel-foot"><span>Showing next 4 upcoming campaigns</span><span class="red strong">570 Target Units Combined</span></div>
-      </article>
-    </section>
+      <section class="sec-card">
+        <div class="sec-head"><div><h2>Recent &amp; Ongoing Donation Drives</h2><p>Field campaigns, mobile bloodbuses, and collegiate drives managed across the central network.</p></div><a class="link-red" href="../donation-drives/index.html" id="viewAllDrivesLink">View All Drives →</a></div>
+        <div class="table-wrap"><table class="table plain"><thead><tr><th>Donation Drive Name</th><th>Host Facility</th><th>Event Date</th><th style="text-align:center">Registered Donors</th><th>Status</th><th class="right">Action</th></tr></thead><tbody id="adminDashDrivesBody">
+          <tr><td colspan="6" style="text-align:center;padding:24px;color:#546E7A;">Loading donation drives from Supabase...</td></tr>
+        </tbody></table></div>
+      </section>
 
-    <section class="card toolbar">
-      <div class="toolbar-id">
-        <span class="stat-ico c-blush big"><span class="material-symbols-outlined">admin_panel_settings</span></span>
-        <div><h2>Administrative Orchestration Toolbar</h2><p>Immediate system routines, compliance audits, and priority network triggers.</p></div>
+      <div class="grid-2">
+        <section class="sec-card">
+          <div class="sec-head"><div><h2>Pending Account Approvals <span class="badge-count" id="dashPendingBadge">0</span></h2><p>Healthcare practitioner credentials awaiting administrative certification.</p></div><a class="link-red" href="../account-approvals/index.html">Batch Review</a></div>
+          <div class="aitems" id="dashPendingList">
+            <div style="padding:18px;text-align:center;color:#546E7A;font-size:13px;">Loading staff approvals from Supabase...</div>
+          </div>
+          <div class="sec-foot"><span id="dashPendingFoot">Showing 0 pending verification</span><a class="link-red" href="../account-approvals/index.html">View All Approvals →</a></div>
+        </section>
+        <section class="sec-card">
+          <div class="sec-head"><div><h2>Facility Accreditation Status <span class="tag crit" id="dashAlertTag">0 Alerts</span></h2><p>Registered hospital &amp; blood bank nodes from Supabase.</p></div><a class="link-red" href="../hospitals-blood-banks/index.html" style="color:#263238">Manage Facilities</a></div>
+          <div class="aitems" id="dashFacilityList">
+            <div style="padding:18px;text-align:center;color:#546E7A;font-size:13px;">Loading facilities from Supabase...</div>
+          </div>
+          <div class="sec-foot"><span id="dashFacilityFoot">0 facilities registered</span><b style="color:#263238" id="dashComplianceRate">—</b></div>
+        </section>
       </div>
-      <div class="toolbar-actions">
-        <a class="btn btn-tint" href="#"><span class="material-symbols-outlined">history</span> System Audit Log</a>
-        <a class="btn btn-tint" href="#"><span class="material-symbols-outlined">download</span> Download Monthly Network Manifest</a>
-        <a class="btn btn-rose" href="#"><span class="dot"></span><span class="material-symbols-outlined">bloodtype</span> Emergency Blood Re-allocation</a>
-      </div>
-    </section>
+    </div>
   </main>
 
   <script src="../../supabaseClient.js"></script>
@@ -225,15 +146,305 @@
     document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
 
-    // Wire logout
-    document.addEventListener('DOMContentLoaded', () => {
-      const logoutBtn = document.querySelector('.nav-item.logout');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          signOutUser();
+    async function fetchSupabaseTable(tableQuery) {
+      if (typeof SUPABASE_URL === 'undefined') return [];
+      const token = localStorage.getItem('lifeline_token');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${tableQuery}`, {
+          headers: getHeaders(token)
         });
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        console.warn(`Supabase query notice (${tableQuery}):`, e);
+        return [];
       }
+    }
+
+    function buildSmoothPath(points) {
+      if (points.length === 0) return '';
+      if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+      let d = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i];
+        const p1 = points[i + 1];
+        const cx = (p0.x + p1.x) / 2;
+        d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+      }
+      return d;
+    }
+
+    function renderAnalyticsChart(records, rangeLabel) {
+      const plot = document.getElementById('chartPlot');
+      const xAxis = document.getElementById('chartXAxis');
+      const yAxis = document.getElementById('chartYAxis');
+      const bigEl = document.getElementById('chartTotalBig');
+      const legendEl = document.getElementById('chartLegend');
+      if (!plot || !xAxis) return;
+
+      const completed = records.filter(r =>
+        r.status && (r.status.toLowerCase() === 'completed' || r.status.toLowerCase() === 'done')
+      );
+
+      // Determine buckets based on timeframe
+      const now = new Date();
+      let buckets = [];
+      if (rangeLabel === 'This Week') {
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const key = d.toISOString().split('T')[0];
+          buckets.push({
+            key,
+            label: i === 0 ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' }),
+            isToday: i === 0,
+            whole: 0,
+            platelets: 0
+          });
+        }
+      } else if (rangeLabel === 'This Year') {
+        for (let i = 11; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          buckets.push({
+            key,
+            label: d.toLocaleDateString('en-US', { month: 'short' }),
+            isToday: i === 0,
+            whole: 0,
+            platelets: 0
+          });
+        }
+      } else {
+        // This Month: 14 daily buckets ending Today
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const key = d.toISOString().split('T')[0];
+          buckets.push({
+            key,
+            label: i === 0 ? 'Today' : (i % 3 === 0 ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''),
+            isToday: i === 0,
+            whole: 0,
+            platelets: 0
+          });
+        }
+      }
+
+      completed.forEach(r => {
+        const rawDate = (r.scheduled_date || r.created_at || '').slice(0, rangeLabel === 'This Year' ? 7 : 10);
+        const b = buckets.find(x => x.key === rawDate);
+        if (b) {
+          const isPlt = (r.notes || '').toLowerCase().includes('platelet') || (r.notes || '').toLowerCase().includes('apheresis');
+          if (isPlt) b.platelets += 1;
+          else b.whole += 1;
+        }
+      });
+
+      const totals = buckets.map(b => b.whole + b.platelets);
+      const totalAll = totals.reduce((a, b) => a + b, 0);
+      const totalWhole = buckets.reduce((a, b) => a + b.whole, 0);
+      const totalPlt = buckets.reduce((a, b) => a + b.platelets, 0);
+      const maxVal = Math.max(4, ...totals);
+      const scaleMax = Math.ceil(maxVal / 4) * 4;
+
+      if (yAxis) {
+        yAxis.innerHTML = `<span>${scaleMax}</span><span>${Math.round(scaleMax * 0.75)}</span><span>${Math.round(scaleMax * 0.5)}</span><span>${Math.round(scaleMax * 0.25)}</span>`;
+      }
+
+      const rangeSuffix = rangeLabel === 'This Week' ? 'units this week' : rangeLabel === 'This Year' ? 'units this year' : 'units this month';
+      if (bigEl) bigEl.innerHTML = `${totalAll.toLocaleString()} <small>${rangeSuffix}</small>`;
+      if (legendEl) legendEl.innerHTML = `<span><i style="background:#E53935"></i>Whole Blood (${totalWhole})</span><span><i style="background:#263238"></i>Platelets / Apheresis (${totalPlt})</span>`;
+
+      let peakIdx = 0;
+      totals.forEach((v, idx) => { if (v > totals[peakIdx]) peakIdx = idx; });
+
+      plot.innerHTML = buckets.map((b, idx) => {
+        const tot = b.whole + b.platelets;
+        const tPx = tot === 0 ? 8 : Math.max(14, Math.round((tot / scaleMax) * 180));
+        const vPx = tot === 0 ? 0 : Math.round((b.whole / tot) * tPx);
+        const isPeak = tot > 0 && idx === peakIdx;
+        return `<div class="day ${isPeak ? 'peak' : ''}" data-peak="${tot} Unit${tot === 1 ? '' : 's'} Peak" style="--t:${tPx}px;--v:${vPx}px"><i></i></div>`;
+      }).join('');
+
+      xAxis.innerHTML = buckets.map(b => `<span class="${b.isToday ? 'today' : ''}">${b.label}</span>`).join('');
+
+      // Overlay smooth SVG trendline matching the uploaded design
+      const svgW = 1000;
+      const svgH = 200;
+      const stepX = svgW / buckets.length;
+      const pts = totals.map((tot, idx) => {
+        const barH = tot === 0 ? 8 : Math.max(14, Math.round((tot / scaleMax) * 180));
+        return {
+          x: Math.round(stepX * idx + stepX / 2),
+          y: svgH - barH
+        };
+      });
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('class', 'trend-svg');
+      svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+      svg.setAttribute('preserveAspectRatio', 'none');
+
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', buildSmoothPath(pts));
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', '#263238');
+      path.setAttribute('stroke-width', '3');
+      path.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(path);
+
+      if (totals[peakIdx] > 0) {
+        const peakCircle = document.createElementNS(svgNS, 'circle');
+        peakCircle.setAttribute('cx', pts[peakIdx].x);
+        peakCircle.setAttribute('cy', pts[peakIdx].y);
+        peakCircle.setAttribute('r', '7');
+        peakCircle.setAttribute('fill', '#E53935');
+        peakCircle.setAttribute('stroke', '#FFFFFF');
+        peakCircle.setAttribute('stroke-width', '3');
+        svg.appendChild(peakCircle);
+      }
+
+      const lastPt = pts[pts.length - 1];
+      if (lastPt) {
+        const todayDot = document.createElementNS(svgNS, 'circle');
+        todayDot.setAttribute('cx', lastPt.x);
+        todayDot.setAttribute('cy', lastPt.y);
+        todayDot.setAttribute('r', '4');
+        todayDot.setAttribute('fill', '#263238');
+        todayDot.setAttribute('stroke', '#FFFFFF');
+        todayDot.setAttribute('stroke-width', '2');
+        svg.appendChild(todayDot);
+      }
+
+      plot.appendChild(svg);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.querySelector('.nav-item.logout')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (typeof signOutUser === 'function') signOutUser();
+        else window.location.href = '../../login/index.html';
+      });
+
+      // Query real Supabase tables in parallel
+      const [profiles, donationRecords, dbDrives, dbFacilities] = await Promise.all([
+        fetchSupabaseTable('profiles?select=*'),
+        fetchSupabaseTable('donation_records?select=*&order=scheduled_date.desc'),
+        fetchSupabaseTable('donation_drives?select=*'),
+        fetchSupabaseTable('facilities?select=*')
+      ]);
+
+      const donors = profiles.filter(p => !p.role || p.role.toLowerCase() === 'donor');
+      const staffProfiles = profiles.filter(p => p.role && p.role.toLowerCase() === 'staff');
+      const localApprovals = JSON.parse(localStorage.getItem('lifeline_staff_approvals') || '[]');
+      const localDrives = JSON.parse(localStorage.getItem('lifeline_drives') || '[]');
+      const localFacilities = JSON.parse(localStorage.getItem('lifeline_admin_facilities') || '[]');
+
+      const allDrives = dbDrives.length > 0 ? dbDrives : localDrives;
+      const allFacilities = dbFacilities.length > 0 ? dbFacilities : localFacilities;
+      const completedRecords = donationRecords.filter(r =>
+        r.status && (r.status.toLowerCase() === 'completed' || r.status.toLowerCase() === 'done')
+      );
+
+      // 1. Update KPIs from real Supabase counts
+      document.getElementById('kpiDonors').innerHTML = `${donors.length}<span class="tag green">Supabase</span>`;
+      document.getElementById('kpiFacilities').innerHTML = `${allFacilities.length}<span class="tag red">Accredited</span>`;
+      const activeDrivesCount = allDrives.filter(d => (d.status || '').toLowerCase() === 'ongoing').length;
+      const upcomingDrivesCount = allDrives.filter(d => (d.status || '').toLowerCase() === 'published').length;
+      document.getElementById('kpiActiveDrives').innerHTML = `${activeDrivesCount}<span class="tag ">Live Ops</span>`;
+      document.getElementById('kpiUpcomingDrives').innerHTML = `${upcomingDrivesCount}<span class="tag sand">Scheduled</span>`;
+
+      const pendingStaffList = localApprovals.length > 0
+        ? localApprovals.filter(a => a.status === 'Pending' || a.status === 'Flagged')
+        : staffProfiles;
+      document.getElementById('kpiPendingStaff').innerHTML = `${pendingStaffList.length}<span class="tag red">Staff Accounts</span>`;
+      document.getElementById('kpiCompletedDonations').innerHTML = `${completedRecords.length}<span class="tag sand">Units</span>`;
+
+      // 2. Render Analytics Chart with smooth SVG trendline
+      let activeRange = 'This Month';
+      renderAnalyticsChart(donationRecords, activeRange);
+      document.querySelectorAll('.chart-card .tabs .tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.chart-card .tabs .tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          activeRange = tab.textContent.trim();
+          renderAnalyticsChart(donationRecords, activeRange);
+        });
+      });
+
+      // 3. Render Recent & Ongoing Donation Drives
+      const drivesBody = document.getElementById('adminDashDrivesBody');
+      const viewAllLink = document.getElementById('viewAllDrivesLink');
+      if (viewAllLink) viewAllLink.textContent = `View All ${allDrives.length} Drives →`;
+      if (drivesBody) {
+        if (allDrives.length === 0) {
+          drivesBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#546E7A;">No donation drives found in Supabase yet.</td></tr>`;
+        } else {
+          drivesBody.innerHTML = allDrives.slice(0, 5).map(d => {
+            const st = d.status || 'Published';
+            const cls = st === 'Ongoing' ? 'live' : st === 'Completed' ? 'done' : st === 'Cancelled' ? 'cancel' : '';
+            return `
+              <tr>
+                <td><div class="cell-name"><span class="item-icon ${st === 'Ongoing' ? 'red' : ''}"><span class="material-symbols-outlined">bloodtype</span></span><div><b>${d.title}</b><small>${d.venue || d.address || '—'}</small></div></div></td>
+                <td style="font-size:12px;font-weight:500">${d.facility_name || d.facility || '—'}</td>
+                <td style="font-size:12px;color:#546E7A">${d.event_date || d.eventDate || 'TBD'}</td>
+                <td style="text-align:center"><b style="font-size:12px;color:#263238">Target: ${d.target_donors || d.targetDonors || 0}</b><small style="color:#00695C;font-size:11px;text-align:center">Max: ${d.max_capacity || d.maxCapacity || 0}</small></td>
+                <td><span class="pill pill-state ${cls}">${st}</span></td>
+                <td class="right"><a class="btn-inspect ${st === 'Ongoing' ? 'dark' : ''}" href="../donation-drives/index.html">Inspect Details</a></td>
+              </tr>`;
+          }).join('');
+        }
+      }
+
+      // 4. Render Pending Account Approvals preview
+      document.getElementById('dashPendingBadge').textContent = pendingStaffList.length;
+      const pendingContainer = document.getElementById('dashPendingList');
+      if (pendingStaffList.length === 0) {
+        pendingContainer.innerHTML = `<div style="padding:18px;text-align:center;color:#546E7A;font-size:13px;">No pending staff approvals in Supabase.</div>`;
+        document.getElementById('dashPendingFoot').textContent = '0 pending verification';
+      } else {
+        pendingContainer.innerHTML = pendingStaffList.slice(0, 3).map(s => {
+          const name = s.name || s.full_name || 'Staff Applicant';
+          const ini = name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+          return `
+            <div class="aitem">
+              <div class="who">
+                <span class="avatar red">${ini}</span>
+                <div><b>${name}</b> <span class="tag sand">${s.role || 'Clinical Staff'}</span><small>${s.facility || s.address || 'Registered Facility'}</small></div>
+              </div>
+              <a class="btn-xs" href="../account-approvals/index.html">Review Account</a>
+            </div>`;
+        }).join('');
+        document.getElementById('dashPendingFoot').textContent = `Showing ${Math.min(3, pendingStaffList.length)} of ${pendingStaffList.length} pending verification`;
+      }
+
+      // 5. Render Facility Accreditation Status
+      const facContainer = document.getElementById('dashFacilityList');
+      document.getElementById('dashFacilityFoot').textContent = `${allFacilities.length} facilities registered`;
+      document.getElementById('dashComplianceRate').textContent = allFacilities.length > 0 ? '100% Active' : '—';
+      if (allFacilities.length === 0) {
+        facContainer.innerHTML = `<div style="padding:18px;text-align:center;color:#546E7A;font-size:13px;">No facilities registered yet. Add one in Hospitals &amp; Blood Banks.</div>`;
+      } else {
+        facContainer.innerHTML = allFacilities.slice(0, 3).map(f => `
+          <div class="aitem">
+            <div class="who">
+              <span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">verified</span></span>
+              <div><b>${f.name}</b> <span class="tag green">${f.status || 'Active'}</span><small>${f.license || 'Accredited'} &bull; ${f.city || ''}</small></div>
+            </div>
+            <a class="btn-xs light" href="../hospitals-blood-banks/index.html">Manage</a>
+          </div>`).join('');
+      }
+
+      // Topbar search filter
+      const topSearch = document.querySelector('.topbar .search input');
+      topSearch?.addEventListener('input', () => {
+        const q = topSearch.value.trim().toLowerCase();
+        document.querySelectorAll('#adminDashDrivesBody tr').forEach(tr => {
+          tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
     });
   </script>
 
