@@ -703,3 +703,181 @@ async function initUniversalNotifications() {
 document.addEventListener('DOMContentLoaded', () => {
   initUniversalNotifications();
 });
+
+// -------------------------------------------------------------
+// Admin Portal Functions (Drives, Staff Approvals, Activity Feed)
+// -------------------------------------------------------------
+
+/**
+ * Fetch all donation drives from Supabase
+ */
+async function getDonationDrives() {
+  const token = localStorage.getItem('lifeline_token');
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?select=*&order=drive_date.asc`, {
+      headers: getHeaders(token)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return await res.json();
+  } catch (err) {
+    console.error('Error fetching donation_drives:', err);
+    return [];
+  }
+}
+
+/**
+ * Insert a new donation drive into Supabase
+ */
+async function createDonationDrive(drive) {
+  const token = localStorage.getItem('lifeline_token');
+  if (!token) return { error: { message: 'Not authenticated' } };
+
+  const payload = {
+    title: drive.title,
+    host_name: drive.host_name,
+    drive_date: drive.drive_date,
+    operating_hours: drive.operating_hours || '08:00 AM – 04:00 PM',
+    location: drive.location,
+    venue_details: drive.venue_details || '',
+    target_units: Number(drive.target_units) || 100,
+    registered_donors: 0,
+    assigned_fleet: drive.assigned_fleet || 'Mobile Team Alpha',
+    status: drive.status || 'Scheduled'
+  };
+  if (drive.hospital_id) payload.hospital_id = drive.hospital_id;
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives`, {
+      method: 'POST',
+      headers: Object.assign({}, getHeaders(token), { 'Prefer': 'return=representation' }),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) return { error: { message: data.message || JSON.stringify(data) } };
+    return { data: Array.isArray(data) ? data[0] : data, error: null };
+  } catch (err) {
+    return { error: err };
+  }
+}
+
+/**
+ * Delete a donation drive by ID
+ */
+async function deleteDonationDrive(driveId) {
+  const token = localStorage.getItem('lifeline_token');
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?id=eq.${driveId}`, {
+      method: 'DELETE',
+      headers: getHeaders(token)
+    });
+    return { success: res.ok };
+  } catch (err) {
+    return { success: false, error: err };
+  }
+}
+
+/**
+ * Fetch all staff accounts for Admin approval queue
+ */
+async function getStaffApprovals() {
+  const token = localStorage.getItem('lifeline_token');
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?role=eq.staff&select=*&order=created_at.desc`, {
+      headers: getHeaders(token)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return await res.json();
+  } catch (err) {
+    console.error('Error fetching staff approvals:', err);
+    return [];
+  }
+}
+
+/**
+ * Approve, Flag, or Reject a staff account and assign an approval code
+ */
+async function updateStaffApproval(staffId, approvalStatus, staffCode = null) {
+  const token = localStorage.getItem('lifeline_token');
+  if (!token) return { error: { message: 'Not authenticated' } };
+
+  const payload = { approval_status: approvalStatus };
+  if (staffCode) payload.staff_code = staffCode;
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${staffId}`, {
+      method: 'PATCH',
+      headers: Object.assign({}, getHeaders(token), { 'Prefer': 'return=representation' }),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) return { error: { message: data.message || JSON.stringify(data) } };
+    return { data: Array.isArray(data) ? data[0] : data, error: null };
+  } catch (err) {
+    return { error: err };
+  }
+}
+
+/**
+ * Build live Admin Recent Activities Feed + Dashboard Overview Data
+ */
+async function getAdminDashboardOverview() {
+  const token = localStorage.getItem('lifeline_token');
+  const headers = getHeaders(token);
+
+  const [drivesRes, profilesRes, recordsRes, hospitalsRes] = await Promise.all([
+    fetch(`${SUPABASE_URL}/rest/v1/donation_drives?select=*&order=created_at.desc&limit=10`, { headers }),
+    fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*&order=created_at.desc&limit=10`, { headers }),
+    fetch(`${SUPABASE_URL}/rest/v1/donation_records?select=*&order=created_at.desc&limit=10`, { headers }),
+    fetch(`${SUPABASE_URL}/rest/v1/hospitals?select=*&order=created_at.desc&limit=10`, { headers })
+  ]);
+
+  const drives = drivesRes.ok ? await drivesRes.json() : [];
+  const profiles = profilesRes.ok ? await profilesRes.json() : [];
+  const records = recordsRes.ok ? await recordsRes.json() : [];
+  const hospitals = hospitalsRes.ok ? await hospitalsRes.json() : [];
+
+  const activities = [];
+
+  records.forEach(r => {
+    activities.push({
+      icon: 'bloodtype',
+      title: `Donation Record ${r.record_code || 'Submission'} (${r.blood_type || 'Blood'})`,
+      detail: `${r.facility_name || 'Partner Blood Bank'} • Status: ${r.status || 'Pending'}`,
+      badge: r.status || 'Pending',
+      created_at: r.created_at
+    });
+  });
+
+  profiles.forEach(p => {
+    const isStaff = p.role === 'staff';
+    activities.push({
+      icon: isStaff ? 'medical_services' : 'person_add',
+      title: `${isStaff ? 'Staff' : 'Donor'} Registered: ${p.full_name || 'New User'}`,
+      detail: isStaff
+        ? `${p.professional_role || 'Clinical Staff'} • Status: ${p.approval_status || 'Pending'}`
+        : `Blood Group: ${p.blood_group || 'Unset'} • ${p.address || 'Registered Account'}`,
+      badge: isStaff ? (p.approval_status || 'Pending') : 'Donor',
+      created_at: p.created_at
+    });
+  });
+
+  drives.forEach(d => {
+    activities.push({
+      icon: 'event_available',
+      title: `Blood Drive Scheduled: ${d.title}`,
+      detail: `${d.location || 'TBD'} • Target: ${d.target_units || 100} units`,
+      badge: d.status || 'Scheduled',
+      created_at: d.created_at
+    });
+  });
+
+  activities.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+  return {
+    drives,
+    profiles,
+    records,
+    hospitals,
+    activities: activities.slice(0, 12)
+  };
+}
