@@ -80,36 +80,37 @@
 
       <div class="page-head">
         <div><h1 style="font-size:32px;line-height:40px;color:#181C1E">Donation Drives Directory &amp; Status Inspection</h1><p>Supervise, inspect operational details, and monitor the live lifecycle status of scheduled facility donation drives.</p></div>
-        <button class="btn btn-light" type="button"><span class="material-symbols-outlined">download</span> Export Drives Report (CSV / PDF)</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-light" type="button" id="exportDrivesBtn"><span class="material-symbols-outlined">download</span> Export Drives Report (CSV / PDF)</button>
+          <button class="btn btn-red" type="button" id="openCreateDriveBtn" style="background:#B7131A;color:#fff;border:none;padding:0 16px;height:40px;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><span class="material-symbols-outlined">add</span> Add Donation Drive</button>
+        </div>
       </div>
 
       <section class="stats">
-        <article class="dcard"><div><span class="label">Upcoming</span><div class="num">8 <small class="">Drives</small></div><div class="cap"><span class="material-symbols-outlined">calendar_clock</span> Not started yet • Scheduled</div></div><span class="ico "><span class="material-symbols-outlined">event</span></span></article>
-        <article class="dcard"><div><span class="label">Ongoing</span><div class="num">3 <small class="red">Active Drives</small></div><div class="cap"><i></i> Currently happening • Live intake</div></div><span class="ico red"><span class="material-symbols-outlined">sensors</span></span></article>
-        <article class="dcard"><div><span class="label">Completed</span><div class="num">42 <small class="">Drives</small></div><div class="cap"><span class="material-symbols-outlined">check_circle</span> Finished • Archived</div></div><span class="ico sand"><span class="material-symbols-outlined">task_alt</span></span></article>
-        <article class="dcard"><div><span class="label">Cancelled</span><div class="num">4 <small class="">Drives</small></div><div class="cap"><span class="material-symbols-outlined">cancel</span> Discontinued / Postponed</div></div><span class="ico gray"><span class="material-symbols-outlined">event_busy</span></span></article>
+        <article class="dcard"><div><span class="label">Upcoming</span><div class="num">0 <small class="">Drives</small></div><div class="cap"><span class="material-symbols-outlined">calendar_clock</span> Not started yet • Scheduled</div></div><span class="ico "><span class="material-symbols-outlined">event</span></span></article>
+        <article class="dcard"><div><span class="label">Ongoing</span><div class="num">0 <small class="red">Active Drives</small></div><div class="cap"><i></i> Currently happening • Live intake</div></div><span class="ico red"><span class="material-symbols-outlined">sensors</span></span></article>
+        <article class="dcard"><div><span class="label">Completed</span><div class="num">0 <small class="">Drives</small></div><div class="cap"><span class="material-symbols-outlined">check_circle</span> Finished • Archived</div></div><span class="ico sand"><span class="material-symbols-outlined">task_alt</span></span></article>
+        <article class="dcard"><div><span class="label">Cancelled</span><div class="num">0 <small class="">Drives</small></div><div class="cap"><span class="material-symbols-outlined">cancel</span> Discontinued / Postponed</div></div><span class="ico gray"><span class="material-symbols-outlined">event_busy</span></span></article>
       </section>
 
       <section class="d-tabs">
-        <div class="tabs"><button class="tab active" type="button">All Drives (57)</button><button class="tab" type="button"><span class="material-symbols-outlined">schedule</span> Upcoming (8)</button><button class="tab" type="button"><i></i> Ongoing (3)</button><button class="tab" type="button"><span class="material-symbols-outlined">check_circle</span> Completed (42)</button><button class="tab" type="button"><span class="material-symbols-outlined">cancel</span> Cancelled (4)</button></div>
+        <div class="tabs"><button class="tab active" type="button">All Drives (0)</button><button class="tab" type="button"><span class="material-symbols-outlined">schedule</span> Upcoming (0)</button><button class="tab" type="button"><i></i> Ongoing (0)</button><button class="tab" type="button"><span class="material-symbols-outlined">check_circle</span> Completed (0)</button><button class="tab" type="button"><span class="material-symbols-outlined">cancel</span> Cancelled (0)</button></div>
         <div class="d-filters"><label class="search"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search drive name, venue..."></label>
-          <select class="select" aria-label="Host"><option>Host: All Partners</option></select>
+          <select class="select" aria-label="Host"><option value="all">Host: All Partners</option></select>
           <select class="select" aria-label="Date"><option>Date: Next 30 Days</option><option>Past 30 Days</option><option>All Time</option></select></div>
       </section>
 
       <section class="card flush">
         <div class="table-wrap"><table class="table plain"><thead><tr><th>Donation Drive &amp; Host</th><th>Schedule &amp; Location</th><th>Donor Target &amp; Capacity</th><th>Drive Status</th><th class="right">Action</th></tr></thead><tbody>
-<tr class=""><td><div class="drive-name"><b>Metro University Blood Crusade 2024</b><div class="with-i"><span class="material-symbols-outlined">local_hospital</span> St. Jude Regional Blood Bank</div><small>Coordinator: Dr. Evelyn Vance</small></div></td><td><div class="sched"><div class="d"><span class="material-symbols-outlined">calendar_today</span> Nov 25, 2024</div><span>09:00 AM – 04:00 PM EST</span><span class="venue">Student Recreation Center, Bay A</span><span>University Campus, South Wing</span></div></td><td><div class="cap-box"><div class="l">200 Donors<small>Max: 250</small></div><div class="bar "><span style="width:80%"></span></div><small class="p">Prioritized: O-, B+</small></div></td><td class="state"><span class="pill pill-state ">Upcoming • Scheduled</span><small class="">Not started yet</small></td><td class="right"><a class="btn-inspect dark" href="#">Inspect Details</a></td></tr>
-<tr class="live"><td><div class="drive-name"><b>Cebu IT Park Quad Drive</b><div class="with-i"><span class="material-symbols-outlined">local_hospital</span> Central Blood Reserve</div><small>Coordinator: Elena Rostova</small></div></td><td><div class="sched"><div class="d"><span class="material-symbols-outlined">calendar_today</span> Today (Active Now)</div><span>08:00 AM – 06:00 PM EST</span><span class="venue">Tower 2 Concourse, Central Garden</span><span>Covered Plaza, Station A &amp; B</span></div></td><td><div class="cap-box"><div class="l">180 Donors<small>Max: 200</small></div><div class="bar red"><span style="width:90%"></span></div><small class="p">All Blood Types (Urgent O-)</small></div></td><td class="state"><span class="pill pill-state live">Ongoing • Live Now</span><small class="red">Currently happening</small></td><td class="right"><a class="btn-inspect " href="#">Inspect Details</a></td></tr>
-<tr class=""><td><div class="drive-name"><b>Silicon Valley Tech Park Mobile Unit</b><div class="with-i"><span class="material-symbols-outlined">local_hospital</span> Red Cross Mobile Logistics</div><small>Administrator: Marcus Ray</small></div></td><td><div class="sched"><div class="d"><span class="material-symbols-outlined">calendar_today</span> Nov 12, 2024</div><span>10:00 AM – 05:00 PM EST</span><span class="venue">Building 4 West Courtyard</span><span>Outdoor Canopy Area</span></div></td><td><div class="cap-box"><div class="l">120 Donors<small>Max: 150</small></div><div class="bar "><span style="width:80%"></span></div><small class="p">Prioritized: A+, O+</small></div></td><td class="state"><span class="pill pill-state done">Completed</span><small class="">Drive has finished</small></td><td class="right"><a class="btn-inspect " href="#">Inspect Details</a></td></tr>
-<tr class=""><td><div class="drive-name"><b>Civic Center Holiday Blood Drive</b><div class="with-i"><span class="material-symbols-outlined">local_hospital</span> City General Hospital</div><small>Coordinator: Dr. Marcus Ray</small></div></td><td><div class="sched"><div class="d"><span class="material-symbols-outlined">calendar_today</span> Dec 02, 2024</div><span>08:00 AM – 03:00 PM EST</span><span class="venue">Downtown Plaza, Grand Ballroom</span><span>Ground Floor, Bay Entrance</span></div></td><td><div class="cap-box"><div class="l">150 Donors<small>Max: 180</small></div><div class="bar "><span style="width:0%"></span></div><small class="p">All Blood Types</small></div></td><td class="state"><span class="pill pill-state cancel">Cancelled</span><small class="">Drive was cancelled</small></td><td class="right"><a class="btn-inspect " href="#">Inspect Details</a></td></tr>
-</tbody></table></div>
-        <div class="table-foot plain"><span>Showing <b>4</b> of <b>57</b> registered donation drives</span>
-          <div class="pager"><a class="page-btn" href="#" style="opacity:.5">‹ Previous</a><a class="page-btn" href="#" style="background:#263238;color:#fff">1</a><a class="page-btn" href="#">2</a><a class="page-btn" href="#">3</a><a class="page-btn" href="#">Next ›</a></div></div>
+          <tr><td colspan="5" style="text-align:center;padding:32px;color:#546067;">Loading donation drives from Supabase...</td></tr>
+        </tbody></table></div>
+        <div class="table-foot plain"><span>Loading donation drives...</span>
+          <div class="pager"><a class="page-btn" href="#" style="opacity:.5">‹ Previous</a><a class="page-btn" href="#" style="background:#263238;color:#fff">1</a><a class="page-btn" href="#">Next ›</a></div></div>
       </section>
     </div>
   </main>
 
+  <script src="../../supabaseClient.js"></script>
   <script>
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
@@ -120,20 +121,26 @@
     menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
     document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setSidebar(false); closeAdminDriveModal(); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setSidebar(false);
+        closeAdminDriveModal();
+        closeCreateDriveModal();
+      }
+    });
 
     // =========================================================================
-    // ADMIN DONATION DRIVES SUPERVISION (SUPABASE + LOCAL STORAGE)
+    // ADMIN DONATION DRIVES SUPERVISION & CREATION (SUPABASE + LOCAL STORAGE)
     // =========================================================================
     const DRIVES_KEY = 'lifeline_drives';
     let supabaseDrives = [];
 
     function getAdminDrives() {
       const localList = JSON.parse(localStorage.getItem(DRIVES_KEY) || '[]');
-      const seen = new Set(localList.map(d => d.id));
-      const merged = [...localList];
-      supabaseDrives.forEach(s => {
-        if (!seen.has(s.id)) merged.push(s);
+      const seen = new Set(supabaseDrives.map(d => String(d.id)));
+      const merged = [...supabaseDrives];
+      localList.forEach(l => {
+        if (!seen.has(String(l.id))) merged.push(l);
       });
       return merged;
     }
@@ -146,7 +153,7 @@
       if (typeof SUPABASE_URL === 'undefined') return;
       const token = localStorage.getItem('lifeline_token');
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?select=*`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?select=*&order=created_at.desc`, {
           headers: getHeaders(token)
         });
         if (res.ok) {
@@ -155,16 +162,16 @@
             supabaseDrives = rows.map(r => ({
               id: r.id,
               title: r.title,
-              facility: r.facility_name || r.facility || '—',
-              contactPerson: r.contact_person || 'Staff',
-              eventDate: r.event_date || r.eventDate,
-              startTime: r.start_time || r.startTime || '08:00',
-              endTime: r.end_time || r.endTime || '16:00',
-              venue: r.venue || '—',
+              facility: r.facility_name || r.facility || 'Partner Blood Center',
+              contactPerson: r.contact_person || 'Clinical Staff',
+              eventDate: r.event_date || r.drive_date || r.eventDate || 'TBD',
+              startTime: r.start_time || r.startTime || '08:00 AM',
+              endTime: r.end_time || r.endTime || '04:00 PM',
+              venue: r.venue || r.location || '—',
               address: r.address || '',
-              targetDonors: r.target_donors || 0,
-              maxCapacity: r.max_capacity || 0,
-              bloodTypes: r.blood_types || ['All'],
+              targetDonors: r.target_donors || 100,
+              maxCapacity: r.max_capacity || 120,
+              bloodTypes: Array.isArray(r.blood_types) ? r.blood_types : ['All'],
               status: r.status || 'Published'
             }));
           }
@@ -182,7 +189,178 @@
     const filterSearch = document.querySelector('.d-filters .search input');
     const hostSelect = document.querySelector('select[aria-label="Host"]');
     const driveTabBtns = document.querySelectorAll('.d-tabs .tabs .tab');
-    const exportBtn = document.querySelector('.page-head .btn-light');
+    const exportBtn = document.getElementById('exportDrivesBtn');
+
+    // Create Donation Drive Modal
+    const createDriveModal = document.createElement('div');
+    createDriveModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:460;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;';
+    createDriveModal.innerHTML = `
+      <div style="background:#fff;border-radius:16px;max-width:540px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #EFE6E3;background:#FBF2EE;">
+          <div>
+            <h2 style="font-size:17px;font-weight:700;color:#1E1B19;">Schedule New Donation Drive</h2>
+            <small style="color:#5B403D;">Publish a blood donation campaign directly to Supabase</small>
+          </div>
+          <button type="button" id="closeCdModal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#5B403D;">&times;</button>
+        </div>
+        <form id="createDriveForm" style="padding:20px 22px;display:flex;flex-direction:column;gap:12px;font-size:13px;max-height:80vh;overflow-y:auto;">
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Drive Title *</label>
+            <input type="text" id="cdTitle" placeholder="e.g. Cebu IT Park Blood Crusade" required style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Host Facility / Hospital *</label>
+              <input type="text" id="cdFacility" placeholder="e.g. St. Jude Regional Blood Bank" required style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Coordinator Name</label>
+              <input type="text" id="cdCoordinator" placeholder="e.g. Dr. Maria Santos" style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Event Date *</label>
+              <input type="date" id="cdDate" required style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Start Time</label>
+              <input type="text" id="cdStart" value="08:00 AM" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">End Time</label>
+              <input type="text" id="cdEnd" value="04:00 PM" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Venue / Location *</label>
+              <input type="text" id="cdVenue" placeholder="e.g. Ayala Center Concourse" required style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">City / Address</label>
+              <input type="text" id="cdAddress" placeholder="e.g. Cebu Business Park, Cebu City" style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Target Donors</label>
+              <input type="number" id="cdTarget" value="150" min="10" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Max Capacity</label>
+              <input type="number" id="cdMax" value="200" min="10" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Initial Status</label>
+              <select id="cdStatus" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;">
+                <option value="Published">Published (Upcoming)</option>
+                <option value="Ongoing">Ongoing (Live Now)</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Prioritized Blood Types (comma-separated)</label>
+            <input type="text" id="cdBloodTypes" value="All Blood Types" style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid #EFE6E3;">
+            <button type="button" class="btn btn-light" id="cancelCdModal">Cancel</button>
+            <button type="submit" id="submitCdBtn" style="background:#B7131A;color:#fff;padding:9px 18px;border-radius:8px;border:none;font-weight:600;cursor:pointer;">Publish Drive</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(createDriveModal);
+
+    function closeCreateDriveModal() { createDriveModal.style.display = 'none'; }
+    document.getElementById('openCreateDriveBtn')?.addEventListener('click', () => { createDriveModal.style.display = 'flex'; });
+    document.getElementById('closeCdModal').addEventListener('click', closeCreateDriveModal);
+    document.getElementById('cancelCdModal').addEventListener('click', closeCreateDriveModal);
+
+    document.getElementById('createDriveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submitCdBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+
+      const title = document.getElementById('cdTitle').value.trim();
+      const facility = document.getElementById('cdFacility').value.trim();
+      const contactPerson = document.getElementById('cdCoordinator').value.trim() || 'Clinical Staff';
+      const eventDate = document.getElementById('cdDate').value;
+      const startTime = document.getElementById('cdStart').value.trim() || '08:00 AM';
+      const endTime = document.getElementById('cdEnd').value.trim() || '04:00 PM';
+      const venue = document.getElementById('cdVenue').value.trim();
+      const address = document.getElementById('cdAddress').value.trim();
+      const targetDonors = Number(document.getElementById('cdTarget').value) || 100;
+      const maxCapacity = Number(document.getElementById('cdMax').value) || 120;
+      const status = document.getElementById('cdStatus').value;
+      const bloodTypes = document.getElementById('cdBloodTypes').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      const dbPayload = {
+        title,
+        facility_name: facility,
+        contact_person: contactPerson,
+        drive_date: eventDate,
+        event_date: eventDate,
+        start_time: startTime,
+        end_time: endTime,
+        location: venue,
+        venue,
+        address,
+        target_donors: targetDonors,
+        max_capacity: maxCapacity,
+        blood_types: bloodTypes.length ? bloodTypes : ['All'],
+        status
+      };
+
+      let savedToDb = false;
+      if (typeof SUPABASE_URL !== 'undefined') {
+        const token = localStorage.getItem('lifeline_token');
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives`, {
+            method: 'POST',
+            headers: Object.assign({}, getHeaders(token), { 'Prefer': 'return=representation' }),
+            body: JSON.stringify(dbPayload)
+          });
+          if (res.ok) {
+            savedToDb = true;
+          } else {
+            const errMsg = await res.text();
+            alert('Supabase error saving drive: ' + errMsg);
+          }
+        } catch (err) {
+          console.warn('Supabase drive insert error:', err);
+        }
+      }
+
+      if (!savedToDb) {
+        const localList = JSON.parse(localStorage.getItem(DRIVES_KEY) || '[]');
+        localList.unshift({
+          id: 'DRV-' + Date.now(),
+          title,
+          facility,
+          contactPerson,
+          eventDate,
+          startTime,
+          endTime,
+          venue,
+          address,
+          targetDonors,
+          maxCapacity,
+          bloodTypes,
+          status
+        });
+        saveAdminDrives(localList);
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Publish Drive';
+      e.target.reset();
+      closeCreateDriveModal();
+      await loadDrivesFromSupabase();
+      renderAdminDrives();
+    });
 
     // Inspect Modal
     const adminDriveModal = document.createElement('div');
@@ -216,7 +394,7 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid #EFE6E3;background:#FFFDFB;">
           <button type="button" class="btn btn-light" id="cancelAdModal">Cancel</button>
-          <button type="button" class="btn btn-dark" id="saveAdStatus" style="background:#263238;color:#fff;padding:8px 18px;border-radius:8px;border:none;font-weight:600;">Update Status</button>
+          <button type="button" class="btn btn-dark" id="saveAdStatus" style="background:#263238;color:#fff;padding:8px 18px;border-radius:8px;border:none;font-weight:600;cursor:pointer;">Update Status</button>
         </div>
       </div>
     `;
@@ -227,7 +405,7 @@
     document.getElementById('cancelAdModal').addEventListener('click', closeAdminDriveModal);
 
     window.inspectAdminDrive = function(id) {
-      const d = getAdminDrives().find(x => x.id === id);
+      const d = getAdminDrives().find(x => String(x.id) === String(id));
       if (!d) return;
       inspectingDriveId = id;
       document.getElementById('adModalTitle').textContent = d.title;
@@ -240,15 +418,30 @@
       adminDriveModal.style.display = 'flex';
     };
 
-    document.getElementById('saveAdStatus').addEventListener('click', () => {
+    document.getElementById('saveAdStatus').addEventListener('click', async () => {
       if (!inspectingDriveId) return;
-      const list = getAdminDrives();
-      const target = list.find(x => x.id === inspectingDriveId);
-      if (target) {
-        target.status = document.getElementById('adStatusSelect').value;
-        saveAdminDrives(list);
-        renderAdminDrives();
+      const newStatus = document.getElementById('adStatusSelect').value;
+
+      if (typeof SUPABASE_URL !== 'undefined') {
+        const token = localStorage.getItem('lifeline_token');
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?id=eq.${inspectingDriveId}`, {
+            method: 'PATCH',
+            headers: getHeaders(token),
+            body: JSON.stringify({ status: newStatus })
+          });
+        } catch (e) {
+          console.warn('Supabase status PATCH notice:', e);
+        }
       }
+
+      const list = getAdminDrives();
+      const target = list.find(x => String(x.id) === String(inspectingDriveId));
+      if (target) target.status = newStatus;
+      saveAdminDrives(list);
+
+      await loadDrivesFromSupabase();
+      renderAdminDrives();
       closeAdminDriveModal();
     });
 
@@ -259,7 +452,6 @@
       const completed = list.filter(d => d.status === 'Completed');
       const cancelled = list.filter(d => d.status === 'Cancelled');
 
-      // Populate Host filter once
       if (hostSelect) {
         const currentHost = hostSelect.value;
         const hosts = [...new Set(list.map(d => d.facility).filter(Boolean))];
@@ -267,7 +459,6 @@
         if (hosts.includes(currentHost)) hostSelect.value = currentHost;
       }
 
-      // KPIs
       const kpiNums = document.querySelectorAll('.stats .dcard .num');
       if (kpiNums.length >= 4) {
         kpiNums[0].innerHTML = `${upcoming.length} <small>Drives</small>`;
@@ -276,7 +467,6 @@
         kpiNums[3].innerHTML = `${cancelled.length} <small>Drives</small>`;
       }
 
-      // Tabs
       if (driveTabBtns.length >= 5) {
         driveTabBtns[0].textContent = `All Drives (${list.length})`;
         driveTabBtns[1].innerHTML = `<span class="material-symbols-outlined">schedule</span> Upcoming (${upcoming.length})`;
@@ -302,7 +492,7 @@
       if (footSpan) footSpan.innerHTML = `Showing <b>${filtered.length}</b> of <b>${list.length}</b> registered donation drives`;
 
       if (filtered.length === 0) {
-        drivesTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:#546067;">No donation drives match this filter.</td></tr>`;
+        drivesTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:#546067;">No donation drives found. Click <b>Add Donation Drive</b> to schedule one.</td></tr>`;
         return;
       }
 
