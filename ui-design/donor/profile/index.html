@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lifeline – Donor Profile</title>
+  <title>Donor Profile – Lifeline</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- ===== Sidebar (opens with the menu button) ===== -->
+  <!-- ===== Sidebar ===== -->
   <aside class="sidebar" id="sidebar" aria-label="Main menu">
     <div class="sidebar-top">
       <div class="sidebar-brand">
@@ -20,9 +19,13 @@
           <div class="sidebar-name">LIFE<span>LINE</span></div>
           <div class="sidebar-tag">— Your Blood. <span>Their Hope</span> —</div>
         </div>
-        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
       </div>
-
       <nav class="sidebar-nav">
         <a class="nav-item" href="../dashboard/index.html">
           <span class="material-symbols-outlined">dashboard</span> Dashboard
@@ -41,586 +44,145 @@
         </a>
       </nav>
     </div>
-
     <div class="sidebar-bottom">
-      <a class="nav-item logout" href="../../login/index.html">
+      <a class="nav-item logout" id="logoutBtn" href="../../login/index.html">
         <span class="material-symbols-outlined">logout</span> Log Out
       </a>
     </div>
   </aside>
   <div class="overlay" id="overlay"></div>
 
-
   <!-- ===== Top bar ===== -->
   <header class="topbar">
-    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
     <div class="crumbs">
       <span class="crumb-bar"></span>
       <span>Donor Portal /</span>
-      <strong>Profile</strong>
+      <strong>My Profile</strong>
     </div>
-
-    <label class="search">
-      <span class="material-symbols-outlined">search</span>
-      <input type="search" placeholder="Search donation slots...">
-    </label>
-
-    <button class="icon-btn bell" type="button" aria-label="Notifications" id="notifBtn">
-      <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot" id="bellDot"></span>
-    </button>
-
-    <!-- Notification Dropdown Panel -->
-    <div class="notif-panel" id="notifPanel" style="display:none;">
-      <div class="notif-header">
-        <h3>Notifications</h3>
-        <button type="button" id="markAllRead" class="notif-clear">Mark all read</button>
-      </div>
-      <div class="notif-list" id="notifList">
-        <p class="notif-empty">Loading notifications...</p>
-      </div>
-    </div>
-
-    <a class="user-pill" href="index.html">
+    <div style="flex:1;"></div>
+    <a class="user-pill" href="../profile/index.html">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
       <span>
-        <span class="user-name">Loading...</span>
-        <span class="user-type">Blood Type O+</span>
+        <span class="user-name" id="nav-donor-name">Loading...</span>
+        <span class="user-type" id="nav-blood-type">Blood Type —</span>
       </span>
     </a>
   </header>
 
   <main class="page">
-
-    <!-- PROFILE HEADER -->
-    <section class="card profile-head">
-      <div class="profile-id">
-        <div class="photo">
-          <img src="https://placehold.co/80x80" alt="Donor photo">
-          <span class="photo-check"><span class="material-symbols-outlined">check</span></span>
-        </div>
+    <div class="container" style="max-width: 960px; margin: 0 auto;">
+      <!-- Page Header -->
+      <div class="page-head" style="margin-bottom: 20px;">
         <div>
-          <div class="name-row">
-            <h1 id="profHeaderName">Loading...</h1>
-            <span class="pill pill-red" id="profHeaderBlood">Loading...</span>
-          </div>
-          <div class="meta">
-            <span>Donor ID: <b id="profHeaderId">Loading...</b></span><i class="sep"></i>
-            <span>Verified Voluntary Donor</span>
-          </div>
-          <div class="clearance"><img class="ico" src="../../assets/Icon%20Verified.png" alt="">Clinical Clearance Active</div>
+          <h1>Donor Profile &amp; Recognition</h1>
+          <p>Manage your contact information, verify your blood type, and view your donor milestone badge.</p>
         </div>
       </div>
-      <div class="actions">
-        <button class="btn btn-light" id="editProfileBtn"><span class="material-symbols-outlined">edit</span>Edit Profile</button>
-        <button class="btn btn-light"><span class="material-symbols-outlined">qr_code_2</span>QR Pass</button>
-        <button class="btn btn-red"><span class="material-symbols-outlined">download</span>Download Card</button>
-      </div>
-    </section>
 
-    <!-- STATS -->
-    <section class="stats">
-      <div class="card stat">
-        <div class="stat-label">Total Donations <img class="ico" src="../../assets/Icon%20Collected.png" alt=""></div>
-        <div class="stat-value" id="statDonations">0 Completed</div>
-        <div class="stat-sub" id="statVolume">0 mL certified volume</div>
-      </div>
-      <div class="card stat">
-        <div class="stat-label">Lives Impacted <img class="ico" src="../../assets/Icon%20heart.png" alt=""></div>
-        <div class="stat-value green" id="statLives">~0 Lives</div>
-        <div class="stat-sub">Direct regional transfusions</div>
-      </div>
-      <div class="card stat">
-        <div class="stat-label">Current Tier <span class="material-symbols-outlined amber">workspace_premium</span></div>
-        <div class="stat-value" id="statTier">New Voluntary Donor</div>
-        <div class="stat-sub" id="statTierSub">0/1 units to Bronze Badge</div>
-      </div>
-      <div class="card stat">
-        <div class="stat-label">Next Eligible Date <img class="ico" src="../../assets/Icon%20Timer.png" alt=""></div>
-        <div class="stat-value red" id="statNextEligible">Eligible Today</div>
-        <div class="stat-sub" id="statNextEligibleSub">Immediate Clearance</div>
-      </div>
-    </section>
-
-    <div class="grid">
-      <!-- LEFT COLUMN -->
-      <div class="col">
-        <section class="card">
-          <div class="card-head">
-            <h2><span class="material-symbols-outlined red">badge</span>Personal &amp; Contact Information</h2>
-            <span class="pill pill-green"><i class="dot-green"></i>Editable by Donor</span>
-          </div>
-          <dl class="fields">
-            <div><dt>Full Legal Name</dt><dd id="profLegalName">Loading...</dd></div>
-            <div><dt>Date of Birth &amp; Age</dt><dd id="profDobAge">Loading...</dd></div>
-            <div><dt>Biological Gender &amp; Weight</dt><dd id="profGenderWeight">Loading...</dd></div>
-            <div><dt>Primary Mobile Phone</dt><dd class="with-ico" id="profPhone"><img class="ico" src="../../assets/Icon%20Calll.png" alt="">Loading...</dd></div>
-            <div><dt>Registered Email</dt><dd id="profEmail">Loading...</dd></div>
-            <div><dt>National Donor ID</dt><dd class="mono" id="profDonorId">Loading...</dd></div>
-            <div class="full"><dt>Residential Address</dt><dd class="with-ico" id="profAddress"><img class="ico" src="../../assets/Icon%20Location.png" alt="">Loading...</dd></div>
-          </dl>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <h2><span class="material-symbols-outlined red">contact_emergency</span>Emergency Contact</h2>
-            <button class="link-btn" id="editEmergencyBtn"><span class="material-symbols-outlined">edit</span>Edit</button>
-          </div>
-          <dl class="fields three">
-            <div><dt>Designated Individual</dt><dd id="profEmerName">Not yet designated</dd></div>
-            <div><dt>Relationship</dt><dd id="profEmerRel">None</dd></div>
-            <div><dt>Contact Number</dt><dd class="with-ico" id="profEmerPhone"><img class="ico" src="../../assets/Icon%20Calll.png" alt="">None provided</dd></div>
-          </dl>
-          <p class="note">Authorized to receive notifications and medical updates during emergency donations or adverse events.</p>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <h2><span class="material-symbols-outlined red">notifications_active</span>Notification Preferences</h2>
-          </div>
-          <div class="toggles">
-            <label class="toggle"><span><b>Critical Shortage Alerts</b><small>Instant priority SMS when local hospitals need O+ blood urgently</small></span><input type="checkbox"></label>
-            <label class="toggle"><span><b>Eligibility Clearance Notice</b><small>Friendly reminder 24 hours before your donation reset date</small></span><input type="checkbox"></label>
-            <label class="toggle"><span><b>Nearby Mobile Blood Drives</b><small>Notices when mobile phlebotomy units are within 10 miles</small></span><input type="checkbox"></label>
-          </div>
-        </section>
-      </div>
-
-      <!-- RIGHT COLUMN -->
-      <div class="col">
-        <section class="card">
-          <div class="card-head">
-            <span class="eyebrow">DIGITAL DONOR CARD</span>
-            <span class="pill pill-green">Active Pass</span>
-          </div>
-          <div class="donor-card">
-            <div class="dc-top">
-              <div class="dc-brand"><span class="dc-icon"><span class="material-symbols-outlined">water_drop</span></span>LIFELINE</div>
-              <span class="mono">ISBT-128</span>
+      <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; align-items: start;">
+        <!-- Left Column: Identity Card & 5-Tier Milestone Badge -->
+        <section class="card pad" style="padding: 24px;">
+          <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px;">
+            <img src="../../assets/Icon%20Profile.png" alt="Donor Avatar" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #FECDD3;">
+            <div>
+              <h2 id="profileDisplayName" style="margin: 0; font-size: 18px;">Loading...</h2>
+              <p id="profileDisplayEmail" style="margin: 2px 0 0; font-size: 13px; color: #64748B;">—</p>
             </div>
-            <div class="dc-mid">
+          </div>
+
+          <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: #F8FAFC; border-radius: 10px; margin-bottom: 16px;">
+            <div>
+              <div style="font-size: 11px; color: #64748B; text-transform: uppercase; font-weight: 600;">Completed Donations</div>
+              <div id="profileDonationCount" style="font-size: 20px; font-weight: 800; color: #0F172A;">0</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 11px; color: #64748B; text-transform: uppercase; font-weight: 600;">Verification</div>
+              <div style="font-size: 13px; font-weight: 700; color: #059669; margin-top: 4px;">Active Donor</div>
+            </div>
+          </div>
+
+          <!-- 5-Tier Donor Milestone Badge (Populated by getDonorMilestone() in js/donorProfile.js) -->
+          <div id="donorMilestoneBadge">
+            <div style="padding: 14px; border-radius: 12px; background: #F8FAFC; color: #64748B; font-size: 13px;">
+              Loading milestone badge...
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column: Editable Personal Details Form -->
+        <section class="card pad" style="padding: 24px;">
+          <h2 style="margin: 0 0 4px; font-size: 18px;">Personal &amp; Clinical Details</h2>
+          <p style="margin: 0 0 18px; font-size: 13px; color: #64748B;">Updates sync directly to your Lifeline donor record.</p>
+
+          <form id="profileForm" style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <label for="fullName" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Full Name</label>
+              <input type="text" id="fullName" required placeholder="Enter your full name" style="width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 14px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
               <div>
-                <div class="dc-label">DONOR NAME</div>
-                <div class="dc-name" id="dcCardName">LOADING...</div>
-                <div class="mono">ID: D-10948</div>
+                <label for="email" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Account Email</label>
+                <input type="email" id="email" readonly style="width: 100%; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 14px; background: #F8FAFC; color: #64748B;">
               </div>
-              <div class="dc-type"><b>O+</b><small>RH+</small></div>
+              <div>
+                <label for="bloodType" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Blood Type</label>
+                <select id="bloodType" style="width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 14px; background: #fff;">
+                  <option value="unknown">Not Sure / Unknown</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
             </div>
-            <div class="dc-bottom">
-              <span class="mono">EXP: 08/2026</span>
-              <span class="mono verified"><img class="ico" src="../../assets/Icon%20Verified.png" alt="">Verified</span>
-            </div>
-          </div>
-          <div class="card-foot">
-            <span class="ready"><span class="material-symbols-outlined">contactless</span>Ready for scanner tap</span>
-            <a href="#" class="link-btn">Add to Apple / Google Wallet</a>
-          </div>
-        </section>
 
-        <section class="card">
-          <div class="card-head">
-            <h2><span class="material-symbols-outlined red">monitor_heart</span>Clinical Baseline</h2>
-            <span class="small-muted" style="background:#F1F5F9;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;">lock</span> Staff Only (Clinical Validated)</span>
-          </div>
-          <div class="vitals">
-            <div class="vital"><small>Hemoglobin</small><b id="clinHemoglobin">15.4 <span>g/dL</span></b><em class="ok">Staff Recorded</em></div>
-            <div class="vital"><small>Blood Pressure</small><b id="clinBp">120/80 <span>mmHg</span></b><em class="ok">Staff Recorded</em></div>
-            <div class="vital"><small>Resting Pulse</small><b id="clinPulse">72 <span>bpm</span></b><em>Sinus rhythm</em></div>
-            <div class="vital"><small>Deferral Status</small><b class="ok" id="clinDeferral">Cleared</b><em>0 Active flags</em></div>
-          </div>
-          <p class="note" id="clinNote"><b>Phlebotomy Note:</b> Clinical vitals and deferral status are entered and certified by attending Clinical Staff upon physical blood screening.</p>
-        </section>
+            <div>
+              <label for="contactNumber" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Contact Number</label>
+              <input type="tel" id="contactNumber" placeholder="e.g., +63 917 555 0142" style="width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 14px;">
+            </div>
 
-        <section class="card">
-          <div class="card-head">
-            <h2><span class="material-symbols-outlined red">lock</span>Security &amp; Privacy</h2>
-          </div>
-          <div class="toggles">
-            <div class="toggle">
-              <span><b>Two-Factor Authentication</b><small id="sub2FA">SMS / Authenticator app enabled</small></span>
-              <button class="btn-sm" type="button" id="btnManage2FA">Manage</button>
+            <div>
+              <label for="address" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Residential Address / City</label>
+              <input type="text" id="address" placeholder="Street, Barangay, City" style="width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 14px;">
             </div>
-            <div class="toggle">
-              <span><b>Account Password</b><small id="subPassword">Protected with encryption</small></span>
-              <button class="btn-sm" type="button" id="btnChangePassword">Change</button>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 6px;">
+              <button type="submit" class="btn btn-primary" style="background: #B7131A; color: #fff; padding: 10px 20px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                <span class="material-symbols-outlined" style="font-size: 18px;">save</span> Save Profile Changes
+              </button>
             </div>
-          </div>
-          <div class="card-foot">
-            <span class="small-muted"><span class="material-symbols-outlined">shield</span>Protected under HIPAA privacy regulations</span>
-            <a href="#" class="link-btn" id="btnPrivacyPolicy">Privacy Policy</a>
-          </div>
+          </form>
         </section>
       </div>
     </div>
   </main>
 
-  <!-- ===== Modal: Edit Personal Information ===== -->
-  <div class="modal-overlay" id="editProfileModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
-    <div class="modal-card" style="background:#fff;border-radius:16px;max-width:520px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
-        <h2 style="font-size:18px;font-weight:700;color:#1E293B;">Edit Personal &amp; Contact Information</h2>
-        <button type="button" id="closeProfileModal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B;">&times;</button>
-      </div>
-      <form id="editProfileForm" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
-        <div>
-          <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Full Legal Name</label>
-          <input type="text" id="editFullName" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;" required>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div>
-            <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Primary Mobile Phone</label>
-            <input type="tel" id="editPhone" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;" required>
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Date of Birth</label>
-            <input type="date" id="editDob" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;">
-          </div>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Residential City / Address</label>
-          <input type="text" id="editAddress" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;" required>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div>
-            <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Blood Group</label>
-            <select id="editBloodGroup" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;">
-              <option value="O+">O+ (Rh Positive)</option>
-              <option value="O-">O- (Rh Negative)</option>
-              <option value="A+">A+ (Rh Positive)</option>
-              <option value="A-">A- (Rh Negative)</option>
-              <option value="B+">B+ (Rh Positive)</option>
-              <option value="B-">B- (Rh Negative)</option>
-              <option value="AB+">AB+ (Rh Positive)</option>
-              <option value="AB-">AB- (Rh Negative)</option>
-            </select>
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Biological Gender</label>
-            <select id="editSex" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;">
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-            </select>
-          </div>
-        </div>
-        <p style="font-size:11.5px;color:#64748B;background:#F8FAFC;padding:10px;border-radius:8px;line-height:1.4;">
-          <strong style="color:#B7131A;">Note:</strong> Blood category and phlebotomy clearance can only be validated and certified by attending Clinical Staff upon physical donation.
-        </p>
-        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:8px;">
-          <button type="button" id="cancelProfileModal" class="btn btn-light" style="padding:8px 18px;border-radius:8px;border:1px solid #CBD5E1;cursor:pointer;">Cancel</button>
-          <button type="submit" class="btn btn-primary" style="padding:8px 22px;border-radius:8px;background:#B7131A;color:#fff;border:none;cursor:pointer;font-weight:600;">Save Changes</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===== Modal: Edit Emergency Contact ===== -->
-  <div class="modal-overlay" id="editEmergencyModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
-    <div class="modal-card" style="background:#fff;border-radius:16px;max-width:480px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
-        <h2 style="font-size:18px;font-weight:700;color:#1E293B;">Edit Emergency Contact</h2>
-        <button type="button" id="closeEmergencyModal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B;">&times;</button>
-      </div>
-      <form id="editEmergencyForm" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
-        <div>
-          <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Designated Individual Name</label>
-          <input type="text" id="editEmerName" placeholder="e.g. Maria Santos" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;" required>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Relationship</label>
-          <input type="text" id="editEmerRel" placeholder="e.g. Spouse, Parent, Sibling" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;" required>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Emergency Phone Number</label>
-          <input type="tel" id="editEmerPhone" placeholder="+63 900 000 0000" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;" required>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:8px;">
-          <button type="button" id="cancelEmergencyModal" class="btn btn-light" style="padding:8px 18px;border-radius:8px;border:1px solid #CBD5E1;cursor:pointer;">Cancel</button>
-          <button type="submit" class="btn btn-primary" style="padding:8px 22px;border-radius:8px;background:#B7131A;color:#fff;border:none;cursor:pointer;font-weight:600;">Save Contact</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script src="../../supabaseClient.js"></script>
   <script>
-    // Sidebar open / close
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
-
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
-      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn?.setAttribute('aria-expanded', String(open));
     }
-
-    menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
-    document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
-    document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
+    menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
+    document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
+    document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
-
-    let currentProfile = null;
-
-    async function loadProfileData() {
-      currentProfile = await getDonorProfile();
-      if (!currentProfile) return;
-
-      // 1. Header
-      const headH1 = document.querySelector('.name-row h1');
-      if (headH1) headH1.textContent = currentProfile.fullName;
-
-      const bloodPill = document.querySelector('.name-row .pill');
-      if (bloodPill) bloodPill.textContent = `${currentProfile.bloodType} Rh ${currentProfile.bloodType.includes('-') ? 'Negative' : 'Positive'}`;
-
-      const donorIdEl = document.querySelector('.meta b');
-      if (donorIdEl) donorIdEl.textContent = `#${currentProfile.donorId}`;
-
-      // 2. Stats
-      const statDonations = document.getElementById('statDonations');
-      if (statDonations) statDonations.textContent = `${currentProfile.totalDonations} Completed`;
-
-      const statVolume = document.getElementById('statVolume');
-      if (statVolume) statVolume.textContent = `${currentProfile.totalMl} mL certified volume`;
-
-      const statLives = document.getElementById('statLives');
-      if (statLives) statLives.textContent = `~${currentProfile.livesImpacted} Lives`;
-
-      const statTier = document.getElementById('statTier');
-      if (statTier) statTier.textContent = currentProfile.tier;
-
-      const statTierSub = document.getElementById('statTierSub');
-      if (statTierSub) statTierSub.textContent = currentProfile.tierSub;
-
-      const statNextEligible = document.getElementById('statNextEligible');
-      if (statNextEligible) statNextEligible.textContent = currentProfile.nextEligibleDate;
-
-      const statNextEligibleSub = document.getElementById('statNextEligibleSub');
-      if (statNextEligibleSub) statNextEligibleSub.textContent = currentProfile.nextEligibleSub;
-
-      // 3. Personal & Contact info
-      const profLegalName = document.getElementById('profLegalName');
-      if (profLegalName) profLegalName.textContent = currentProfile.fullName;
-
-      const profDobAge = document.getElementById('profDobAge');
-      if (profDobAge) profDobAge.textContent = currentProfile.dobAge;
-
-      const profGenderWeight = document.getElementById('profGenderWeight');
-      if (profGenderWeight) profGenderWeight.textContent = `${currentProfile.sex} • ${currentProfile.weight}`;
-
-      const profPhone = document.getElementById('profPhone');
-      if (profPhone) profPhone.innerHTML = `<img class="ico" src="../../assets/Icon%20Calll.png" alt="">${currentProfile.phone}`;
-
-      const profEmail = document.getElementById('profEmail');
-      if (profEmail) profEmail.textContent = currentProfile.email;
-
-      const profDonorId = document.getElementById('profDonorId');
-      if (profDonorId) profDonorId.textContent = `US-ISBT-${currentProfile.donorId}-PH`;
-
-      const profAddress = document.getElementById('profAddress');
-      if (profAddress) profAddress.innerHTML = `<img class="ico" src="../../assets/Icon%20Location.png" alt="">${currentProfile.address}`;
-
-      // 4. Emergency Contact
-      const profEmerName = document.getElementById('profEmerName');
-      if (profEmerName) profEmerName.textContent = currentProfile.emergencyName;
-
-      const profEmerRel = document.getElementById('profEmerRel');
-      if (profEmerRel) profEmerRel.textContent = currentProfile.emergencyRel;
-
-      const profEmerPhone = document.getElementById('profEmerPhone');
-      if (profEmerPhone) profEmerPhone.innerHTML = `<img class="ico" src="../../assets/Icon%20Calll.png" alt="">${currentProfile.emergencyPhone}`;
-
-      // 5. Digital donor card
-      const dcName = document.querySelector('.dc-name');
-      if (dcName) dcName.textContent = currentProfile.fullName.toUpperCase();
-
-      const dcId = document.querySelector('.dc-mid .mono');
-      if (dcId) dcId.textContent = `ID: ${currentProfile.donorId}`;
-
-      const dcTypeB = document.querySelector('.dc-type b');
-      if (dcTypeB) dcTypeB.textContent = currentProfile.bloodType;
-
-      const dcTypeSmall = document.querySelector('.dc-type small');
-      if (dcTypeSmall) dcTypeSmall.textContent = currentProfile.bloodType.includes('-') ? 'RH-' : 'RH+';
-
-      // 6. Topbar & Header
-      const profHeaderName = document.getElementById('profHeaderName');
-      if (profHeaderName) profHeaderName.textContent = currentProfile.fullName;
-
-      const profHeaderBlood = document.getElementById('profHeaderBlood');
-      if (profHeaderBlood) profHeaderBlood.textContent = `${currentProfile.bloodType} Rh ${currentProfile.bloodType.includes('-') ? 'Negative' : 'Positive'}`;
-
-      const profHeaderId = document.getElementById('profHeaderId');
-      if (profHeaderId) profHeaderId.textContent = `#${currentProfile.donorId}`;
-
-      document.querySelectorAll('.user-name').forEach(el => el.textContent = currentProfile.fullName);
-      document.querySelectorAll('.user-type').forEach(el => el.textContent = `Blood Type ${currentProfile.bloodType}`);
-    }
-
-    // Modal helpers
-    function toggleModal(modalId, show) {
-      const modal = document.getElementById(modalId);
-      if (modal) modal.style.display = show ? 'flex' : 'none';
-    }
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      await loadProfileData();
-
-      // Edit Profile modal wire
-      const editProfileBtn = document.getElementById('editProfileBtn');
-      if (editProfileBtn) {
-        editProfileBtn.addEventListener('click', () => {
-          if (!currentProfile) return;
-          document.getElementById('editFullName').value = currentProfile.fullName;
-          document.getElementById('editPhone').value = currentProfile.phone;
-          document.getElementById('editAddress').value = currentProfile.address;
-          document.getElementById('editDob').value = currentProfile.dob !== 'Not provided' ? currentProfile.dob : '';
-          document.getElementById('editBloodGroup').value = currentProfile.bloodType || 'O+';
-          document.getElementById('editSex').value = currentProfile.sex || 'Male';
-          toggleModal('editProfileModal', true);
-        });
-      }
-
-      document.getElementById('closeProfileModal')?.addEventListener('click', () => toggleModal('editProfileModal', false));
-      document.getElementById('cancelProfileModal')?.addEventListener('click', () => toggleModal('editProfileModal', false));
-
-      document.getElementById('editProfileForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fullName = document.getElementById('editFullName').value.trim();
-        const phone = document.getElementById('editPhone').value.trim();
-        const address = document.getElementById('editAddress').value.trim();
-        const dob = document.getElementById('editDob').value;
-        const blood_group = document.getElementById('editBloodGroup').value;
-        const biological_sex = document.getElementById('editSex').value;
-
-        const nameParts = fullName.split(' ');
-        const firstName = nameParts[0] || fullName;
-        const lastName = nameParts.slice(1).join(' ') || '';
-
-        await updateDonorProfile({
-          first_name: firstName,
-          last_name: lastName,
-          full_name: fullName,
-          contact_number: phone,
-          phone,
-          address,
-          dob,
-          blood_group,
-          blood_type: blood_group,
-          biological_sex,
-          sex: biological_sex
-        });
-
-        toggleModal('editProfileModal', false);
-        await loadProfileData();
-        alert('Personal information and blood group updated successfully in Supabase!');
-      });
-
-      // Edit Emergency Contact modal wire
-      const editEmergencyBtn = document.getElementById('editEmergencyBtn');
-      if (editEmergencyBtn) {
-        editEmergencyBtn.addEventListener('click', () => {
-          if (!currentProfile) return;
-          document.getElementById('editEmerName').value = currentProfile.emergencyName !== 'Not yet designated' ? currentProfile.emergencyName : '';
-          document.getElementById('editEmerRel').value = currentProfile.emergencyRel !== 'None' ? currentProfile.emergencyRel : '';
-          document.getElementById('editEmerPhone').value = currentProfile.emergencyPhone !== 'None provided' ? currentProfile.emergencyPhone : '';
-          toggleModal('editEmergencyModal', true);
-        });
-      }
-
-      document.getElementById('closeEmergencyModal')?.addEventListener('click', () => toggleModal('editEmergencyModal', false));
-      document.getElementById('cancelEmergencyModal')?.addEventListener('click', () => toggleModal('editEmergencyModal', false));
-
-      document.getElementById('editEmergencyForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const emergency_name = document.getElementById('editEmerName').value.trim();
-        const emergency_rel = document.getElementById('editEmerRel').value.trim();
-        const emergency_phone = document.getElementById('editEmerPhone').value.trim();
-
-        await updateDonorProfile({
-          emergency_name,
-          emergency_rel,
-          emergency_phone
-        });
-
-        toggleModal('editEmergencyModal', false);
-        await loadProfileData();
-        alert('Emergency contact updated successfully in Supabase!');
-      });
-
-      // Wire Logout
-      const logoutBtn = document.querySelector('.nav-item.logout');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          signOutUser();
-        });
-      }
-
-      // ===================================================================
-      // NOTIFICATION SYSTEM — Bell icon dropdown (same as dashboard)
-      // ===================================================================
-      const notifBtn = document.getElementById('notifBtn');
-      const notifPanel = document.getElementById('notifPanel');
-      const bellDot = document.getElementById('bellDot');
-      const notifList = document.getElementById('notifList');
-      const markAllReadBtn = document.getElementById('markAllRead');
-
-      if (notifBtn && notifPanel) {
-        notifBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const isOpen = notifPanel.style.display !== 'none';
-          notifPanel.style.display = isOpen ? 'none' : 'block';
-        });
-        document.addEventListener('click', (e) => {
-          if (!notifPanel.contains(e.target) && !notifBtn.contains(e.target)) {
-            notifPanel.style.display = 'none';
-          }
-        });
-      }
-
-      function buildNotifications(profile) {
-        const notifications = [];
-        if (profile.isEligibleToday) {
-          notifications.push({ icon: 'check_circle', color: 'green', title: 'You are eligible to donate!', desc: 'Your 56-day recovery period is complete. Schedule a new blood donation.', time: 'Now', unread: true });
-        } else if (profile.daysRemaining > 0) {
-          notifications.push({ icon: profile.daysRemaining <= 7 ? 'event_available' : 'schedule', color: profile.daysRemaining <= 7 ? 'amber' : 'blue', title: `${profile.daysRemaining} day${profile.daysRemaining > 1 ? 's' : ''} until eligible`, desc: `Next donation window opens on ${profile.nextEligibleDate}.`, time: 'Countdown', unread: profile.daysRemaining <= 7 });
-        }
-        if (profile.totalDonations === 0) {
-          notifications.push({ icon: 'waving_hand', color: 'red', title: 'Welcome to Lifeline!', desc: 'Your first donation can save up to 3 lives.', time: 'Registration', unread: true });
-        }
-        notifications.push({ icon: 'favorite', color: 'green', title: 'Pre-donation reminder', desc: 'Drink extra water, eat iron-rich meals, and bring your ID.', time: 'Health tip', unread: false });
-        return notifications;
-      }
-
-      function renderNotifications(profile) {
-        if (!notifList) return;
-        const notifications = buildNotifications(profile);
-        const readSet = JSON.parse(localStorage.getItem('lifeline_notif_read') || '[]');
-        let unreadCount = notifications.filter((n, i) => n.unread && !readSet.includes(i)).length;
-        if (bellDot) bellDot.style.display = unreadCount > 0 ? 'block' : 'none';
-        notifList.innerHTML = notifications.map((n, i) => `
-          <div class="notif-item ${n.unread && !readSet.includes(i) ? 'unread' : ''}">
-            <div class="notif-icon ${n.color}"><span class="material-symbols-outlined">${n.icon}</span></div>
-            <div class="notif-body">
-              <div class="notif-title">${n.title}</div>
-              <div class="notif-desc">${n.desc}</div>
-              <div class="notif-time">${n.time}</div>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      if (currentProfile) renderNotifications(currentProfile);
-      if (markAllReadBtn) {
-        markAllReadBtn.addEventListener('click', () => {
-          if (!currentProfile) return;
-          const allIndices = buildNotifications(currentProfile).map((_, i) => i);
-          localStorage.setItem('lifeline_notif_read', JSON.stringify(allIndices));
-          renderNotifications(currentProfile);
-        });
-      }
-    });
   </script>
-
-<script type="module" src="../../../js/toast.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../../../js/toast.js"></script>
+  <script type="module" src="../../../js/donorProfile.js"></script>
 </body>
 </html>
