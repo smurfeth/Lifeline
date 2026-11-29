@@ -79,7 +79,7 @@
     <div class="container">
 
       <div class="page-head">
-        <div><h1 style="color:#22313A;font-size:30px;line-height:44px;font-weight:700">Account Approvals</h1><p>Review professional licenses, verify hospital or blood center employment credentials, and grant verified staff status under national blood safety regulations.</p></div>
+        <div><h1 style="color:#22313A;font-size:30px;line-height:44px;font-weight:700">Account Approvals</h1><p>Review professional licenses, verify hospital or blood center employment credentials, and issue verified staff codes under national blood safety regulations.</p></div>
         <div class="actions"><button class="btn btn-light" type="button" id="exportAuditBtn"><span class="material-symbols-outlined">download</span> Export Audit Log (CSV)</button></div>
       </div>
 
@@ -96,13 +96,13 @@
             <button class="btn btn-light" type="button" id="openBulkModalBtn" style="height:34px;padding:0 12px;font-size:12px;border-radius:8px;"><span class="material-symbols-outlined" style="font-size:16px;">checklist</span> Select Multiple</button>
           </div>
           <div class="filter-row" style="border:0;padding:0">
-            <label class="search" style="background:var(--white);outline:1px solid #E3E8EC;border-radius:7px"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search by account name, ID, email, PRC #..."></label>
+            <label class="search" style="background:var(--white);outline:1px solid #E3E8EC;border-radius:7px"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search by account name, staff code, email, PRC #..."></label>
             <select class="select" aria-label="Role" style="background:#fff;outline:1px solid #E3E8EC"><option>Professional Role: All</option><option>Physician</option><option>Nurse</option><option>Medical Technologist</option><option>Phlebotomist</option><option>Blood Bank Administrator</option></select>
             <select class="select" aria-label="Eligibility" style="background:#fff;outline:1px solid #E3E8EC"><option>Status: All</option></select>
             <select class="select" aria-label="Date range" style="background:#fff;outline:1px solid #E3E8EC"><option>Past 7 Days</option><option>Past 30 Days</option><option>All Time</option></select>
           </div>
         </div>
-        <div class="table-wrap"><table class="table approvals"><thead><tr><th id="thStaffCol"><span style="display:inline-flex;align-items:center;gap:8px;"><input type="checkbox" id="inlineSelectAll" style="display:none;width:15px;height:15px;accent-color:#B7131A;"> Staffs Identification</span></th><th>Hospital / Facility Affiliation</th><th>PRC License / Hospital Employee ID</th><th>PRC License Number</th><th>Submission Date</th><th>Approval Actions</th></tr></thead><tbody>
+        <div class="table-wrap"><table class="table approvals"><thead><tr><th id="thStaffCol"><span style="display:inline-flex;align-items:center;gap:8px;"><input type="checkbox" id="inlineSelectAll" style="display:none;width:15px;height:15px;accent-color:#B7131A;"> Staffs Identification</span></th><th>Hospital / Facility Affiliation</th><th>Staff Code &amp; Verification</th><th>PRC License Number</th><th>Submission Date</th><th>Approval Actions</th></tr></thead><tbody>
           <tr><td colspan="6" style="text-align:center;padding:36px;color:#546067;">Loading staff accounts from Supabase...</td></tr>
         </tbody></table></div>
         <div id="inlineBulkBar" style="display:none;padding:14px 20px;background:#FFF5F5;border-top:1px solid #FECACA;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -110,11 +110,11 @@
           <div style="display:flex;align-items:center;gap:10px;">
             <button type="button" class="btn btn-light" id="inlineCancelBulk" style="height:34px;padding:0 14px;font-size:12px;">Cancel</button>
             <button type="button" class="btn btn-light" id="inlineDeclineBulk" style="height:34px;padding:0 14px;font-size:12px;color:#BA1A1A;border-color:#FCA5A5;">Decline Selected</button>
-            <button type="button" class="btn btn-red" id="inlineApproveBulk" style="height:34px;padding:0 16px;font-size:12px;">Approve Selected</button>
+            <button type="button" class="btn btn-red" id="inlineApproveBulk" style="height:34px;padding:0 16px;font-size:12px;">Approve &amp; Issue Codes</button>
           </div>
         </div>
-        <div class="table-foot" style="background:#fff"><span>Showing <b>1 to 5</b> of <b>14</b> pending account approvals</span>
-          <div class="pager"><a class="page-btn" href="#" aria-label="Previous"><span class="material-symbols-outlined">chevron_left</span></a><a class="page-btn active" href="#">1</a><a class="page-btn" href="#">2</a><a class="page-btn" href="#">3</a><a class="page-btn" href="#" aria-label="Next"><span class="material-symbols-outlined">chevron_right</span></a></div></div>
+        <div class="table-foot" style="background:#fff"><span>Loading staff account records...</span>
+          <div class="pager"><a class="page-btn" href="#" aria-label="Previous"><span class="material-symbols-outlined">chevron_left</span></a><a class="page-btn active" href="#">1</a><a class="page-btn" href="#" aria-label="Next"><span class="material-symbols-outlined">chevron_right</span></a></div></div>
       </section>
     </div>
   </main>
@@ -133,22 +133,25 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setSidebar(false); closeInspectModal(); } });
 
     // =========================================================================
-    // STAFF ACCOUNT APPROVALS DATA & FUNCTIONALITY (SUPABASE + LOCAL STORAGE)
+    // STAFF ACCOUNT APPROVALS & STAFF CODE ISSUANCE (SUPABASE + LOCAL STORAGE)
     // =========================================================================
     const APPROVALS_KEY = 'lifeline_staff_approvals';
     let supabaseStaffList = [];
 
+    function generateStaffCode() {
+      return 'LL-STF-' + Math.floor(1000 + Math.random() * 9000);
+    }
+
     function getApprovals() {
-      // Purge any legacy hardcoded dummy entries if previously stored
       const rawLocal = JSON.parse(localStorage.getItem(APPROVALS_KEY) || '[]');
       const cleanedLocal = rawLocal.filter(a => !/^STF-2024-00[1-5]$/.test(a.id));
       if (cleanedLocal.length !== rawLocal.length) {
         localStorage.setItem(APPROVALS_KEY, JSON.stringify(cleanedLocal));
       }
-      const seen = new Set(cleanedLocal.map(a => a.id));
-      const merged = [...cleanedLocal];
-      supabaseStaffList.forEach(s => {
-        if (!seen.has(s.id)) merged.push(s);
+      const seen = new Set(supabaseStaffList.map(a => String(a.id)));
+      const merged = [...supabaseStaffList];
+      cleanedLocal.forEach(l => {
+        if (!seen.has(String(l.id))) merged.push(l);
       });
       return merged;
     }
@@ -161,7 +164,7 @@
       if (typeof SUPABASE_URL === 'undefined') return;
       const token = localStorage.getItem('lifeline_token');
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?role=eq.staff&select=*`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?role=eq.staff&select=*&order=created_at.desc`, {
           headers: getHeaders(token)
         });
         if (res.ok) {
@@ -173,9 +176,11 @@
               email: r.email || r.contact_number || '—',
               phone: r.contact_number || '—',
               role: r.role_title || 'Clinical Staff',
-              facility: r.address || 'Registered Facility',
-              docType: 'PRC License / Staff ID',
-              ocrStatus: 'Supabase Record',
+              facility: r.facility_name || r.address || 'Registered Facility',
+              facilityCode: r.facility_code || '',
+              staffCode: r.staff_code || '',
+              docType: r.staff_code ? `Code: ${r.staff_code}` : 'PRC License / Staff ID',
+              ocrStatus: r.staff_code ? 'Code Issued & Active' : 'Awaiting Admin Code',
               licenseNo: r.prc_license || 'Pending Verification',
               validUntil: r.prc_expiry || 'N/A',
               submittedAt: r.created_at || new Date().toISOString(),
@@ -183,7 +188,7 @@
               submittedSub: 'Supabase Profiles',
               status: r.status || 'Pending',
               urgent: false,
-              flagged: false,
+              flagged: r.status === 'Flagged',
               docDataUrl: ''
             }));
           }
@@ -193,12 +198,30 @@
       }
     }
 
+    async function persistApprovalToSupabase(id, newStatus, staffCode = null) {
+      if (typeof SUPABASE_URL === 'undefined') return;
+      const token = localStorage.getItem('lifeline_token');
+      const payload = { status: newStatus };
+      if (staffCode) payload.staff_code = staffCode;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${id}`, {
+          method: 'PATCH',
+          headers: getHeaders(token),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          console.warn('Supabase profile PATCH failed:', res.status, await res.text());
+        }
+      } catch (e) {
+        console.warn('Supabase profile PATCH error:', e);
+      }
+    }
+
     let currentTab = 'pending';
     let isSelectMode = false;
     let selectedIds = new Set();
     let inspectingId = null;
 
-    // Elements
     const tbody = document.querySelector('.table.approvals tbody');
     const topSearch = document.querySelector('.topbar .search input');
     const filterSearch = document.querySelector('.filter-bar .search input');
@@ -208,7 +231,6 @@
     const exportBtn = document.getElementById('exportAuditBtn');
     const tabBtns = document.querySelectorAll('.tabs.dark .tab');
 
-    // Populate Eligibility dropdown options
     if (eligSelect) {
       eligSelect.innerHTML = `
         <option value="all">Status: All</option>
@@ -219,7 +241,7 @@
       `;
     }
 
-    // Inject Inspect Credentials Modal
+    // Inspect Credentials Modal
     const inspectModal = document.createElement('div');
     inspectModal.id = 'inspectModal';
     inspectModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:450;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;';
@@ -227,8 +249,8 @@
       <div style="background:#fff;border-radius:16px;max-width:560px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #EFE6E3;background:#FBF2EE;">
           <div>
-            <h2 id="inspTitle" style="font-size:17px;font-weight:700;color:#1E1B19;">Inspect Staff Credentials</h2>
-            <small id="inspSub" style="color:#5B403D;">PRC License &amp; Facility Verification</small>
+            <h2 id="inspTitle" style="font-size:17px;font-weight:700;color:#1E1B19;">Inspect Staff Credentials &amp; Code</h2>
+            <small id="inspSub" style="color:#5B403D;">PRC License &amp; Staff Approval Code Issuance</small>
           </div>
           <button type="button" id="closeInspectBtn" style="background:none;border:none;font-size:22px;cursor:pointer;color:#5B403D;">&times;</button>
         </div>
@@ -236,10 +258,10 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#F8FAFC;padding:12px;border-radius:10px;font-size:13px;">
             <div><small style="color:#64748B;display:block;">Full Name</small><b id="inspName">—</b></div>
             <div><small style="color:#64748B;display:block;">Role / Title</small><b id="inspRole">—</b></div>
-            <div><small style="color:#64748B;display:block;">Institutional Email</small><b id="inspEmail">—</b></div>
+            <div><small style="color:#64748B;display:block;">Contact / Email</small><b id="inspEmail">—</b></div>
             <div><small style="color:#64748B;display:block;">Facility Affiliation</small><b id="inspFacility">—</b></div>
             <div><small style="color:#64748B;display:block;">PRC License No.</small><b id="inspLicense">—</b></div>
-            <div><small style="color:#64748B;display:block;">Valid Until</small><b id="inspValid">—</b></div>
+            <div><small style="color:#64748B;display:block;">Staff Approval Code</small><b id="inspStaffCode" style="color:#B7131A;">Not Issued Yet</b></div>
           </div>
           <div id="inspDocBox" style="border:1px solid #E2E8F0;border-radius:12px;padding:14px;text-align:center;background:#FFFDFD;">
             <div id="inspDocPreview" style="margin-bottom:8px;"></div>
@@ -249,7 +271,7 @@
         <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid #EFE6E3;background:#FFFDFB;">
           <button type="button" class="btn btn-light" id="inspFlagBtn" style="color:#AD4936;">Request Re-upload</button>
           <button type="button" class="btn btn-light" id="inspRejectBtn" style="color:#BA1A1A;">Reject</button>
-          <button type="button" class="btn btn-red" id="inspApproveBtn">Approve &amp; Issue ID</button>
+          <button type="button" class="btn btn-red" id="inspApproveBtn">Approve &amp; Issue Code</button>
         </div>
       </div>
     `;
@@ -263,7 +285,7 @@
     inspectModal.addEventListener('click', (e) => { if (e.target === inspectModal) closeInspectModal(); });
 
     window.openInspectModal = function(id) {
-      const item = getApprovals().find(a => a.id === id);
+      const item = getApprovals().find(a => String(a.id) === String(id));
       if (!item) return;
       inspectingId = id;
       document.getElementById('inspName').textContent = item.name;
@@ -271,13 +293,13 @@
       document.getElementById('inspEmail').textContent = item.email;
       document.getElementById('inspFacility').textContent = item.facility;
       document.getElementById('inspLicense').textContent = item.licenseNo;
-      document.getElementById('inspValid').textContent = item.validUntil || 'N/A';
+      document.getElementById('inspStaffCode').textContent = item.staffCode || 'Not Issued Yet';
 
       const docBox = document.getElementById('inspDocPreview');
       if (item.docDataUrl) {
         docBox.innerHTML = `<img src="${item.docDataUrl}" alt="Uploaded Credential" style="max-height:220px;margin:0 auto;border-radius:8px;border:1px solid #E2E8F0;">`;
       } else {
-        docBox.innerHTML = `<div style="padding:20px;background:#F1F5F9;border-radius:8px;"><span class="material-symbols-outlined" style="font-size:40px;color:#546067;">badge</span><div style="font-size:13px;font-weight:600;margin-top:6px;">${item.docType} • #${item.licenseNo}</div><small style="color:#64748B;">Digital verification record on file</small></div>`;
+        docBox.innerHTML = `<div style="padding:20px;background:#F1F5F9;border-radius:8px;"><span class="material-symbols-outlined" style="font-size:40px;color:#546067;">badge</span><div style="font-size:13px;font-weight:600;margin-top:6px;">${item.docType}</div><small style="color:#64748B;">Digital verification record on file</small></div>`;
       }
       const ocrEl = document.getElementById('inspOcr');
       ocrEl.textContent = item.ocrStatus;
@@ -286,32 +308,48 @@
       inspectModal.style.display = 'flex';
     };
 
-    function updateApprovalStatus(id, newStatus) {
+    async function updateApprovalStatus(id, newStatus, customCode = null) {
       const list = getApprovals();
-      const idx = list.findIndex(a => a.id === id);
+      const idx = list.findIndex(a => String(a.id) === String(id));
       if (idx < 0) return;
-      list[idx].status = newStatus;
-      if (newStatus === 'Flagged') {
-        list[idx].flagged = true;
-        list[idx].ocrStatus = 'Re-upload Requested';
-      } else if (newStatus === 'Approved') {
+
+      let issuedCode = list[idx].staffCode || null;
+      if (newStatus === 'Approved') {
+        if (customCode) {
+          issuedCode = customCode;
+        } else {
+          const suggested = issuedCode || generateStaffCode();
+          const entered = prompt(`Enter or confirm Staff Approval Code for ${list[idx].name}:`, suggested);
+          if (!entered) return;
+          issuedCode = entered.trim();
+        }
+        list[idx].staffCode = issuedCode;
+        list[idx].docType = `Code: ${issuedCode}`;
+        list[idx].ocrStatus = 'Code Issued & Active';
         list[idx].flagged = false;
         list[idx].approvedAt = new Date().toISOString();
+      } else if (newStatus === 'Flagged') {
+        list[idx].flagged = true;
+        list[idx].ocrStatus = 'Re-upload Requested';
       }
+
+      list[idx].status = newStatus;
+      await persistApprovalToSupabase(id, newStatus, issuedCode);
       saveApprovals(list);
-      selectedIds.delete(id);
+      selectedIds.delete(String(id));
+      await loadStaffFromSupabase();
       renderApprovals();
     }
 
-    document.getElementById('inspApproveBtn').addEventListener('click', () => {
-      if (inspectingId) { updateApprovalStatus(inspectingId, 'Approved'); closeInspectModal(); }
+    document.getElementById('inspApproveBtn').addEventListener('click', async () => {
+      if (inspectingId) { await updateApprovalStatus(inspectingId, 'Approved'); closeInspectModal(); }
     });
-    document.getElementById('inspFlagBtn').addEventListener('click', () => {
-      if (inspectingId) { updateApprovalStatus(inspectingId, 'Flagged'); closeInspectModal(); }
+    document.getElementById('inspFlagBtn').addEventListener('click', async () => {
+      if (inspectingId) { await updateApprovalStatus(inspectingId, 'Flagged'); closeInspectModal(); }
     });
-    document.getElementById('inspRejectBtn').addEventListener('click', () => {
+    document.getElementById('inspRejectBtn').addEventListener('click', async () => {
       if (inspectingId && confirm('Reject this staff registration?')) {
-        updateApprovalStatus(inspectingId, 'Rejected');
+        await updateApprovalStatus(inspectingId, 'Rejected');
         closeInspectModal();
       }
     });
@@ -323,7 +361,6 @@
       const flaggedList = list.filter(a => a.status === 'Flagged' || a.flagged);
       const approvedList = list.filter(a => a.status === 'Approved');
 
-      // Update KPI Cards
       const kpiNums = document.querySelectorAll('.stats.three .kpi-value b');
       if (kpiNums.length >= 3) {
         kpiNums[0].textContent = pendingList.length;
@@ -331,7 +368,6 @@
         kpiNums[2].textContent = flaggedList.length;
       }
 
-      // Update Tab Counts
       if (tabBtns.length >= 4) {
         tabBtns[0].textContent = `All Pending (${pendingList.length})`;
         tabBtns[1].innerHTML = `<span class="dot"></span>Urgent / Rare (${urgentList.length})`;
@@ -339,7 +375,6 @@
         tabBtns[3].textContent = `Recently Approved (${approvedList.length})`;
       }
 
-      // Filter
       const q = ((filterSearch?.value || '') + ' ' + (topSearch?.value || '')).trim().toLowerCase();
       const roleVal = roleSelect ? roleSelect.value : 'Professional Role: All';
       const eligVal = eligSelect ? eligSelect.value : 'all';
@@ -356,6 +391,7 @@
           a.name.toLowerCase().includes(q) ||
           a.email.toLowerCase().includes(q) ||
           a.facility.toLowerCase().includes(q) ||
+          (a.staffCode || '').toLowerCase().includes(q) ||
           a.licenseNo.toLowerCase().includes(q) ||
           a.role.toLowerCase().includes(q)
         )) return false;
@@ -382,7 +418,7 @@
           <tr class="${isFlagged ? 'flagged' : ''}">
             <td>
               <div class="acct">
-                ${isSelectMode ? `<input type="checkbox" class="inline-row-cb" data-id="${item.id}" ${selectedIds.has(item.id) ? 'checked' : ''} style="width:16px;height:16px;accent-color:#B7131A;flex-shrink:0;cursor:pointer;" aria-label="Select ${item.name}">` : ''}
+                ${isSelectMode ? `<input type="checkbox" class="inline-row-cb" data-id="${item.id}" ${selectedIds.has(String(item.id)) ? 'checked' : ''} style="width:16px;height:16px;accent-color:#B7131A;flex-shrink:0;cursor:pointer;" aria-label="Select ${item.name}">` : ''}
                 <span class="ini ${isFlagged ? 'red' : ''}">${initials}</span>
                 <div>
                   <b>${item.name}</b>
@@ -396,7 +432,7 @@
               <div class="doc ${isFlagged ? 'bad' : ''}">
                 <span class="doc-thumb"><span class="material-symbols-outlined">${isFlagged ? 'broken_image' : 'badge'}</span></span>
                 <div>
-                  <b>${item.docType}</b>
+                  <b>${item.staffCode ? `Staff Code: ${item.staffCode}` : item.docType}</b>
                   <span class="ocr ${isFlagged ? 'bad' : ''}"><span class="material-symbols-outlined">${isFlagged ? 'error' : 'verified'}</span> ${item.ocrStatus}</span>
                   <a href="#" onclick="event.preventDefault(); openInspectModal('${item.id}')">${isFlagged ? 'Re-Apply / Inspect' : 'Inspect'}</a>
                 </div>
@@ -413,12 +449,12 @@
             <td>
               <div class="btn-row">
                 ${isApproved
-                  ? `<span class="pill" style="background:#D1FAE5;color:#065F46;font-weight:600;">Approved</span><button class="btn btn-light" type="button" onclick="openInspectModal('${item.id}')">Inspect</button>`
+                  ? `<span class="pill" style="background:#D1FAE5;color:#065F46;font-weight:600;">Approved${item.staffCode ? ` (${item.staffCode})` : ''}</span><button class="btn btn-light" type="button" onclick="openInspectModal('${item.id}')">Inspect</button>`
                   : isRejected
                   ? `<span class="pill pill-red">Rejected</span><button class="btn btn-light" type="button" onclick="openInspectModal('${item.id}')">Inspect</button>`
                   : isFlagged
-                  ? `<button class="btn btn-light" type="button" style="color:#AD4936" onclick="updateApprovalStatus('${item.id}','Flagged'); alert('Re-upload request sent to ${item.email}');">Request Re-upload</button><button class="btn btn-light" type="button" style="color:#AD4936" onclick="openInspectModal('${item.id}')">Inspect</button>`
-                  : `<button class="btn btn-red" type="button" onclick="updateApprovalStatus('${item.id}','Approved')">Approve &amp; Issue ID</button><button class="btn btn-icon" type="button" aria-label="View documents" onclick="openInspectModal('${item.id}')"><span class="material-symbols-outlined">visibility</span></button><button class="btn btn-icon" type="button" aria-label="Reject" onclick="if(confirm('Reject ${item.name}?')) updateApprovalStatus('${item.id}','Rejected')"><span class="material-symbols-outlined">close</span></button>`
+                  ? `<button class="btn btn-light" type="button" style="color:#AD4936" onclick="updateApprovalStatus('${item.id}','Flagged'); alert('Re-upload request sent');">Request Re-upload</button><button class="btn btn-light" type="button" style="color:#AD4936" onclick="openInspectModal('${item.id}')">Inspect</button>`
+                  : `<button class="btn btn-red" type="button" onclick="updateApprovalStatus('${item.id}','Approved')">Approve &amp; Issue Code</button><button class="btn btn-icon" type="button" aria-label="View documents" onclick="openInspectModal('${item.id}')"><span class="material-symbols-outlined">visibility</span></button><button class="btn btn-icon" type="button" aria-label="Reject" onclick="if(confirm('Reject ${item.name}?')) updateApprovalStatus('${item.id}','Rejected')"><span class="material-symbols-outlined">close</span></button>`
                 }
               </div>
             </td>
@@ -453,7 +489,6 @@
       }
     }
 
-    // Wire Tabs
     const tabMap = ['pending', 'urgent', 'flagged', 'approved'];
     tabBtns.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
@@ -464,13 +499,9 @@
       });
     });
 
-    // Wire Search & Selects
     [topSearch, filterSearch].forEach(inp => inp?.addEventListener('input', renderApprovals));
     [roleSelect, eligSelect, dateSelect].forEach(sel => sel?.addEventListener('change', renderApprovals));
 
-    // =========================================================================
-    // INLINE MULTI-SELECT MODE (CHECKBOXES BEFORE NAME + BOTTOM BAR)
-    // =========================================================================
     document.getElementById('openBulkModalBtn')?.addEventListener('click', () => {
       isSelectMode = !isSelectMode;
       selectedIds.clear();
@@ -499,39 +530,44 @@
       updateInlineBulkUI();
     });
 
-    function applyBulkStatus(newStatus) {
+    async function applyBulkStatus(newStatus) {
       if (selectedIds.size === 0) {
         alert('Please select at least one staff account.');
         return;
       }
-      const actionLabel = newStatus === 'Approved' ? 'approve' : 'decline';
+      const actionLabel = newStatus === 'Approved' ? 'approve and issue codes to' : 'decline';
       if (!confirm(`Are you sure you want to ${actionLabel} ${selectedIds.size} selected staff account(s)?`)) return;
 
       const list = getApprovals();
-      list.forEach(a => {
-        if (selectedIds.has(a.id)) {
+      for (const a of list) {
+        if (selectedIds.has(String(a.id))) {
+          const code = newStatus === 'Approved' ? (a.staffCode || generateStaffCode()) : null;
           a.status = newStatus;
           a.flagged = false;
-          if (newStatus === 'Approved') a.approvedAt = new Date().toISOString();
+          if (code) {
+            a.staffCode = code;
+            a.approvedAt = new Date().toISOString();
+          }
+          await persistApprovalToSupabase(a.id, newStatus, code);
         }
-      });
+      }
       saveApprovals(list);
       isSelectMode = false;
       selectedIds.clear();
       const sa = document.getElementById('inlineSelectAll');
       if (sa) sa.checked = false;
       updateInlineBulkUI();
+      await loadStaffFromSupabase();
       renderApprovals();
     }
 
     document.getElementById('inlineApproveBulk')?.addEventListener('click', () => applyBulkStatus('Approved'));
     document.getElementById('inlineDeclineBulk')?.addEventListener('click', () => applyBulkStatus('Rejected'));
 
-    // Export Audit Log CSV
     exportBtn?.addEventListener('click', () => {
       const list = getApprovals();
-      const headers = ['ID', 'Name', 'Email', 'Role', 'Facility', 'LicenseNo', 'ValidUntil', 'Status', 'SubmittedAt'];
-      const rows = list.map(a => [a.id, a.name, a.email, a.role, a.facility, a.licenseNo, a.validUntil, a.status, a.submittedLabel]
+      const headers = ['ID', 'Name', 'Email', 'Role', 'Facility', 'StaffCode', 'LicenseNo', 'Status', 'SubmittedAt'];
+      const rows = list.map(a => [a.id, a.name, a.email, a.role, a.facility, a.staffCode || '', a.licenseNo, a.status, a.submittedLabel]
         .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
       const csv = [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -543,7 +579,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // Logout & Init
     document.addEventListener('DOMContentLoaded', async () => {
       document.querySelector('.nav-item.logout')?.addEventListener('click', (e) => {
         e.preventDefault();
