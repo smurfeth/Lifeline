@@ -1,4 +1,6 @@
+// js/donorBooking.js — Live Donor Booking, Toast Alerts & Drive Pre-fill
 import { supabase } from './supabaseClient.js';
+import { showToast } from './toast.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Verify active user session
@@ -60,7 +62,7 @@ async function loadDonorProfile(user) {
 
   setText('nav-donor-name', profile.full_name || user.email);
   setText('summary-full-name', profile.full_name || 'Verified Donor');
-  setText('summary-contact', profile.phone || 'Not provided');
+  setText('summary-contact', profile.contact_number || profile.phone || 'Not provided');
   setText('summary-email', user.email);
 
   const donorIdEl = document.getElementById('summary-donor-id');
@@ -71,7 +73,10 @@ async function loadDonorProfile(user) {
   if (profile.blood_type) {
     setText('nav-blood-type', `Blood Type ${profile.blood_type}`);
     setText('summary-blood-type', profile.blood_type);
-    setText('summary-rh-label', profile.blood_type.includes('-') ? 'Rh Negative' : 'Rh Positive');
+    setText(
+      'summary-rh-label',
+      profile.blood_type.includes('-') ? 'Rh Negative' : 'Rh Positive'
+    );
 
     const bloodSelect = document.getElementById('bloodGroup');
     if (bloodSelect) bloodSelect.value = profile.blood_type;
@@ -82,18 +87,34 @@ async function loadDonorProfile(user) {
 async function loadFacilitiesAndDrives() {
   const hospitalSelect = document.getElementById('facility');
   const driveSelect = document.getElementById('drive');
+  const dateInput = document.getElementById('prefDate');
+  const driveHospitalMap = {};
+
+  function updateFacilityPreview() {
+    if (!hospitalSelect || hospitalSelect.selectedIndex < 0) return;
+    const selected = hospitalSelect.options[hospitalSelect.selectedIndex];
+    if (!selected || !selected.value) return;
+
+    const nameEl = document.getElementById('facility-preview-name');
+    const addrEl = document.getElementById('facility-preview-address');
+    if (nameEl) {
+      nameEl.innerHTML = `<span class="material-symbols-outlined red">location_on</span> ${selected.textContent}`;
+    }
+    if (addrEl) {
+      addrEl.textContent = selected.dataset.address || 'Accredited Partner Facility';
+    }
+  }
 
   if (hospitalSelect) {
-    // Using select('*') so it works regardless of whether the address column is named location, city, or address
-    const { data: hospitals, error } = await supabase
-      .from('hospitals')
-      .select('*');
+    const { data: hospitals, error } = await supabase.from('hospitals').select('*');
 
     if (error) {
       console.error('Error loading hospitals:', error.message);
       hospitalSelect.innerHTML = `<option value="" disabled selected>Error: ${error.message}</option>`;
     } else if (hospitals && hospitals.length > 0) {
-      hospitalSelect.innerHTML = '<option value="" disabled selected>Select an accredited hospital or blood bank...</option>';
+      hospitalSelect.innerHTML =
+        '<option value="" disabled selected>Select an accredited hospital or blood bank...</option>';
+
       hospitals.forEach((h) => {
         const opt = document.createElement('option');
         opt.value = h.id;
@@ -102,23 +123,15 @@ async function loadFacilitiesAndDrives() {
         hospitalSelect.appendChild(opt);
       });
 
-      // Update facility preview card when user picks a hospital
-      hospitalSelect.addEventListener('change', () => {
-        const selected = hospitalSelect.options[hospitalSelect.selectedIndex];
-        const nameEl = document.getElementById('facility-preview-name');
-        const addrEl = document.getElementById('facility-preview-address');
-        if (nameEl) nameEl.innerHTML = `<span class="material-symbols-outlined red">location_on</span> ${selected.textContent}`;
-        if (addrEl) addrEl.textContent = selected.dataset.address;
-      });
+      hospitalSelect.addEventListener('change', updateFacilityPreview);
     } else {
-      hospitalSelect.innerHTML = '<option value="" disabled selected>No hospitals found in database</option>';
+      hospitalSelect.innerHTML =
+        '<option value="" disabled selected>No hospitals found in database</option>';
     }
   }
 
   if (driveSelect) {
-    const { data: drives, error } = await supabase
-      .from('donation_drives')
-      .select('*');
+    const { data: drives, error } = await supabase.from('donation_drives').select('*');
 
     if (!error && drives && drives.length > 0) {
       const badge = document.getElementById('active-drives-badge');
@@ -130,63 +143,131 @@ async function loadFacilitiesAndDrives() {
         const loc = d.location || d.city || d.address || '';
         opt.textContent = loc ? `${d.title} (${loc})` : d.title;
         driveSelect.appendChild(opt);
+
+        if (d.hospital_id) {
+          driveHospitalMap[d.id] = {
+            hospitalId: d.hospital_id,
+            eventDate: d.event_date || d.drive_date || ''
+          };
+        }
+      });
+
+      driveSelect.addEventListener('change', () => {
+        const info = driveHospitalMap[driveSelect.value];
+        if (!info) return;
+        if (info.hospitalId && hospitalSelect) {
+          hospitalSelect.value = info.hospitalId;
+          updateFacilityPreview();
+        }
+        if (info.eventDate && dateInput) {
+          dateInput.value = info.eventDate.split('T')[0];
+        }
       });
     }
+  }
+
+  // Pre-fill from URL Query Parameters (?drive_id=...&hospital_id=...&date=...)
+  const params = new URLSearchParams(window.location.search);
+  const preselectedDriveId = params.get('drive_id');
+  const preselectedHospitalId = params.get('hospital_id');
+  const preselectedDate = params.get('date');
+
+  if (preselectedHospitalId && hospitalSelect) {
+    hospitalSelect.value = preselectedHospitalId;
+    updateFacilityPreview();
+  }
+
+  if (preselectedDriveId && driveSelect) {
+    driveSelect.value = preselectedDriveId;
+    if (!preselectedHospitalId && driveHospitalMap[preselectedDriveId]?.hospitalId && hospitalSelect) {
+      hospitalSelect.value = driveHospitalMap[preselectedDriveId].hospitalId;
+      updateFacilityPreview();
+    }
+  }
+
+  if (preselectedDate && dateInput) {
+    dateInput.value = preselectedDate;
+  }
+
+  if (preselectedDriveId || preselectedHospitalId) {
+    showToast('Selected donation drive and host facility pre-filled.', 'info');
   }
 }
 
 // Validate & Insert Donation Request directly into Supabase
 async function handleDonationSubmit(donorId) {
-  // Check mandatory Card 3 health screening boxes
   const checkWeight = document.getElementById('check-weight')?.checked;
   const checkTattoo = document.getElementById('check-tattoo')?.checked;
   const checkHealth = document.getElementById('check-health')?.checked;
 
   if (!checkWeight || !checkTattoo || !checkHealth) {
-    alert('Please confirm all three Pre-Screening Health Checklist items in Card 3 before submitting.');
+    showToast(
+      'Please confirm all three Pre-Screening Health Checklist items in Card 3 before submitting.',
+      'error'
+    );
     return;
   }
 
-  // Gather Card 2 inputs matching your Supabase schema
   const bloodType = document.getElementById('bloodGroup')?.value;
   const preferredDate = document.getElementById('prefDate')?.value;
   const hospitalId = document.getElementById('facility')?.value;
+  const driveId = document.getElementById('drive')?.value;
 
   if (!hospitalId || !preferredDate) {
-    alert('Please select both a Preferred Date and an Accredited Clinical Facility.');
+    showToast(
+      'Please select both a Preferred Date and an Accredited Clinical Facility.',
+      'error'
+    );
     return;
   }
 
   const submitBtn = document.getElementById('submit-donation-btn');
   if (submitBtn) {
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Submitting to database...';
+    submitBtn.textContent = 'Submitting request...';
   }
 
-  // Insert directly into Supabase `donation_records` table
-  const { data, error } = await supabase
+  const recordPayload = {
+    donor_id: donorId,
+    hospital_id: hospitalId,
+    blood_type: bloodType,
+    preferred_date: preferredDate,
+    status: 'pending'
+  };
+
+  if (driveId && driveId !== 'none' && driveId !== '') {
+    recordPayload.drive_id = driveId;
+  }
+
+  let { data, error } = await supabase
     .from('donation_records')
-    .insert([
-      {
-        donor_id: donorId,
-        hospital_id: hospitalId,
-        blood_type: bloodType,
-        preferred_date: preferredDate,
-        status: 'pending'
-      }
-    ])
+    .insert([recordPayload])
     .select();
+
+  // Fallback if drive_id column isn't present in donation_records yet
+  if (error && error.message?.toLowerCase().includes('drive_id')) {
+    delete recordPayload.drive_id;
+    const retry = await supabase.from('donation_records').insert([recordPayload]).select();
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error) {
     console.error('Supabase insert error:', error);
-    alert('Database Error: ' + error.message);
+    showToast('Database Error: ' + error.message, 'error');
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.innerHTML = '<span class="material-symbols-outlined">send</span> Submit Donation Record';
     }
   } else {
     console.log('Inserted donation record:', data);
-    alert('Donation record successfully saved to database! Redirecting to your donation history...');
-    window.location.href = '../donation-history/index.html';
+    showToast(
+      'Donation record successfully saved! Redirecting to your donation history...',
+      'success',
+      'Submission Received'
+    );
+    setTimeout(() => {
+      window.location.href = '../donation-history/index.html';
+    }, 1400);
   }
 }

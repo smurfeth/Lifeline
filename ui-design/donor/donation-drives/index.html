@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <!-- ===== Sidebar (opens with the menu button) ===== -->
   <aside class="sidebar" id="sidebar" aria-label="Main menu">
     <div class="sidebar-top">
@@ -21,9 +20,13 @@
           <div class="sidebar-name">LIFE<span>LINE</span></div>
           <div class="sidebar-tag">— Your Blood. <span>Their Hope</span> —</div>
         </div>
-        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
       </div>
-
       <nav class="sidebar-nav">
         <a class="nav-item" href="../dashboard/index.html">
           <span class="material-symbols-outlined">dashboard</span> Dashboard
@@ -39,62 +42,60 @@
         </a>
       </nav>
     </div>
-
     <div class="sidebar-bottom">
-      <a class="nav-item logout" href="../../login/index.html">
+      <a class="nav-item logout" id="logoutBtn" href="../../login/index.html">
         <span class="material-symbols-outlined">logout</span> Log Out
       </a>
     </div>
   </aside>
   <div class="overlay" id="overlay"></div>
 
-
-
   <!-- ===== Top bar ===== -->
   <header class="topbar">
-    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
     <div class="crumbs">
       <span class="crumb-bar"></span>
       <span>Donor Portal /</span>
       <strong>Donation Drives</strong>
     </div>
-
     <label class="search">
       <span class="material-symbols-outlined">search</span>
-      <input type="search" placeholder="Search donation slots...">
+      <input type="search" id="topDriveSearch" placeholder="Search donation slots...">
     </label>
-
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
       <span class="bell-dot"></span>
     </button>
-
     <a class="user-pill" href="../profile/index.html">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
       <span>
-        <span class="user-name">Marcus Vance</span>
-        <span class="user-type">Blood Type O+</span>
+        <span class="user-name">Loading...</span>
+        <span class="user-type">Blood Type —</span>
       </span>
     </a>
   </header>
 
   <main class="page">
     <div class="container">
-
       <!-- ===== Hero ===== -->
       <section class="card hero">
         <div class="hero-text">
           <span class="pill-mint"><span class="dot"></span> Active donor status: eligible</span>
           <h1>Community Blood Donation Drives</h1>
-          <p>Find and secure appointments at accredited mobile clinics, collegiate campuses, and regional medical reserves. Your <span class="red">O+</span> donation serves acute pediatric &amp; trauma triage stations.</p>
+          <p>Find and secure appointments at accredited mobile clinics, collegiate campuses, and regional medical reserves. Your <span class="red" id="heroBloodType">O+</span> donation serves acute pediatric &amp; trauma triage stations.</p>
         </div>
         <div class="need">
           <span class="need-icon"><span class="material-symbols-outlined">water_drop</span></span>
           <div>
             <small>Active regional need</small>
-            <div class="need-count"><b>4</b><span>Drives this week</span></div>
-            <em>154 aggregate slots open</em>
+            <div class="need-count"><b id="liveDrivesCount">0</b><span>Active Drives</span></div>
+            <em>Live database schedule</em>
           </div>
         </div>
       </section>
@@ -109,12 +110,10 @@
             <span class="material-symbols-outlined">map</span> Map
           </button>
         </div>
-
         <label class="field-search">
           <span class="material-symbols-outlined">search</span>
-          <input type="search" placeholder="Search by campus, district, organizer, or landmark...">
+          <input type="search" id="filterDriveSearch" placeholder="Search by campus, district, organizer, or landmark...">
         </label>
-
         <div class="selects">
           <div class="select-wrap">
             <select class="control" aria-label="Distance">
@@ -126,203 +125,27 @@
           </div>
           <div class="select-wrap">
             <select class="control" aria-label="Blood need">
-              <option selected>Urgent Need (O+, O-, B-)</option>
-              <option>All blood types</option>
+              <option selected>All blood types</option>
+              <option>Urgent Need (O+, O-, B-)</option>
               <option>Platelets only</option>
             </select>
             <span class="material-symbols-outlined select-arrow">expand_more</span>
           </div>
         </div>
-
         <div class="quick">
           <span class="quick-label">Quick dates:</span>
-          <button class="chip active" type="button">Today &amp; Tomorrow</button>
+          <button class="chip active" type="button">All Upcoming</button>
+          <button class="chip" type="button">Today &amp; Tomorrow</button>
           <button class="chip" type="button">Upcoming Weekend</button>
           <button class="chip" type="button">Next 14 Days</button>
-          <button class="chip" type="button">Mobile Van Stops Only</button>
         </div>
       </section>
 
-      <!-- ===== Featured emergency drive ===== -->
-      <section class="featured">
-        <div class="feat-main">
-          <div class="date-block"><b>25</b><span>Nov</span></div>
-          <div class="feat-info">
-            <div class="feat-top">
-              <span class="pill-white"><span class="dot red-dot"></span> Emergency need: type O+ / O-</span>
-              <span class="feat-partner">Partner: City General Hospital Trauma Wing</span>
-            </div>
-            <h2>Metro University Blood Crusade 2024</h2>
-            <ul class="feat-list">
-              <li><span class="material-symbols-outlined">schedule</span> 09:00 AM - 04:00 PM EST</li>
-              <li><span class="material-symbols-outlined">location_on</span> Student Recreation Center, Hall B • 1.8 mi away</li>
-              <li class="mint"><span class="material-symbols-outlined">event_available</span> 42 Appointments Open</li>
-            </ul>
-          </div>
-        </div>
-        <div class="feat-side">
-          <div class="countdown">
-            <small>Starts in</small>
-            <strong>2 Days, 4 Hrs</strong>
-          </div>
-          <a class="btn btn-white" href="../submit-donation/index.html">
-            <span class="material-symbols-outlined">bolt</span> Book Priority Slot
-          </a>
-        </div>
-      </section>
-
-      <!-- ===== Confirmed registration ===== -->
-      <section class="card confirmed">
-        <div class="confirmed-left">
-          <span class="confirmed-icon"><span class="material-symbols-outlined">event_available</span></span>
-          <div>
-            <div class="confirmed-title">
-              <h2>Your Confirmed Registration</h2>
-              <span class="pill-mint solid">Confirmed</span>
-            </div>
-            <p>St. Jude Regional Blood Bank • Sat, Nov 30, 2024 at 10:00 AM EST (Intake ID: #LL-8902)</p>
-          </div>
-        </div>
-        <div class="confirmed-actions">
-          <a class="btn btn-soft" href="#"><span class="material-symbols-outlined">qr_code_2</span> View Intake QR</a>
-          <a class="btn btn-text" href="#">Reschedule / Cancel</a>
-        </div>
-      </section>
-
-      <!-- ===== Published Staff Donation Drives (Dynamic) ===== -->
-      <section class="drives" id="publishedDrivesContainer" style="margin-bottom: 24px;"></section>
-
-      <!-- ===== Drive cards ===== -->
-      <section class="drives">
-
-        <article class="drive">
-          <div class="drive-img">
-            <img src="https://placehold.co/591x192" alt="Student Gym Hall B">
-            <div class="shade"></div>
-            <div class="badges">
-              <span class="badge urgent">Urgent O+ needed</span>
-              <span class="badge dist">1.8 mi away</span>
-            </div>
-            <div class="img-foot">
-              <h3>Student Gym Hall B • Bay A</h3>
-              <span class="date-tag">Nov 25</span>
-            </div>
-          </div>
-          <div class="drive-body">
-            <div class="host">Host: City General Hospital &amp; University Council</div>
-            <h2>Metro University Blood Crusade</h2>
-            <ul class="drive-list">
-              <li><span class="material-symbols-outlined red">schedule</span> 9:00 AM - 4:00 PM</li>
-              <li><span class="material-symbols-outlined green">groups</span> 42 Slots Open</li>
-              <li><span class="material-symbols-outlined slate">redeem</span> Donor perks: Free Commemorative Tee &amp; Vital Signs Report</li>
-            </ul>
-            <div class="capacity">
-              <div class="cap-row"><span>Capacity Booked</span><b>68% Reserved</b></div>
-              <div class="bar"><span style="width: 68%"></span></div>
-            </div>
-          </div>
-          <div class="drive-foot">
-            <span class="foot-note"><span class="material-symbols-outlined green">directions_walk</span> Walk-ins permitted</span>
-            <a class="btn btn-primary" href="../submit-donation/index.html">Book Appointment</a>
-          </div>
+      <!-- ===== Live Published Donation Drives Grid (Populated by js/donorDrives.js) ===== -->
+      <section class="drives" id="drivesList" style="margin-bottom: 24px;">
+        <article class="card pad" style="grid-column: 1 / -1; text-align: center; padding: 36px; color: #546067;">
+          Loading active community donation drives...
         </article>
-
-        <article class="drive">
-          <div class="drive-img">
-            <img src="https://placehold.co/591x192" alt="Downtown Plaza Grand Ballroom">
-            <div class="shade"></div>
-            <div class="badges">
-              <span class="badge mint">All types welcome</span>
-              <span class="badge dist">3.4 mi away</span>
-            </div>
-            <div class="img-foot">
-              <h3>Downtown Plaza • Grand Ballroom</h3>
-              <span class="date-tag">Dec 02</span>
-            </div>
-          </div>
-          <div class="drive-body">
-            <div class="host">Host: St. Jude Regional Blood Bank</div>
-            <h2>Civic Center Holiday Drive</h2>
-            <ul class="drive-list">
-              <li><span class="material-symbols-outlined red">schedule</span> 8:00 AM - 3:00 PM</li>
-              <li><span class="material-symbols-outlined green">groups</span> 18 Slots Open</li>
-              <li><span class="material-symbols-outlined slate">bolt</span> Rapid Intake Lane: Fast-track hemoglobin screening</li>
-            </ul>
-            <div class="capacity">
-              <div class="cap-row"><span>Capacity Booked</span><b>84% Reserved</b></div>
-              <div class="bar"><span style="width: 84%"></span></div>
-            </div>
-          </div>
-          <div class="drive-foot">
-            <span class="foot-note"><span class="material-symbols-outlined slate">accessible</span> Wheelchair accessible</span>
-            <a class="btn btn-primary" href="../submit-donation/index.html">Book Appointment</a>
-          </div>
-        </article>
-
-        <article class="drive">
-          <div class="drive-img">
-            <img src="https://placehold.co/591x192" alt="Building 4 West Courtyard">
-            <div class="shade"></div>
-            <div class="badges">
-              <span class="badge blue">Platelets &amp; whole blood</span>
-              <span class="badge dist">5.6 mi away</span>
-            </div>
-            <div class="img-foot">
-              <h3>Building 4 West Courtyard</h3>
-              <span class="date-tag">Dec 08</span>
-            </div>
-          </div>
-          <div class="drive-body">
-            <div class="host">Host: Red Cross Mobile Logistics</div>
-            <h2>Silicon Valley Tech Park Mobile Unit</h2>
-            <ul class="drive-list">
-              <li><span class="material-symbols-outlined red">schedule</span> 10:00 AM - 5:00 PM</li>
-              <li><span class="material-symbols-outlined green">groups</span> 65 Slots Open</li>
-              <li><span class="material-symbols-outlined slate">local_cafe</span> Amenities: Barista Coffee Bar &amp; Recovery Lounge</li>
-            </ul>
-            <div class="capacity">
-              <div class="cap-row"><span>Capacity Booked</span><b>35% Reserved</b></div>
-              <div class="bar"><span style="width: 35%"></span></div>
-            </div>
-          </div>
-          <div class="drive-foot">
-            <span class="foot-note"><span class="material-symbols-outlined green">airport_shuttle</span> Mobile Coach Unit</span>
-            <a class="btn btn-primary" href="../submit-donation/index.html">Book Appointment</a>
-          </div>
-        </article>
-
-        <article class="drive">
-          <div class="drive-img">
-            <img src="https://placehold.co/591x192" alt="East District Cultural Center">
-            <div class="shade"></div>
-            <div class="badges">
-              <span class="badge blue-soft">Community drive</span>
-              <span class="badge dist">7.1 mi away</span>
-            </div>
-            <div class="img-foot">
-              <h3>East District Cultural Center</h3>
-              <span class="date-tag">Dec 14</span>
-            </div>
-          </div>
-          <div class="drive-body">
-            <div class="host">Host: Transfusion Services Hub</div>
-            <h2>Eastside Medical Outreach</h2>
-            <ul class="drive-list">
-              <li><span class="material-symbols-outlined red">schedule</span> 8:30 AM - 2:00 PM</li>
-              <li><span class="material-symbols-outlined green">groups</span> 29 Slots Open</li>
-              <li><span class="material-symbols-outlined slate">translate</span> Multi-lingual staff: English, Spanish, Cantonese</li>
-            </ul>
-            <div class="capacity">
-              <div class="cap-row"><span>Capacity Booked</span><b>52% Reserved</b></div>
-              <div class="bar"><span style="width: 52%"></span></div>
-            </div>
-          </div>
-          <div class="drive-foot">
-            <span class="foot-note"><span class="material-symbols-outlined green">local_parking</span> Free Parking Validated</span>
-            <a class="btn btn-primary" href="../submit-donation/index.html">Book Appointment</a>
-          </div>
-        </article>
-
       </section>
 
       <!-- ===== Preparation standards ===== -->
@@ -334,7 +157,7 @@
         <div class="prep-grid">
           <div class="prep-item">
             <h3><span class="material-symbols-outlined">local_drink</span> Hydration &amp; Nutrition</h3>
-            <p>Drink an extra 16-24 oz of water or non-caffeinated fluids. Consume an iron-rich meal within 2-3 hours prior to intake.</p>
+            <p>Drink an extra 16–24 oz of water or non-caffeinated fluids. Consume an iron-rich meal within 2–3 hours prior to intake.</p>
           </div>
           <div class="prep-item">
             <h3><span class="material-symbols-outlined">badge</span> Identity Verification</h3>
@@ -342,28 +165,25 @@
           </div>
           <div class="prep-item">
             <h3><span class="material-symbols-outlined">timer</span> Time Commitment</h3>
-            <p>Plan for roughly 45-60 minutes total for whole blood: intake verification, private health mini-physical, draw, and recovery snack.</p>
+            <p>Plan for roughly 45–60 minutes total for whole blood: intake verification, private health mini-physical, draw, and recovery snack.</p>
           </div>
         </div>
       </section>
-
     </div>
   </main>
 
   <script src="../../supabaseClient.js"></script>
   <script>
-    // Sidebar open / close
+    // Sidebar open / close & visual filter toggles
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
-
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
-      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn?.setAttribute('aria-expanded', String(open));
     }
-
-    menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
-    document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
-    document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
+    menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
+    document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
+    document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
 
     let donorProfileCache = null;
@@ -468,7 +288,6 @@
       });
     });
 
-    // Quick date chips (single select)
     document.querySelectorAll('.chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
@@ -476,6 +295,8 @@
       });
     });
   </script>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../../../js/toast.js"></script>
+  <script type="module" src="../../../js/donorDrives.js"></script>
 </body>
 </html>
