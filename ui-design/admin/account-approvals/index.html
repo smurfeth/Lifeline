@@ -96,7 +96,7 @@
             <button class="btn btn-light" type="button" id="openBulkModalBtn" style="height:34px;padding:0 12px;font-size:12px;border-radius:8px;"><span class="material-symbols-outlined" style="font-size:16px;">checklist</span> Select Multiple</button>
           </div>
           <div class="filter-row" style="border:0;padding:0">
-            <label class="search" style="background:var(--white);outline:1px solid #E3E8EC;border-radius:7px"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search by account name, ID, email, PhilSys #..."></label>
+            <label class="search" style="background:var(--white);outline:1px solid #E3E8EC;border-radius:7px"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search by account name, ID, email, PRC #..."></label>
             <select class="select" aria-label="Role" style="background:#fff;outline:1px solid #E3E8EC"><option>Professional Role: All</option><option>Physician</option><option>Nurse</option><option>Medical Technologist</option><option>Phlebotomist</option><option>Blood Bank Administrator</option></select>
             <select class="select" aria-label="Eligibility" style="background:#fff;outline:1px solid #E3E8EC"><option>Status: All</option></select>
             <select class="select" aria-label="Date range" style="background:#fff;outline:1px solid #E3E8EC"><option>Past 7 Days</option><option>Past 30 Days</option><option>All Time</option></select>
@@ -121,15 +121,12 @@
 
   <script src="../../supabaseClient.js"></script>
   <script>
-    // Sidebar open / close
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
-
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
     }
-
     menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
     document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
