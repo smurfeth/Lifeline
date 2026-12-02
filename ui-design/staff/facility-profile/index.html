@@ -97,15 +97,23 @@
           </div>
         </article>
 
-        <!-- Live inventory -->
-        <article class="card pad fp-inventory">
+        <!-- Live inventory (editable) -->
+        <article class="card pad fp-inventory" id="invCard">
           <div class="fp-inv-head">
             <div>
               <h2>Live Blood Reserve Inventory by Type <span class="fp-ml">450 mL / unit</span></h2>
-              <p>Automated cold-chain telemetry fed from lab barcode intake, ISBT-128 scans, and bedside dispatches.</p>
+              <p>Enter the units on hand for each blood type. Safe, Low, and Critical status is calculated automatically.</p>
             </div>
-            <span class="live"><span class="dot"></span>Updated 4m ago</span>
+            <div class="fp-inv-side">
+              <span class="live"><span class="dot"></span><span id="invUpdated">Default values</span></span>
+              <div class="fp-inv-actions">
+                <button class="btn btn-light btn-sm" id="invEditBtn" type="button"><span class="material-symbols-outlined">edit</span>Edit Inventory</button>
+                <button class="btn btn-light btn-sm" id="invCancelBtn" type="button" hidden>Cancel</button>
+                <button class="btn btn-primary btn-sm" id="invSaveBtn" type="button" hidden><span class="material-symbols-outlined">save</span>Save Inventory</button>
+              </div>
+            </div>
           </div>
+          <div class="fp-edit-note" id="invNote"><span class="material-symbols-outlined">edit_note</span><span id="invNoteText">Editing: change the units on hand and the target for each blood type. The status updates as you type.</span></div>
           <div class="fp-inv-grid" id="invGrid"></div>
           <div class="fp-inv-foot">
             <div class="fp-legend">
@@ -131,34 +139,172 @@
     document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
 
-    // Blood inventory (replace with database values later). Status comes from % of target.
-    const INVENTORY = [
-      { type: 'O-',  name: 'O Negative',  note: '(Universal)',  units: 14, target: 60, buffer: 35, label: 'Critical Shortage' },
-      { type: 'O+',  name: 'O Positive',  note: '(Common)',     units: 52, target: 60, buffer: 40, label: 'Optimal Reserve' },
-      { type: 'A-',  name: 'A Negative',  note: '',             units: 22, target: 50, buffer: 30, label: 'Low Reserve' },
-      { type: 'A+',  name: 'A Positive',  note: '',             units: 42, target: 50, buffer: 30, label: 'Normal Reserve' },
-      { type: 'B-',  name: 'B Negative',  note: '',             units: 8,  target: 40, buffer: 20, label: 'Critical Shortage' },
-      { type: 'B+',  name: 'B Positive',  note: '',             units: 34, target: 45, buffer: 25, label: 'Normal Reserve' },
-      { type: 'AB-', name: 'AB Negative', note: '(Rare)',       units: 9,  target: 25, buffer: 15, label: 'Low Reserve' },
-      { type: 'AB+', name: 'AB Positive', note: '(Recipient)',  units: 21, target: 25, buffer: 15, label: 'Optimal Reserve' }
+    // ===== Blood inventory =====
+    // Staff edit `units` (and `target`). The status (Safe / Low / Critical) is always computed.
+    // Saved in localStorage for now; swap load/save for your database later.
+    const STORE_KEY = 'lifeline_blood_inventory';
+    const ML_PER_UNIT = 450;
+    const DEFAULTS = [
+      { type: 'O-',  name: 'O Negative',  note: '(Universal)',  units: 14, target: 60, buffer: 35 },
+      { type: 'O+',  name: 'O Positive',  note: '(Common)',     units: 52, target: 60, buffer: 40 },
+      { type: 'A-',  name: 'A Negative',  note: '',             units: 22, target: 50, buffer: 30 },
+      { type: 'A+',  name: 'A Positive',  note: '',             units: 42, target: 50, buffer: 30 },
+      { type: 'B-',  name: 'B Negative',  note: '',             units: 8,  target: 40, buffer: 20 },
+      { type: 'B+',  name: 'B Positive',  note: '',             units: 34, target: 45, buffer: 25 },
+      { type: 'AB-', name: 'AB Negative', note: '(Rare)',       units: 9,  target: 25, buffer: 15 },
+      { type: 'AB+', name: 'AB Positive', note: '(Recipient)',  units: 21, target: 25, buffer: 15 }
     ];
-    const ICONS = { crit: 'warning', low: 'trending_down', safe: 'check_circle' };
-    document.getElementById('invGrid').innerHTML = INVENTORY.map(b => {
-      const pct = Math.round(b.units / b.target * 100);
+    const ICONS  = { crit: 'warning', low: 'trending_down', safe: 'check_circle' };
+    const LABELS = { crit: 'Critical Shortage', low: 'Low Reserve', safe: 'Safe Reserve' };
+
+    const grid = document.getElementById('invGrid');
+    const invCard = document.getElementById('invCard');
+    const editBtn = document.getElementById('invEditBtn');
+    const cancelBtn = document.getElementById('invCancelBtn');
+    const saveBtn = document.getElementById('invSaveBtn');
+    const noteText = document.getElementById('invNoteText');
+    const NOTE_DEFAULT = noteText.textContent;
+
+    let inventory = [];
+    let updatedAt = null;
+    let draft = null;       // working copy while editing
+    let editing = false;
+
+    function loadInventory() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { saved = {}; }
+      const items = saved.items || {};
+      inventory = DEFAULTS.map(b => ({
+        ...b,
+        units: Number.isFinite(items[b.type]?.units) ? items[b.type].units : b.units,
+        target: Number.isFinite(items[b.type]?.target) ? items[b.type].target : b.target
+      }));
+      updatedAt = saved.updatedAt || null;
+    }
+
+    function saveInventory() {
+      const items = {};
+      inventory.forEach(b => { items[b.type] = { units: b.units, target: b.target }; });
+      try { localStorage.setItem(STORE_KEY, JSON.stringify({ items, updatedAt })); } catch (e) {}
+    }
+
+    // Status is decided here, from units / target. Staff never pick it.
+    function statusOf(units, target) {
+      const pct = target > 0 ? Math.round(units / target * 100) : 0;
       const s = pct < 30 ? 'crit' : pct <= 50 ? 'low' : 'safe';
-      return `
-        <div class="fp-blood ${s}">
-          <div class="fp-blood-top">
-            <div class="fp-blood-id">
-              <span class="fp-type-badge">${b.type}</span>
-              <div><b>${b.name} <em>${b.note}</em></b><span class="fp-state"><span class="material-symbols-outlined">${ICONS[s]}</span>${b.label}</span></div>
+      return { pct, s };
+    }
+
+    function qtyHTML(b) {
+      if (!editing) {
+        return `<strong>${b.units}</strong><span> / ${b.target} U</span><small class="fp-ml-val">${(b.units * ML_PER_UNIT).toLocaleString()} mL</small>`;
+      }
+      return `<div class="fp-qty-edit">
+          <input class="fp-in" type="number" min="0" step="1" inputmode="numeric" data-f="units" value="${b.units}" aria-label="${b.name} units on hand">
+          <span>/</span>
+          <input class="fp-in" type="number" min="1" step="1" inputmode="numeric" data-f="target" value="${b.target}" aria-label="${b.name} target units">
+          <span>U</span>
+        </div>
+        <small class="fp-ml-val">${(b.units * ML_PER_UNIT).toLocaleString()} mL</small>`;
+    }
+
+    function render() {
+      const list = editing ? draft : inventory;
+      grid.innerHTML = list.map(b => {
+        const { pct, s } = statusOf(b.units, b.target);
+        return `
+          <div class="fp-blood ${s}" data-type="${b.type}">
+            <div class="fp-blood-top">
+              <div class="fp-blood-id">
+                <span class="fp-type-badge">${b.type}</span>
+                <div><b>${b.name} <em>${b.note}</em></b><span class="fp-state"><span class="material-symbols-outlined">${ICONS[s]}</span>${LABELS[s]}</span></div>
+              </div>
+              <div class="fp-qty">${qtyHTML(b)}</div>
             </div>
-            <div class="fp-qty"><strong>${b.units}</strong><span> / ${b.target} U</span><small>${(b.units * 450).toLocaleString()} mL</small></div>
-          </div>
-          <div class="fp-bar"><span style="width:${pct}%"></span></div>
-          <div class="fp-blood-foot"><span>Safe buffer: ${b.buffer} Units</span><b>${pct}% of target</b></div>
-        </div>`;
-    }).join('');
+            <div class="fp-bar"><span style="width:${Math.min(pct, 100)}%"></span></div>
+            <div class="fp-blood-foot"><span>Safe buffer: ${b.buffer} Units</span><b class="fp-pct">${pct}% of target</b></div>
+          </div>`;
+      }).join('');
+    }
+
+    // Update one card live while typing (keeps the input focused)
+    function refreshCard(card, b) {
+      const { pct, s } = statusOf(b.units, b.target);
+      card.className = 'fp-blood ' + s;
+      card.querySelector('.fp-state').innerHTML = `<span class="material-symbols-outlined">${ICONS[s]}</span>${LABELS[s]}`;
+      card.querySelector('.fp-ml-val').textContent = `${(b.units * ML_PER_UNIT).toLocaleString()} mL`;
+      card.querySelector('.fp-bar span').style.width = Math.min(pct, 100) + '%';
+      card.querySelector('.fp-pct').textContent = `${pct}% of target`;
+    }
+
+    grid.addEventListener('input', (e) => {
+      if (!editing || !e.target.classList.contains('fp-in')) return;
+      const card = e.target.closest('.fp-blood');
+      const b = draft.find(x => x.type === card.dataset.type);
+      const val = e.target.value.trim();
+      const num = val === '' ? NaN : Number(val);
+      e.target.classList.remove('bad');
+      if (Number.isFinite(num)) b[e.target.dataset.f] = num;
+      refreshCard(card, { ...b, units: Number(card.querySelector('[data-f="units"]').value) || 0, target: Number(card.querySelector('[data-f="target"]').value) || 0 });
+    });
+
+    function setEditing(on) {
+      editing = on;
+      invCard.classList.toggle('editing', on);
+      editBtn.hidden = on;
+      cancelBtn.hidden = !on;
+      saveBtn.hidden = !on;
+      noteText.textContent = NOTE_DEFAULT;
+      render();
+    }
+
+    editBtn.addEventListener('click', () => {
+      draft = inventory.map(b => ({ ...b }));
+      setEditing(true);
+    });
+    cancelBtn.addEventListener('click', () => { draft = null; setEditing(false); });
+
+    saveBtn.addEventListener('click', () => {
+      // Read the inputs and validate: units = whole number >= 0, target = whole number >= 1
+      let ok = true;
+      const next = draft.map(b => ({ ...b }));
+      grid.querySelectorAll('.fp-blood').forEach(card => {
+        const b = next.find(x => x.type === card.dataset.type);
+        ['units', 'target'].forEach(f => {
+          const input = card.querySelector(`[data-f="${f}"]`);
+          const raw = input.value.trim();
+          const n = Number(raw);
+          const min = f === 'units' ? 0 : 1;
+          if (raw === '' || !Number.isInteger(n) || n < min) { input.classList.add('bad'); ok = false; }
+          else { b[f] = n; input.classList.remove('bad'); }
+        });
+      });
+      if (!ok) {
+        noteText.textContent = 'Fix the highlighted fields: units must be a whole number (0 or more) and the target at least 1.';
+        return;
+      }
+      inventory = next;
+      updatedAt = Date.now();
+      saveInventory();
+      draft = null;
+      setEditing(false);
+      showUpdated();
+    });
+
+    function showUpdated() {
+      const el = document.getElementById('invUpdated');
+      if (!updatedAt) { el.textContent = 'Default values'; return; }
+      const mins = Math.floor((Date.now() - updatedAt) / 60000);
+      if (mins < 1) el.textContent = 'Updated just now';
+      else if (mins < 60) el.textContent = `Updated ${mins}m ago`;
+      else if (mins < 1440) el.textContent = `Updated ${Math.floor(mins / 60)}h ago`;
+      else el.textContent = 'Updated ' + new Date(updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    loadInventory();
+    render();
+    showUpdated();
+    setInterval(showUpdated, 60000);
   </script>
 </body>
 </html>

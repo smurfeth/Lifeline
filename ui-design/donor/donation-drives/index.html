@@ -31,14 +31,11 @@
         <a class="nav-item" href="../dashboard/index.html">
           <span class="material-symbols-outlined">dashboard</span> Dashboard
         </a>
-        <a class="nav-item" href="../submit-donation/index.html">
-          <span class="material-symbols-outlined">add_circle</span> Submit Donation
+        <a class="nav-item active" href="../donation-drives/index.html">
+          <span class="material-symbols-outlined">event_available</span> Donation Drives
         </a>
         <a class="nav-item" href="../donation-history/index.html">
           <span class="material-symbols-outlined">history</span> Donation History
-        </a>
-        <a class="nav-item active" href="../donation-drives/index.html">
-          <span class="material-symbols-outlined">event_available</span> Donation Drives
         </a>
         <a class="nav-item" href="../profile/index.html">
           <span class="material-symbols-outlined">person</span> Profile
@@ -175,6 +172,7 @@
     </div>
   </main>
 
+  <script src="../../supabaseClient.js"></script>
   <script>
     // Sidebar open / close & visual filter toggles
     const body = document.body;
@@ -188,6 +186,97 @@
     document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
 
+    let donorProfileCache = null;
+
+    function renderPublishedStaffDrives() {
+      const container = document.getElementById('publishedDrivesContainer');
+      if (!container) return;
+      const allDrives = JSON.parse(localStorage.getItem('lifeline_drives') || '[]');
+      const published = allDrives.filter(d => d.status === 'Published' || d.status === 'Ongoing');
+      const apps = JSON.parse(localStorage.getItem('lifeline_drive_applications') || '[]');
+
+      if (published.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = published.map(drive => {
+        const driveApps = apps.filter(a => a.driveId === drive.id);
+        const approvedCount = driveApps.filter(a => a.status === 'Approved').length;
+        const remaining = Math.max(0, (drive.maxCapacity || 100) - approvedCount);
+        const dateObj = drive.eventDate ? new Date(drive.eventDate + 'T00:00:00') : null;
+        const dateTag = dateObj ? dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'TBD';
+        const bts = drive.bloodTypes && drive.bloodTypes.length ? drive.bloodTypes.join(', ') : 'All Blood Types';
+        const myApp = donorProfileCache ? driveApps.find(a => a.donorId === donorProfileCache.id || a.email === donorProfileCache.email) : null;
+        const posterSrc = drive.posterDataUrl || 'https://placehold.co/591x192?text=Lifeline+Blood+Drive';
+
+        // Link to the Submit Donation page with the drive details filled in
+        const params = new URLSearchParams({
+          drive: drive.id,
+          facility: drive.facilityId || drive.facility || '',
+          name: drive.title || '',
+          host: drive.facility || '',
+          venue: [drive.venue, drive.address].filter(Boolean).join(' • '),
+          date: drive.eventDate || '',
+          time: drive.eventTime || drive.timeSlots || ''
+        });
+        const applyHref = `../submit-donation/index.html?${params.toString()}`;
+
+        return `
+          <article class="drive">
+            <div class="drive-img">
+              <img src="${posterSrc}" alt="${drive.title}">
+              <div class="shade"></div>
+              <div class="badges">
+                <span class="badge urgent">${bts}</span>
+                <span class="badge dist">${drive.status}</span>
+              </div>
+              <div class="img-foot">
+                <h3>${drive.title}</h3>
+                <span class="date-tag">${dateTag}</span>
+              </div>
+            </div>
+            <div class="drive-body" style="padding:18px 20px;display:flex;flex-direction:column;gap:10px;">
+              <p style="font-size:13px;color:#5B403D;">${drive.description || ''}</p>
+              <div style="font-size:12px;color:#546067;display:flex;flex-direction:column;gap:4px;">
+                <span><b>Facility:</b> ${drive.facility}</span>
+                <span><b>Venue:</b> ${drive.venue} &bull; ${drive.address}</span>
+                <span><b>Capacity:</b> ${remaining} slots remaining (Target: ${drive.targetDonors} / Max: ${drive.maxCapacity})</span>
+                <span><b>Requirements:</b> Min age ${drive.minAge || 18} &bull; ${drive.requiredDocs || 'Valid ID'}</span>
+              </div>
+              <div style="margin-top:6px;">
+                ${myApp
+                  ? `<span class="pill-mint solid" style="display:inline-flex;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;">Application: ${myApp.status} (${myApp.timeSlot})</span>`
+                  : `<a class="btn btn-primary" href="${applyHref}" style="width:100%;background:#B7131A;color:#fff;padding:10px;border-radius:10px;font-weight:600;">Apply for This Drive</a>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Populate user profile from Supabase
+    document.addEventListener('DOMContentLoaded', async () => {
+      donorProfileCache = await populateDonorUI();
+      if (donorProfileCache) {
+        const heroRed = document.querySelector('.hero-text p .red');
+        if (heroRed) heroRed.textContent = donorProfileCache.bloodType;
+      }
+
+      renderPublishedStaffDrives();
+
+      // Wire Logout
+      const logoutBtn = document.querySelector('.nav-item.logout');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          signOutUser();
+        });
+      }
+    });
+
+    // List / Map toggle (visual only for now)
     document.querySelectorAll('.toggle-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.toggle-btn').forEach((b) => {

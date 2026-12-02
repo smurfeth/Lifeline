@@ -11,7 +11,7 @@
 </head>
 <body>
 
-  <!-- ===== Sidebar (opens with the menu button) ===== -->
+  <!-- ===== Sidebar (kept in the page; the menu button was replaced by the back link) ===== -->
   <aside class="sidebar" id="sidebar" aria-label="Main menu">
     <div class="sidebar-top">
       <div class="sidebar-brand">
@@ -31,13 +31,11 @@
         <a class="nav-item" href="../dashboard/index.html">
           <span class="material-symbols-outlined">dashboard</span> Dashboard
         </a>
-        <a class="nav-item active" href="index.html">
-          <span class="material-symbols-outlined">add_circle</span> Submit Donation
-        </a>
         <a class="nav-item" href="../donation-history/index.html">
           <span class="material-symbols-outlined">history</span> Donation History
         </a>
-        <a class="nav-item" href="../donation-drives/index.html">
+        <!-- Donors reach this page from Donation Drives, so that link stays highlighted -->
+        <a class="nav-item active" href="../donation-drives/index.html">
           <span class="material-symbols-outlined">event_available</span> Donation Drives
         </a>
         <a class="nav-item" href="../profile/index.html">
@@ -55,13 +53,9 @@
 
   <!-- ===== Top bar ===== -->
   <header class="topbar">
-    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-        <line x1="3" y1="6" x2="21" y2="6"/>
-        <line x1="3" y1="12" x2="21" y2="12"/>
-        <line x1="3" y1="18" x2="21" y2="18"/>
-      </svg>
-    </button>
+    <a class="icon-btn" id="backBtn" href="../donation-drives/index.html" aria-label="Back to Donation Drives" title="Back to Donation Drives">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
     <div class="crumbs">
       <span class="crumb-bar"></span>
       <span>Donor Portal /</span>
@@ -90,7 +84,7 @@
       <section class="intro">
         <div class="intro-text">
           <h1>Submit a Blood Donation Request</h1>
-          <p>Schedule your next donation at an accredited hospital, blood bank, or active community drive. Records are queued for staff review.</p>
+          <p>You picked a drive from the Donation Drives page, so its details are already filled in below. Confirm your preferences and submit; records are queued for staff review.</p>
         </div>
         <div class="eligible">
           <span class="eligible-icon"><span class="material-symbols-outlined">bloodtype</span></span>
@@ -110,7 +104,7 @@
         </li>
         <li class="p-step current">
           <span class="p-num">2</span>
-          <span class="p-text"><strong>Schedule &amp; Facility</strong><small class="red">In Progress</small></span>
+          <span class="p-text"><strong>Schedule &amp; Drive</strong><small class="red">In Progress</small></span>
           <span class="material-symbols-outlined p-arrow">chevron_right</span>
         </li>
         <li class="p-step">
@@ -165,17 +159,52 @@
           </div>
         </section>
 
-        <!-- ===== Card 2: Preferences & facility ===== -->
+        <!-- ===== Card 2: Selected drive & preferences ===== -->
         <section class="card pad">
           <header class="card-title">
             <span class="circle"><span class="material-symbols-outlined">tune</span></span>
             <div>
-              <h2>Card 2: Donation Preferences &amp; Facility Selection</h2>
-              <p class="muted">Configure product specification, clinic destination, and slot preferences</p>
+              <h2>Card 2: Donation Preferences &amp; Selected Drive</h2>
+              <p class="muted">Confirm your blood group and donation type for the drive you picked</p>
             </div>
           </header>
 
           <div class="stack">
+
+            <!-- Shown when the donor did NOT come from a drive -->
+            <div class="drive-empty" id="drive-empty" hidden>
+              <span class="material-symbols-outlined">event_busy</span>
+              <div>
+                <strong id="drive-empty-title">No donation drive selected</strong>
+                <p id="drive-empty-text">Pick an available donation drive first, then come back here to submit your request.</p>
+              </div>
+              <a class="btn btn-primary" href="../donation-drives/index.html">Browse Donation Drives</a>
+            </div>
+
+            <!-- Shown when a drive was picked: filled automatically, nothing to choose -->
+            <div class="field" id="drive-picked" hidden>
+              <div class="label-row">
+                <label>Selected Donation Drive</label>
+                <a class="change-drive" href="../donation-drives/index.html">Change drive</a>
+              </div>
+              <article class="facility">
+                <div class="facility-img">
+                  <img src="https://placehold.co/567x176" alt="Selected donation drive">
+                  <div class="facility-shade">
+                    <h3><span class="material-symbols-outlined red">location_on</span> <span id="facility-preview-name">Donation Drive</span></h3>
+                    <p id="facility-preview-address">Venue</p>
+                  </div>
+                </div>
+                <div class="facility-foot">
+                  <span class="perk"><span class="material-symbols-outlined green">calendar_today</span> <span id="drive-date-label">Date</span></span>
+                  <span class="parking" id="drive-host-label">Host facility</span>
+                </div>
+              </article>
+              <!-- Values sent with the request (set from the drive that was clicked) -->
+              <input type="hidden" id="drive" name="drive" value="none">
+              <input type="hidden" id="facility" name="facility" value="">
+            </div>
+
             <div class="field">
               <label for="bloodGroup">Confirm Donation Blood Group <span class="req">*</span></label>
               <div class="select-wrap">
@@ -220,60 +249,18 @@
               </div>
             </fieldset>
 
+            <!-- Date and time come from the drive, so they are locked -->
             <div class="row">
               <div class="field">
-                <label for="prefDate">Preferred Date <span class="req">*</span></label>
-                <input class="control" type="date" id="prefDate" name="prefDate" required>
+                <label for="prefDate">Drive Date <span class="req">*</span></label>
+                <input class="control" type="date" id="prefDate" name="prefDate" required readonly>
+                <p class="hint">Set by the selected drive.</p>
               </div>
               <div class="field">
-                <label for="timeWindow">Time Window <span class="req">*</span></label>
-                <div class="select-wrap">
-                  <select class="control" id="timeWindow" name="timeWindow" required>
-                    <option value="Morning (08:00 - 11:30 AM)" selected>Morning (08:00 - 11:30 AM)</option>
-                    <option value="Afternoon (12:30 - 04:00 PM)">Afternoon (12:30 - 04:00 PM)</option>
-                    <option value="Evening (04:30 - 07:00 PM)">Evening (04:30 - 07:00 PM)</option>
-                  </select>
-                  <span class="material-symbols-outlined select-arrow">expand_more</span>
-                </div>
+                <label for="timeWindow">Drive Hours <span class="req">*</span></label>
+                <input class="control" type="text" id="timeWindow" name="timeWindow" required readonly placeholder="Set by the selected drive">
               </div>
             </div>
-
-            <div class="field">
-              <label for="facility">Accredited Clinical Facility / Blood Bank <span class="req">*</span></label>
-              <div class="select-wrap">
-                <select class="control" id="facility" name="facility" required>
-                  <option value="" disabled selected>Loading accredited facilities...</option>
-                </select>
-                <span class="material-symbols-outlined select-arrow">expand_more</span>
-              </div>
-            </div>
-
-            <div class="field">
-              <div class="label-row">
-                <label for="drive">Or Associated Community Drive (Optional)</label>
-                <span class="pill-green" id="active-drives-badge">Active Drives</span>
-              </div>
-              <div class="select-wrap">
-                <select class="control" id="drive" name="drive">
-                  <option value="none" selected>None (Proceed directly to hospital/bank)</option>
-                </select>
-                <span class="material-symbols-outlined select-arrow">expand_more</span>
-              </div>
-            </div>
-
-            <article class="facility">
-              <div class="facility-img">
-                <img src="https://placehold.co/567x176" alt="Selected Facility">
-                <div class="facility-shade">
-                  <h3 id="facility-preview-name"><span class="material-symbols-outlined red">location_on</span> Select a Facility Above</h3>
-                  <p id="facility-preview-address">Address details will appear once selected</p>
-                </div>
-              </div>
-              <div class="facility-foot">
-                <span class="perk"><span class="material-symbols-outlined green">bolt</span> Express Phlebotomy Line Available</span>
-                <span class="parking">Free Donor Parking #P4</span>
-              </div>
-            </article>
           </div>
         </section>
 
@@ -321,7 +308,9 @@
         <div class="actions">
           <span class="secure"><span class="material-symbols-outlined">lock</span> Submissions protected by HIPAA &amp; Lifeline Cryptographic Trust Registry</span>
           <div class="action-btns">
-            <a class="btn btn-ghost" href="../dashboard/index.html">Cancel</a>
+            <a class="btn btn-ghost" href="../donation-drives/index.html">
+              <span class="material-symbols-outlined">arrow_back</span> Back to Donation Drives
+            </a>
             <button class="btn btn-primary" id="submit-donation-btn" type="submit">
               <span class="material-symbols-outlined">send</span> Submit Donation Record
             </button>
@@ -343,22 +332,67 @@
     </div>
   </main>
 
-  <!-- Sidebar toggle script -->
+  <!-- Sidebar script (null-safe now that the menu button is gone) -->
   <script>
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
-      menuBtn.setAttribute('aria-expanded', String(open));
+      if (menuBtn) menuBtn.setAttribute('aria-expanded', String(open));
     }
-    menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
-    document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
-    document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
+    if (menuBtn) menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
+    document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
+    document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
   </script>
 
+  <!-- Fill the selected drive from the link on the Donation Drives page.
+       Link format: submit-donation/index.html?drive=ID&facility=ID&name=...&host=...&venue=...&date=YYYY-MM-DD&time=... -->
+  <script>
+    (function () {
+      const q = new URLSearchParams(location.search);
+      const el = (id) => document.getElementById(id);
+      const submitBtn = el('submit-donation-btn');
+      const driveId = q.get('drive');
+      const date = q.get('date') || '';
+      const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+
+      function showEmpty(title, text) {
+        el('drive-empty').hidden = false;
+        el('drive-picked').hidden = true;
+        if (title) el('drive-empty-title').textContent = title;
+        if (text) el('drive-empty-text').textContent = text;
+        submitBtn.disabled = true;
+      }
+
+      if (!driveId) { showEmpty(); return; }
+
+      // Drives that already happened can't be booked
+      const d = new Date();
+      const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (validDate && date < today) {
+        showEmpty('This donation drive has already passed', 'Please go back and choose a drive that is still open.');
+        return;
+      }
+
+      el('drive').value = driveId;
+      el('facility').value = q.get('facility') || '';
+      el('facility-preview-name').textContent = q.get('name') || 'Donation Drive';
+      el('facility-preview-address').textContent = q.get('venue') || '';
+      el('drive-host-label').textContent = q.get('host') || '';
+      if (validDate) {
+        el('prefDate').value = date;
+        el('drive-date-label').textContent = new Date(date + 'T00:00:00')
+          .toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) + (q.get('time') ? ' • ' + q.get('time') : '');
+      }
+      el('timeWindow').value = q.get('time') || '';
+      el('drive-picked').hidden = false;
+      el('drive-empty').hidden = true;
+    })();
+  </script>
+
   <!-- Supabase SDK & Donor Booking Logic -->
-   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/toast.js"></script>
   <script type="module" src="../../../js/donorBooking.js"></script>
 </body>

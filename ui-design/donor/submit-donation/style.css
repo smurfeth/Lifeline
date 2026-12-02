@@ -346,3 +346,18 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
   .action-btns { width: 100%; flex-direction: column-reverse; align-items: stretch; }
   .banner { flex-direction: column; align-items: flex-start; }
 }
+
+/* Selected drive block */
+[hidden] { display: none !important; }
+.drive-empty { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 20px; border: 1px dashed rgba(183, 19, 26, .35); border-radius: 12px; background: var(--bg-alt); }
+.drive-empty > .material-symbols-outlined { font-size: 32px; color: var(--red); }
+.drive-empty strong { display: block; font-size: 14px; line-height: 20px; }
+.drive-empty p { font-size: 12px; line-height: 16px; color: var(--muted); }
+.drive-empty .btn { margin-left: auto; }
+.change-drive { font-size: 12px; font-weight: 600; color: var(--red); }
+.change-drive:hover { text-decoration: underline; }
+
+/* Locked fields (set by the drive) and disabled submit */
+.control[readonly] { background: var(--chip); color: var(--slate); cursor: not-allowed; }
+.btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
+.action-btns .btn .material-symbols-outlined { font-size: 16px; }
