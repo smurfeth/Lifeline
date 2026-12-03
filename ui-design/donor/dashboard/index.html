@@ -70,7 +70,7 @@
     </label>
     <button class="icon-btn bell" type="button" aria-label="Notifications" id="notifBtn">
       <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot" id="bellDot"></span>
+      <span class="bell-dot" id="bellDot" style="display:none"></span>
     </button>
 
     <!-- Notification Dropdown Panel -->
@@ -98,10 +98,6 @@
       <!-- ===== Welcome ===== -->
       <section class="welcome">
         <div>
-          <div class="welcome-meta">
-            <span class="pill-green"><span class="dot"></span> Verified Donor</span>
-            <span class="welcome-id" id="welcome-donor-id">ID #...</span>
-          </div>
           <h1>Welcome back, <span class="red user-first-name" id="welcome-first-name">Donor!</span></h1>
           <p id="welcomeEligibilityText">You are eligible to donate today! Your commitment sustains real lives.</p>
         </div>
@@ -127,10 +123,6 @@
             </div>
             <span class="circle c-red"><span class="material-symbols-outlined">water_drop</span></span>
           </div>
-          <div class="stat-note">
-            <div class="note-title red"><span class="material-symbols-outlined">verified</span> Verified Donor Registry</div>
-            <p id="stat-blood-note">Crossmatched upon clinical phlebotomy screening.</p>
-          </div>
         </article>
 
         <article class="card stat">
@@ -139,28 +131,17 @@
               <span class="label">Lifetime Volume</span>
               <div class="stat-big"><b id="statVolCount">0</b><small>completed</small></div>
             </div>
-            <span class="circle c-blue"><span class="material-symbols-outlined">volunteer_activism</span></span>
-          </div>
-          <div class="stat-foot">
-            <span class="pending" id="statPendingCount"><span class="dot amber"></span> 0 pending review</span>
-            <span class="tag" id="statVolMl">0 mL Total</span>
+            <span class="circle c-red"><span class="material-symbols-outlined">volunteer_activism</span></span>
           </div>
         </article>
 
-        <article class="card stat">
+        <article class="card stat clinical-stat">
           <div class="stat-head">
             <div>
               <span class="label">Clinical Status</span>
-              <div class="stat-mid green">Active &amp; Healthy</div>
+              <div class="stat-mid red">Active &amp; Healthy</div>
             </div>
-            <span class="circle c-green"><span class="material-symbols-outlined">monitor_heart</span></span>
-          </div>
-          <div class="stat-foot col">
-            <div class="row-between">
-              <span class="muted">Account Status</span>
-              <span class="green">Verified Active</span>
-            </div>
-            <div class="bar"><span style="width: 100%"></span></div>
+            <span class="circle c-red"><span class="material-symbols-outlined">monitor_heart</span></span>
           </div>
         </article>
 
@@ -170,11 +151,11 @@
               <span class="label">Next Eligible Date</span>
               <div class="stat-mid" id="statNextDate">Eligible Today</div>
             </div>
-            <span class="circle c-red-soft"><span class="material-symbols-outlined">event</span></span>
+            <span class="circle c-red"><span class="material-symbols-outlined">event</span></span>
           </div>
           <div class="stat-foot">
             <span class="red days" id="statNextDays">
-              <span class="material-symbols-outlined green" style="color:#059669;">check_circle</span> Immediate Clearance
+              <span class="material-symbols-outlined red">check_circle</span> Immediate Clearance
             </span>
             <a class="underline-link" href="../donation-drives/index.html">Reserve Spot</a>
           </div>
@@ -188,7 +169,7 @@
           <section class="card pad">
             <div class="card-head">
               <div>
-                <h2>Active Donation Pipeline <span class="pill-amber" id="pipelineBadge">No Active Request</span></h2>
+                <h2>Active Donation Pipeline</h2>
                 <p class="muted" id="pipelineSubtitle">Submit a blood donation request to start tracking your appointment pipeline.</p>
               </div>
               <a class="link-red" href="../submit-donation/index.html">New Request</a>
@@ -217,7 +198,7 @@
             </ol>
             <div class="callout">
               <span class="callout-text">
-                <span class="material-symbols-outlined amber-icon">info</span>
+                <span class="material-symbols-outlined red info-icon">info</span>
                 Please bring a valid government-issued photo ID on your scheduled donation date.
               </span>
             </div>
@@ -263,13 +244,13 @@
         <aside class="col-side">
           <!-- Checklist -->
           <section class="card pad">
-            <h2 class="with-icon"><span class="material-symbols-outlined green">checklist</span> Donation Readiness Checklist</h2>
+            <h2 class="with-icon"><span class="material-symbols-outlined red">checklist</span> Donation Readiness Checklist</h2>
             <p class="small muted">Pre-donation guidelines — <span class="red">Your Blood. Their Hope.</span></p>
             <ul class="checks">
-              <li><span class="material-symbols-outlined green">check_circle</span> Drink extra 16 oz. of water before arrival</li>
-              <li><span class="material-symbols-outlined green">check_circle</span> Eat an iron-rich meal 2–3 hours prior</li>
-              <li><span class="material-symbols-outlined green">check_circle</span> Bring Government-issued Photo ID</li>
-              <li><span class="material-symbols-outlined green">check_circle</span> Avoid strenuous exercise 4 hours post-donation</li>
+              <li><span class="material-symbols-outlined red">check_circle</span> Drink extra 16 oz. of water before arrival</li>
+              <li><span class="material-symbols-outlined red">check_circle</span> Eat an iron-rich meal 2–3 hours prior</li>
+              <li><span class="material-symbols-outlined red">check_circle</span> Bring Government-issued Photo ID</li>
+              <li><span class="material-symbols-outlined red">check_circle</span> Avoid strenuous exercise 4 hours post-donation</li>
             </ul>
           </section>
 
@@ -399,11 +380,9 @@
       const fullName = profileRow?.full_name || user.user_metadata?.full_name || user.email.split('@')[0];
       const firstName = fullName.split(' ')[0];
       const bloodType = profileRow?.blood_type || user.user_metadata?.blood_type || null;
-      const shortId = `#DN-${user.id.slice(0, 5).toUpperCase()}`;
 
       document.getElementById('nav-donor-name').textContent = fullName;
       document.getElementById('nav-blood-type').textContent = bloodType ? `Blood Type ${bloodType}` : 'Donor';
-      document.getElementById('welcome-donor-id').textContent = `ID ${shortId}`;
       document.getElementById('welcome-first-name').textContent = `${firstName}!`;
 
       // Blood Category Stat Card
@@ -421,8 +400,6 @@
       if (bloodType) {
         document.getElementById('stat-blood-type').textContent = bloodType;
         document.getElementById('stat-blood-rh').textContent = bloodType.includes('-') ? 'Negative' : 'Positive';
-        document.getElementById('stat-blood-note').textContent =
-          compatMap[bloodType] || `Registered blood type (${bloodType}) verified on profile.`;
       }
 
       // 3. Fetch Hospitals & Donation Drives
@@ -480,8 +457,6 @@
 
       // Lifetime Volume Stat Card
       document.getElementById('statVolCount').textContent = completed.length;
-      document.getElementById('statPendingCount').innerHTML = `<span class="dot amber"></span> ${pending.length} pending review`;
-      document.getElementById('statVolMl').textContent = `${completed.length * 450} mL Total`;
 
       // 56-Day Eligibility Calculation based on most recent completed donation
       let isEligibleToday = true;
@@ -509,7 +484,7 @@
       if (isEligibleToday) {
         welcomeP.innerHTML = 'You are eligible to donate today! Your commitment sustains real lives.';
         nextDateDiv.textContent = 'Eligible Today';
-        daysSpan.innerHTML = `<span class="material-symbols-outlined green" style="color:#059669;">check_circle</span> Immediate Clearance`;
+        daysSpan.innerHTML = `<span class="material-symbols-outlined red">check_circle</span> Immediate Clearance`;
       } else {
         welcomeP.innerHTML = `You are eligible to donate again in <span class="red">${daysRemaining} days</span> (${nextEligibleDateStr}). Your commitment sustains real lives.`;
         nextDateDiv.textContent = nextEligibleDateStr;
@@ -539,7 +514,6 @@
         const recCode = `#LL-${activeRec.id.slice(0, 4).toUpperCase()}`;
         const status = (activeRec.status || 'pending').trim().toLowerCase();
 
-        document.getElementById('pipelineBadge').textContent = `Record ${recCode}`;
         document.getElementById('pipelineSubtitle').textContent =
           `Tracking unit scheduled at ${hospName} for ${activeRec.preferred_date}.`;
 
@@ -573,13 +547,13 @@
 
           return `
             <article class="record">
-              <span class="rec-icon ${isCompleted ? 'green' : 'amber'}">
+              <span class="rec-icon ${isCompleted ? 'red' : 'amber'}">
                 <span class="material-symbols-outlined">${isCompleted ? 'check_circle' : 'pending_actions'}</span>
               </span>
               <div class="rec-body">
                 <div class="rec-title">
                   Record ${recCode}
-                  <span class="${isCompleted ? 'pill-green-soft' : 'pill-amber'}">${badgeLabel}</span>
+                  <span class="${isCompleted ? 'pill-red-soft' : 'pill-amber'}">${badgeLabel}</span>
                 </div>
                 <div class="rec-meta">${hospName} • Target Date: ${r.preferred_date} • <b class="red">${r.blood_type || bloodType || 'Whole Blood'}</b></div>
               </div>

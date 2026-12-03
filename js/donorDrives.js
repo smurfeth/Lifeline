@@ -25,18 +25,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (userNameEl) userNameEl.textContent = fullName;
   if (userTypeEl) userTypeEl.textContent = `Blood Type ${bloodType}`;
 
-  const heroPill = document.querySelector('.hero .pill-mint');
-  if (heroPill && profile?.last_donation_date) {
-    const lastDate = new Date(profile.last_donation_date);
-    const nextEligible = new Date(lastDate);
-    nextEligible.setDate(nextEligible.getDate() + 56);
-    const isEligible = new Date() >= nextEligible;
-    heroPill.innerHTML = `<span class="dot"></span> Active donor status: ${
-      isEligible
-        ? 'eligible'
-        : `eligible on ${nextEligible.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
-    }`;
-  }
+  const heroBloodType = document.querySelector('.hero-text p .red');
+  if (heroBloodType && profile?.blood_type) heroBloodType.textContent = profile.blood_type;
 
   // 3. Locate the drives container in your HTML
   const drivesContainer =
@@ -44,7 +34,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('drivesGrid') ||
     document.querySelector('.drives-grid, .drives-list, .drive-grid, .cards-grid, main .container > section:last-of-type');
 
-  const searchInput = document.querySelector('.topbar input[type="search"], main input[type="search"]');
+  const searchInput =
+    document.getElementById('filterDriveSearch') ||
+    document.querySelector('.topbar input[type="search"], main input[type="search"]');
   let allDrives = [];
 
   // 4. Fetch live rows from public.donation_drives + host hospitals
@@ -60,6 +52,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (drivesError) {
       console.error('Failed to load donation drives:', drivesError);
       showToast('Could not load donation drives: ' + drivesError.message, 'error');
+      const driveCount = document.getElementById('liveDrivesCount');
+      if (driveCount) driveCount.textContent = '—';
+      if (drivesContainer) {
+        drivesContainer.innerHTML =
+          '<p class="drive-state error" role="alert">Donation drives could not be loaded. Please try again later.</p>';
+      }
       return;
     }
 
@@ -74,6 +72,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         hospital_location: hospitalMap[d.hospital_id]?.location || d.location || 'Cebu City'
       }));
 
+    const driveCount = document.getElementById('liveDrivesCount');
+    if (driveCount) driveCount.textContent = String(allDrives.length);
     renderDrives();
   }
 

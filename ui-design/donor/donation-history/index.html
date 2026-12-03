@@ -70,7 +70,6 @@
     </label>
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot"></span>
     </button>
     <a class="user-pill" href="../profile/index.html">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
@@ -85,7 +84,6 @@
     <div class="container history">
       <!-- ===== Hero ===== -->
       <section class="card pad hero">
-        <span class="material-symbols-outlined hero-drop" aria-hidden="true">water_drop</span>
         <div class="hero-text">
           <h1>My Donation History &amp; Records</h1>
           <p>Track your past and in-review donation records. You can inspect verification details or cancel pending submissions before staff review.</p>
@@ -93,7 +91,6 @@
         <div class="hero-stats">
           <div class="hstat"><b class="red" id="heroTotalMl">0</b><span>Total mL</span></div>
           <div class="hstat white"><b class="green" id="heroDonationsCount">0</b><span>Donations</span></div>
-          <div class="hstat"><b id="heroLivesSaved">0</b><span>Lives saved</span></div>
         </div>
       </section>
 
@@ -160,5 +157,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/toast.js"></script>
   <script type="module" src="../../../js/donationHistory.js"></script>
+  <script src="../../supabaseClient.js"></script>
 </body>
 </html>
