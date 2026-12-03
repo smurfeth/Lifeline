@@ -210,7 +210,6 @@
           }
 
           submitBtn.disabled = true;
-          showAlert('Authenticating with Supabase database...', 'is-success');
 
           try {
             // 1. Authenticate using official Supabase SDK
@@ -245,11 +244,7 @@
             localStorage.setItem('lifeline_role', role);
 
             const targetPortal = portalRoutes[role] || '../donor/dashboard/index.html';
-
-            showAlert(`Welcome, ${data.user.email}! Redirecting...`, 'is-success');
-            setTimeout(() => {
-              window.location.href = targetPortal;
-            }, 600);
+            window.location.href = targetPortal;
           } catch (err) {
             console.error('Database auth error:', err);
             const detail = err && err.message ? err.message : String(err);

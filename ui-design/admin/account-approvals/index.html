@@ -58,13 +58,9 @@
       <span>Admin Portal /</span>
       <strong>Account Approvals</strong>
     </div>
-    <label class="search top">
-      <span class="material-symbols-outlined">search</span>
-      <input type="search" placeholder="Search facilities, drives, administrators...">
-    </label>
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot"></span>
+      <span class="bell-dot" style="display:none"></span>
     </button>
     <a class="user-pill" href="#">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
@@ -223,7 +219,6 @@
     let inspectingId = null;
 
     const tbody = document.querySelector('.table.approvals tbody');
-    const topSearch = document.querySelector('.topbar .search input');
     const filterSearch = document.querySelector('.filter-bar .search input');
     const roleSelect = document.querySelector('select[aria-label="Role"]');
     const eligSelect = document.querySelector('select[aria-label="Eligibility"]');
@@ -375,7 +370,7 @@
         tabBtns[3].textContent = `Recently Approved (${approvedList.length})`;
       }
 
-      const q = ((filterSearch?.value || '') + ' ' + (topSearch?.value || '')).trim().toLowerCase();
+      const q = (filterSearch?.value || '').trim().toLowerCase();
       const roleVal = roleSelect ? roleSelect.value : 'Professional Role: All';
       const eligVal = eligSelect ? eligSelect.value : 'all';
 
@@ -499,7 +494,7 @@
       });
     });
 
-    [topSearch, filterSearch].forEach(inp => inp?.addEventListener('input', renderApprovals));
+    filterSearch?.addEventListener('input', renderApprovals);
     [roleSelect, eligSelect, dateSelect].forEach(sel => sel?.addEventListener('change', renderApprovals));
 
     document.getElementById('openBulkModalBtn')?.addEventListener('click', () => {

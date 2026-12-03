@@ -58,13 +58,9 @@
       <span>Admin Portal /</span>
       <strong>Donation Drives</strong>
     </div>
-    <label class="search top">
-      <span class="material-symbols-outlined">search</span>
-      <input type="search" placeholder="Search blood drives, venues, partner organizations...">
-    </label>
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot"></span>
+      <span class="bell-dot" style="display:none"></span>
     </button>
     <a class="user-pill" href="#">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
@@ -185,7 +181,6 @@
     let inspectingDriveId = null;
 
     const drivesTbody = document.querySelector('.table.plain tbody');
-    const topSearch = document.querySelector('.topbar .search input');
     const filterSearch = document.querySelector('.d-filters .search input');
     const hostSelect = document.querySelector('select[aria-label="Host"]');
     const driveTabBtns = document.querySelectorAll('.d-tabs .tabs .tab');
@@ -475,7 +470,7 @@
         driveTabBtns[4].innerHTML = `<span class="material-symbols-outlined">cancel</span> Cancelled (${cancelled.length})`;
       }
 
-      const q = ((filterSearch?.value || '') + ' ' + (topSearch?.value || '')).trim().toLowerCase();
+      const q = (filterSearch?.value || '').trim().toLowerCase();
       const hostVal = hostSelect ? hostSelect.value : 'all';
 
       const filtered = list.filter(d => {
@@ -524,7 +519,7 @@
       });
     });
 
-    [topSearch, filterSearch].forEach(inp => inp?.addEventListener('input', renderAdminDrives));
+    filterSearch?.addEventListener('input', renderAdminDrives);
     hostSelect?.addEventListener('change', renderAdminDrives);
 
     exportBtn?.addEventListener('click', () => {

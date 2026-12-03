@@ -19,7 +19,6 @@
         <div>
           <div class="brand-row">
             <span class="brand-name">LIFE<span class="red">LINE</span></span>
-            <span class="team-pill">Team High Blood</span>
           </div>
           <div class="tagline">— Your Blood. <span class="red">Their Hope</span> —</div>
         </div>
@@ -29,7 +28,7 @@
         <a href="#" class="active">Home</a>
         <a href="#how-it-works">How It Works</a>
         <a href="#drives">Donation Drives</a>
-        <a href="#about">About Us</a>
+        <a href="#contact">About Us</a>
       </nav>
 
       <div class="nav-actions">
@@ -48,13 +47,6 @@
 
       <div class="container">
         <div class="hero-content">
-          <span class="badge">
-            <span class="badge-dot"></span>
-            <span class="badge-live">Live Blood Matching Network</span>
-            <span class="badge-sep">•</span>
-            <span class="badge-region">Regional Command</span>
-          </span>
-
           <h1>Your Blood. <span class="red underline">Their Hope</span> — Every Drop Connects a Life</h1>
 
           <p class="hero-text">
@@ -73,43 +65,6 @@
           </div>
         </div>
 
-        <div class="stats">
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="label">Collected</span>
-              <span class="icon-circle ic-red"><img src="../assets/Icon%20Collected.png" alt=""></span>
-            </div>
-            <div class="stat-value">14,280+</div>
-            <p class="stat-desc">Pints securely banked</p>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="label">Community</span>
-              <span class="icon-circle ic-sand"><img src="../assets/Icon%20Community.png" alt=""></span>
-            </div>
-            <div class="stat-value">8,450</div>
-            <p class="stat-desc">Active registered donors</p>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="label">Facilities</span>
-              <span class="icon-circle ic-blue"><img src="../assets/Icon%20Facility.png" alt=""></span>
-            </div>
-            <div class="stat-value">42</div>
-            <p class="stat-desc">Accredited hospital partners</p>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="label">Precision</span>
-              <span class="icon-circle ic-sand"><img src="../assets/Icon%20Precision.png" alt=""></span>
-            </div>
-            <div class="stat-value">99.8%</div>
-            <p class="stat-desc">Traceability &amp; accuracy</p>
-          </article>
-        </div>
       </div>
     </section>
 
@@ -133,52 +88,25 @@
             </div>
             <h3>Register &amp; Check Eligibility</h3>
             <p>Complete a swift 3-minute profile. Learn your basic blood group eligibility, weight criteria, interval timeline, and pre-donation hydration tips.</p>
-            <div class="step-note">
-              <span class="material-symbols-outlined green">task_alt</span>
-              Digital Rapid Health Questionnaire
-            </div>
           </article>
 
           <article class="step-card">
             <div class="step-top">
-              <span class="step-num bg-slate">02</span>
+              <span class="step-num bg-red">02</span>
               <img src="../assets/Icon%20Booking.png" alt="">
             </div>
             <h3>Book or Walk-In to a Drive</h3>
             <p>Select your preferred time slot at nearby partner hospital blood banks or certified mobile community donation buses in your neighborhood.</p>
-            <div class="step-note">
-              <span class="material-symbols-outlined green">qr_code_scanner</span>
-              Express Check-In via QR Fast Pass
-            </div>
           </article>
 
           <article class="step-card">
             <div class="step-top">
-              <span class="step-num bg-green">03</span>
+              <span class="step-num bg-red">03</span>
               <img src="../assets/Icon%20Verified.png" alt="">
             </div>
             <h3>Verified Record &amp; Impact</h3>
             <p>Hospital clinicians inspect, separate units, and record exact pint volumes. Follow status updates as your donation moves to an emergency ward.</p>
-            <div class="step-note step-status">
-              <span class="muted-label">Status Flow:</span>
-              <span class="status-pending">Pending</span>
-              <span class="status-arrow">→</span>
-              <span class="status-approved">Approved</span>
-              <span class="status-arrow">→</span>
-              <span class="status-done">Transfused</span>
-            </div>
           </article>
-        </div>
-
-        <div class="first-timer">
-          <div class="first-timer-left">
-            <span class="icon-circle icon-lg ic-red"><span class="material-symbols-outlined">volunteer_activism</span></span>
-            <div>
-              <h3>First time donating blood?</h3>
-              <p>Our clinical team guides you every step of the way with comfort, hydration snacks, and care.</p>
-            </div>
-          </div>
-          <a href="#" class="btn btn-soft">Read Preparation Guide →</a>
         </div>
       </div>
     </section>
@@ -191,76 +119,15 @@
             <span class="eyebrow">Community Outreach</span>
             <h2 class="section-title">Upcoming Donation Drives</h2>
           </div>
-          <a href="#" class="link-red">
-            Explore All Drives (18 Active)
-            <span class="material-symbols-outlined">arrow_forward</span>
+          <a href="#drives" class="link-red" id="toggleLandingDrives" aria-expanded="false" hidden>
+            <span id="landingDriveToggleLabel">Explore All Drives</span>
+            (<span id="landingDriveCount">0</span> Active)
+            <span class="material-symbols-outlined" id="landingDriveToggleIcon" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
 
-        <div class="drives">
-          <article class="drive-card">
-            <div class="drive-img">
-              <img src="https://placehold.co/384x176" alt="Central Metro City Hall Drive">
-              <span class="tag bg-red">Urgent Drive</span>
-              <span class="slots">14 Slots Left</span>
-            </div>
-            <div class="drive-body">
-              <div class="drive-date">
-                <span class="material-symbols-outlined">calendar_today</span>
-                Saturday, Nov 16 • 08:00 AM – 03:00 PM
-              </div>
-              <h3>Central Metro City Hall Drive</h3>
-              <p class="drive-desc">Organized in coordination with St. Jude Memorial Hospital and regional rescue brigades.</p>
-              <ul class="drive-meta">
-                <li><img src="../assets/Icon%20Location.png" alt=""> Civic Center Main Atrium, Ground Floor</li>
-                <li><img src="../assets/Icon%20Facilities.png" alt=""> Partner: St. Jude Blood Bank System</li>
-              </ul>
-              <a href="#" class="btn btn-primary btn-block">Register to Donate <span class="material-symbols-outlined">arrow_forward</span></a>
-            </div>
-          </article>
-
-          <article class="drive-card">
-            <div class="drive-img">
-              <img src="https://placehold.co/384x176" alt="Tech Institute Blood Relay">
-              <span class="tag bg-slate">Campus Mobile</span>
-              <span class="slots">32 Slots Left</span>
-            </div>
-            <div class="drive-body">
-              <div class="drive-date">
-                <span class="material-symbols-outlined">calendar_today</span>
-                Tuesday, Nov 19 • 09:30 AM – 04:30 PM
-              </div>
-              <h3>Tech Institute Blood Relay</h3>
-              <p class="drive-desc">Annual collegiate wellness drive with whole-blood and apheresis platelet extraction stations.</p>
-              <ul class="drive-meta">
-                <li><img src="../assets/Icon%20Location.png" alt=""> Student Union Quad, South Pavilion</li>
-                <li><img src="../assets/Icon%20Facilities.png" alt=""> Partner: Regional Academic Medical Center</li>
-              </ul>
-              <a href="#" class="btn btn-primary btn-block">Register to Donate <span class="material-symbols-outlined">arrow_forward</span></a>
-            </div>
-          </article>
-
-          <article class="drive-card">
-            <div class="drive-img">
-              <img src="https://placehold.co/384x176" alt="Children's Hospital Emergency Reserve">
-              <span class="tag bg-green">Pediatric Focus</span>
-              <span class="slots">8 Slots Left</span>
-            </div>
-            <div class="drive-body">
-              <div class="drive-date">
-                <span class="material-symbols-outlined">calendar_today</span>
-                Friday, Nov 22 • 07:30 AM – 01:00 PM
-              </div>
-              <h3>Children’s Hospital Emergency Reserve</h3>
-              <p class="drive-desc">Targeted drive replenishing rare type O-negative and pediatric plasma components.</p>
-              <ul class="drive-meta">
-                <li><img src="../assets/Icon%20Location.png" alt=""> Children's Pavilion Clinic Ambulatory Bay</li>
-                <li><img src="../assets/Icon%20Facilities.png" alt=""> Partner: Metropolitan Children's Health</li>
-              </ul>
-              <a href="#" class="btn btn-primary btn-block">Register to Donate <span class="material-symbols-outlined">arrow_forward</span></a>
-            </div>
-          </article>
-        </div>
+        <p class="drive-load-state" id="landingDriveState" role="status" aria-live="polite">Loading donation drives...</p>
+        <div class="drives" id="landingDrives"></div>
       </div>
     </section>
 
@@ -282,68 +149,67 @@
         <div class="facts">
           <article class="fact-card">
             <div>
-              <span class="fact-icon ic-red"><img src="../assets/Icon%20Timer.png" alt=""></span>
+              <span class="fact-icon ic-red"><span class="material-symbols-outlined" aria-hidden="true">timer</span></span>
               <h3>Every 2 Seconds</h3>
               <p>Someone in our country requires an urgent blood transfusion due to surgery, trauma, cancer therapy, or chronic hematologic illness.</p>
             </div>
-            <span class="hashtag red">#CriticalDemand</span>
+            <span class="hashtag">#CriticalDemand</span>
           </article>
 
           <article class="fact-card">
             <div>
-              <span class="fact-icon ic-blue"><img src="../assets/Icon%20People.png" alt=""></span>
+              <span class="fact-icon ic-red"><span class="material-symbols-outlined" aria-hidden="true">groups</span></span>
               <h3>Save Up To 3 Lives</h3>
               <p>A single whole blood donation can be split into three life-saving components: red blood cells, fresh frozen plasma, and platelets.</p>
             </div>
-            <span class="hashtag slate">#ComponentTherapy</span>
+            <span class="hashtag">#ComponentTherapy</span>
           </article>
 
           <article class="fact-card">
             <div>
-              <span class="fact-icon ic-sand"><img src="../assets/Icon%20heart.png" alt=""></span>
+              <span class="fact-icon ic-red"><span class="material-symbols-outlined" aria-hidden="true">favorite</span></span>
               <h3>Cardiovascular Health</h3>
               <p>Regular blood donation helps reduce harmful iron overload, maintains healthy blood viscosity, and stimulates new red cell marrow production.</p>
             </div>
-            <span class="hashtag green">#DonorWellness</span>
+            <span class="hashtag">#DonorWellness</span>
           </article>
 
           <article class="fact-card">
             <div>
-              <span class="fact-icon ic-red"><img src="../assets/Icon%20No%20Artificial.png" alt=""></span>
+              <span class="fact-icon ic-red"><span class="material-symbols-outlined" aria-hidden="true">science</span></span>
               <h3>No Artificial Alternative</h3>
               <p>Blood cannot be manufactured or artificially synthesized in a laboratory. It can only come as a voluntary gift from one human to another.</p>
             </div>
-            <span class="hashtag red">#HumanGift</span>
+            <span class="hashtag">#HumanGift</span>
           </article>
         </div>
 
         <div class="eligibility">
           <h3><span class="material-symbols-outlined red">checklist</span> Quick Donor Eligibility Baseline</h3>
           <ul class="eligibility-list">
-            <li><span class="material-symbols-outlined green">check</span><span><strong>Age:</strong> At least 17 years old (or 16 with parental consent)</span></li>
-            <li><span class="material-symbols-outlined green">check</span><span><strong>Weight:</strong> Minimum of 110 lbs (50 kg) in good general health</span></li>
-            <li><span class="material-symbols-outlined green">check</span><span><strong>Interval:</strong> 56 days between whole blood donations</span></li>
-            <li><span class="material-symbols-outlined green">check</span><span><strong>Screening:</strong> Free mini-physical: hemoglobin, BP, pulse check</span></li>
+            <li><span class="material-symbols-outlined red">check</span><span><strong>Age:</strong> At least 17 years old (or 16 with parental consent)</span></li>
+            <li><span class="material-symbols-outlined red">check</span><span><strong>Weight:</strong> Minimum of 110 lbs (50 kg) in good general health</span></li>
+            <li><span class="material-symbols-outlined red">check</span><span><strong>Interval:</strong> 56 days between whole blood donations</span></li>
+            <li><span class="material-symbols-outlined red">check</span><span><strong>Screening:</strong> Free mini-physical: hemoglobin, BP, pulse check</span></li>
           </ul>
         </div>
       </div>
     </section>
 
     <!-- EMERGENCY CTA -->
-    <section class="section cta-section">
+    <section class="section cta-section" id="contact">
       <div class="container">
         <div class="cta">
           <div class="cta-glow"></div>
           <div class="cta-text">
-            <span class="cta-badge"><span class="badge-dot white"></span> 24/7 STAT DISPATCH ACTIVE</span>
             <h2>Need Emergency Blood Units for a Hospital Patient?</h2>
             <p>Lifeline synchronizes hospital inventories in real-time. Accredited clinical administrators and surgical units can place rapid statutory transfers directly.</p>
           </div>
           <div class="cta-actions">
-            <a href="tel:1-800-LIFE-BLOOD" class="btn btn-white">
-              <img src="../assets/Icon%20Calll.png" alt=""> 1-800-LIFE-BLOOD
+            <a href="tel:1-800-LIFE-BLOOD" class="btn btn-white" id="emergencyPhoneLink">
+              <img src="../assets/Icon%20Calll.png" alt=""> <span data-phone-label aria-live="polite">1-800-LIFE-BLOOD</span>
             </a>
-            <a href="#" class="btn btn-outline-white">
+            <a href="../create-account-donor/index.html" class="btn btn-outline-white">
               <img src="../assets/Icon%20BeAHero.png" alt=""> Be A Hero Donor
             </a>
           </div>
@@ -370,7 +236,6 @@
       <div class="footer-col">
         <h4>Emergency Hotline</h4>
         <div class="hotline">1-800-LIFE-BLOOD</div>
-        <p>Dispatch: (555) 019-2834</p>
         <p>support@lifelineblood.org</p>
       </div>
 
@@ -383,9 +248,11 @@
     </div>
 
     <div class="footer-bottom">
-      © 2026 Lifeline Healthcare System. Designed by <strong>TEAM HIGH BLOOD</strong>. All rights reserved.
+      © 2026 Lifeline Healthcare System. All rights reserved.
     </div>
   </footer>
 
+  <script src="../supabaseClient.js"></script>
+  <script src="landing.js"></script>
 </body>
 </html>

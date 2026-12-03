@@ -127,6 +127,7 @@ h1, h2, h3 { font-family: var(--font-head); }
   color: var(--muted);
 }
 .icon-btn:hover { background: var(--chip); }
+.icon-btn.bell { margin-left: auto; }
 .icon-btn .material-symbols-outlined { font-size: 22px; }
 .bell-dot { position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
 
