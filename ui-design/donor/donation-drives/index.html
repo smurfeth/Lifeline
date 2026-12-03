@@ -70,7 +70,7 @@
     </label>
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot"></span>
+      <span class="bell-dot" style="display:none"></span>
     </button>
     <a class="user-pill" href="../profile/index.html">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
@@ -86,16 +86,13 @@
       <!-- ===== Hero ===== -->
       <section class="card hero">
         <div class="hero-text">
-          <span class="pill-mint"><span class="dot"></span> Active donor status: eligible</span>
           <h1>Community Blood Donation Drives</h1>
           <p>Find and secure appointments at accredited mobile clinics, collegiate campuses, and regional medical reserves. Your <span class="red" id="heroBloodType">O+</span> donation serves acute pediatric &amp; trauma triage stations.</p>
         </div>
         <div class="need">
           <span class="need-icon"><span class="material-symbols-outlined">water_drop</span></span>
           <div>
-            <small>Active regional need</small>
-            <div class="need-count"><b id="liveDrivesCount">0</b><span>Active Drives</span></div>
-            <em>Live database schedule</em>
+            <div class="need-count"><b id="liveDrivesCount">—</b><span>Available Drives</span></div>
           </div>
         </div>
       </section>
@@ -137,15 +134,11 @@
           <button class="chip active" type="button">All Upcoming</button>
           <button class="chip" type="button">Today &amp; Tomorrow</button>
           <button class="chip" type="button">Upcoming Weekend</button>
-          <button class="chip" type="button">Next 14 Days</button>
         </div>
       </section>
 
-      <!-- ===== Live Published Donation Drives Grid (Populated by js/donorDrives.js) ===== -->
-      <section class="drives" id="drivesList" style="margin-bottom: 24px;">
-        <article class="card pad" style="grid-column: 1 / -1; text-align: center; padding: 36px; color: #546067;">
-          Loading active community donation drives...
-        </article>
+      <section class="drives" id="drivesList" style="margin-bottom: 24px;" aria-live="polite">
+        <p class="drive-state">Loading donation drives...</p>
       </section>
 
       <!-- ===== Preparation standards ===== -->
@@ -186,94 +179,179 @@
     document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
 
-    let donorProfileCache = null;
+    function escapeDriveValue(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/[&<>"']/g, character => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[character]);
+    }
 
-    function renderPublishedStaffDrives() {
-      const container = document.getElementById('publishedDrivesContainer');
-      if (!container) return;
-      const allDrives = JSON.parse(localStorage.getItem('lifeline_drives') || '[]');
-      const published = allDrives.filter(d => d.status === 'Published' || d.status === 'Ongoing');
-      const apps = JSON.parse(localStorage.getItem('lifeline_drive_applications') || '[]');
+    function getDriveDateValue(drive) {
+      return drive.drive_date || drive.event_date || drive.eventDate || drive.date || '';
+    }
 
-      if (published.length === 0) {
-        container.innerHTML = '';
-        return;
+    function getDriveDateKey(value) {
+      const match = String(value || '').match(/^\d{4}-\d{2}-\d{2}/);
+      return match ? match[0] : '';
+    }
+
+    function getTodayDateKey() {
+      const today = new Date();
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const day = String(today.getDate()).padStart(2, '0');
+      return `${today.getFullYear()}-${month}-${day}`;
+    }
+
+    function formatDriveDate(value) {
+      const dateKey = getDriveDateKey(value);
+      if (!dateKey) return value ? String(value) : 'Date to be announced';
+
+      const [year, month, day] = dateKey.split('-').map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function renderDriveCard(drive) {
+      const title = drive.title || drive.name;
+      const host = drive.host_name || drive.facility_name || drive.facility || '';
+      const venue = drive.venue_details || drive.venue || '';
+      const location = [venue, drive.location || drive.address].filter(Boolean).join(' • ');
+      const dateValue = getDriveDateValue(drive);
+      const dateKey = getDriveDateKey(dateValue);
+      const time = drive.operating_hours || drive.operatingHours || drive.event_time || drive.eventTime ||
+        drive.time_slots || drive.timeSlots ||
+        [drive.start_time || drive.startTime, drive.end_time || drive.endTime].filter(Boolean).join(' – ');
+      const status = String(drive.status || '').trim();
+      const bloodTypesValue = drive.blood_types || drive.bloodTypes || drive.blood_type || drive.bloodType;
+      const bloodTypes = Array.isArray(bloodTypesValue) ? bloodTypesValue.join(', ') : bloodTypesValue;
+      const capacity = Number(drive.max_capacity || drive.maxCapacity || drive.target_units || drive.target_donors);
+      const registered = Number(drive.registered_donors || drive.registeredDonors || 0);
+      const hasCapacity = Number.isFinite(capacity) && capacity > 0;
+      const remaining = hasCapacity ? Math.max(0, capacity - (Number.isFinite(registered) ? registered : 0)) : null;
+      const reservedPercent = hasCapacity
+        ? Math.min(100, Math.round(((Number.isFinite(registered) ? registered : 0) / capacity) * 100))
+        : 0;
+      const imageUrl = [drive.poster_url, drive.image_url]
+        .find(value => typeof value === 'string' && /^https?:\/\//i.test(value));
+
+      const params = new URLSearchParams();
+      if (drive.id !== null && drive.id !== undefined) params.set('drive', drive.id);
+      const facilityId = drive.hospital_id || drive.facility_id || drive.facility || '';
+      if (facilityId) params.set('facility', facilityId);
+      params.set('name', title);
+      if (host) params.set('host', host);
+      if (location) params.set('venue', location);
+      if (dateValue) params.set('date', dateValue);
+      if (time) params.set('time', time);
+      const applyHref = `../submit-donation/index.html?${params.toString()}`;
+
+      const detailItems = [];
+      if (time) {
+        detailItems.push(`<li><span class="material-symbols-outlined red">schedule</span>${escapeDriveValue(time)}</li>`);
+      }
+      if (location) {
+        detailItems.push(`<li><span class="material-symbols-outlined red">location_on</span>${escapeDriveValue(location)}</li>`);
+      }
+      if (bloodTypes) {
+        detailItems.push(`<li><span class="material-symbols-outlined red">water_drop</span>${escapeDriveValue(bloodTypes)}</li>`);
+      }
+      if (remaining !== null) {
+        detailItems.push(`<li><span class="material-symbols-outlined red">groups</span>${remaining} slots open</li>`);
       }
 
-      container.innerHTML = published.map(drive => {
-        const driveApps = apps.filter(a => a.driveId === drive.id);
-        const approvedCount = driveApps.filter(a => a.status === 'Approved').length;
-        const remaining = Math.max(0, (drive.maxCapacity || 100) - approvedCount);
-        const dateObj = drive.eventDate ? new Date(drive.eventDate + 'T00:00:00') : null;
-        const dateTag = dateObj ? dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'TBD';
-        const bts = drive.bloodTypes && drive.bloodTypes.length ? drive.bloodTypes.join(', ') : 'All Blood Types';
-        const myApp = donorProfileCache ? driveApps.find(a => a.donorId === donorProfileCache.id || a.email === donorProfileCache.email) : null;
-        const posterSrc = drive.posterDataUrl || 'https://placehold.co/591x192?text=Lifeline+Blood+Drive';
+      const capacityMarkup = hasCapacity
+        ? `<div class="capacity">
+            <div class="cap-row"><span>Capacity Booked</span><b>${reservedPercent}% Reserved</b></div>
+            <div class="bar"><span style="width: ${reservedPercent}%"></span></div>
+          </div>`
+        : '';
+      const imageMarkup = imageUrl
+        ? `<img src="${escapeDriveValue(imageUrl)}" alt="${escapeDriveValue(title)}">`
+        : '<span class="material-symbols-outlined drive-placeholder-icon" aria-hidden="true">bloodtype</span>';
 
-        // Link to the Submit Donation page with the drive details filled in
-        const params = new URLSearchParams({
-          drive: drive.id,
-          facility: drive.facilityId || drive.facility || '',
-          name: drive.title || '',
-          host: drive.facility || '',
-          venue: [drive.venue, drive.address].filter(Boolean).join(' • '),
-          date: drive.eventDate || '',
-          time: drive.eventTime || drive.timeSlots || ''
-        });
-        const applyHref = `../submit-donation/index.html?${params.toString()}`;
+      return `
+        <article class="drive">
+          <div class="drive-img${imageUrl ? '' : ' drive-img-placeholder'}">
+            ${imageMarkup}
+            <div class="shade"></div>
+            <div class="badges">
+              <span class="badge dist">${escapeDriveValue(status)}</span>
+              ${bloodTypes ? `<span class="badge blue-soft">${escapeDriveValue(bloodTypes)}</span>` : ''}
+            </div>
+            <div class="img-foot">
+              <h3>${escapeDriveValue(title)}</h3>
+              <span class="date-tag">${escapeDriveValue(formatDriveDate(dateValue))}</span>
+            </div>
+          </div>
+          <div class="drive-body">
+            ${host ? `<div class="host">Host: ${escapeDriveValue(host)}</div>` : ''}
+            ${drive.description ? `<p>${escapeDriveValue(drive.description)}</p>` : ''}
+            ${detailItems.length ? `<ul class="drive-list">${detailItems.join('')}</ul>` : ''}
+            ${capacityMarkup}
+          </div>
+          <div class="drive-foot">
+            <a class="btn btn-primary" href="${escapeDriveValue(applyHref)}">Book Appointment</a>
+          </div>
+        </article>
+      `;
+    }
 
-        return `
-          <article class="drive">
-            <div class="drive-img">
-              <img src="${posterSrc}" alt="${drive.title}">
-              <div class="shade"></div>
-              <div class="badges">
-                <span class="badge urgent">${bts}</span>
-                <span class="badge dist">${drive.status}</span>
-              </div>
-              <div class="img-foot">
-                <h3>${drive.title}</h3>
-                <span class="date-tag">${dateTag}</span>
-              </div>
-            </div>
-            <div class="drive-body" style="padding:18px 20px;display:flex;flex-direction:column;gap:10px;">
-              <p style="font-size:13px;color:#5B403D;">${drive.description || ''}</p>
-              <div style="font-size:12px;color:#546067;display:flex;flex-direction:column;gap:4px;">
-                <span><b>Facility:</b> ${drive.facility}</span>
-                <span><b>Venue:</b> ${drive.venue} &bull; ${drive.address}</span>
-                <span><b>Capacity:</b> ${remaining} slots remaining (Target: ${drive.targetDonors} / Max: ${drive.maxCapacity})</span>
-                <span><b>Requirements:</b> Min age ${drive.minAge || 18} &bull; ${drive.requiredDocs || 'Valid ID'}</span>
-              </div>
-              <div style="margin-top:6px;">
-                ${myApp
-                  ? `<span class="pill-mint solid" style="display:inline-flex;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;">Application: ${myApp.status} (${myApp.timeSlot})</span>`
-                  : `<a class="btn btn-primary" href="${applyHref}" style="width:100%;background:#B7131A;color:#fff;padding:10px;border-radius:10px;font-weight:600;">Apply for This Drive</a>`
-                }
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
+    async function loadPublishedDrives() {
+      const container =
+        document.getElementById('drivesList') ||
+        document.getElementById('publishedDrivesContainer');
+      const driveCount =
+        document.getElementById('liveDrivesCount') ||
+        document.getElementById('availableDriveCount');
+
+      try {
+        const drives = await getDonationDrives();
+        const today = getTodayDateKey();
+        const published = drives
+          .filter(drive => {
+            if (!drive || !(drive.title || drive.name)) return false;
+            const status = String(drive.status || '').trim().toLowerCase();
+            const dateKey = getDriveDateKey(getDriveDateValue(drive));
+            return (status === 'published' || status === 'ongoing')
+              && (status === 'ongoing' || !dateKey || dateKey >= today);
+          })
+          .sort((a, b) => {
+            const dateA = getDriveDateKey(getDriveDateValue(a)) || '9999-12-31';
+            const dateB = getDriveDateKey(getDriveDateValue(b)) || '9999-12-31';
+            return dateA.localeCompare(dateB);
+          });
+
+        driveCount.textContent = String(published.length);
+        if (published.length === 0) {
+          container.innerHTML = '<p class="drive-state">No published donation drives are available right now. Please check back soon.</p>';
+          return;
+        }
+
+        container.innerHTML = published.map(renderDriveCard).join('');
+      } catch (error) {
+        console.error('Unable to load donation drives:', error);
+        driveCount.textContent = '—';
+        container.innerHTML = '<p class="drive-state error" role="alert">Donation drives could not be loaded. Please try again later.</p>';
+      }
     }
 
     // Populate user profile from Supabase
     document.addEventListener('DOMContentLoaded', async () => {
-      donorProfileCache = await populateDonorUI();
-      if (donorProfileCache) {
+      try {
+        const profile = await populateDonorUI();
         const heroRed = document.querySelector('.hero-text p .red');
-        if (heroRed) heroRed.textContent = donorProfileCache.bloodType;
+        if (heroRed && profile) heroRed.textContent = profile.bloodType;
+      } catch (error) {
+        console.error('Unable to load donor profile:', error);
       }
 
-      renderPublishedStaffDrives();
-
-      // Wire Logout
-      const logoutBtn = document.querySelector('.nav-item.logout');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          signOutUser();
-        });
-      }
     });
 
     // List / Map toggle (visual only for now)

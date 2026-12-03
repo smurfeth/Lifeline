@@ -99,9 +99,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 5. Save Updated Details Back to public.profiles
-  const profileForm =
-    document.getElementById('profileForm') ||
-    document.querySelector('form');
+  const profileForm = document.getElementById('editProfileModal')
+    ? null
+    : document.getElementById('profileForm');
 
   profileForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
