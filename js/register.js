@@ -1,4 +1,4 @@
-// js/register.js — Voluntary Donor Registration + EmailJS 6-Digit Verification
+// js/register.js — Voluntary Donor Registration + Password Guidelines + EmailJS 6-Digit Verification
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
@@ -8,6 +8,14 @@ const EMAILJS_TEMPLATE_ID = 'template_4dttrr4';
 
 if (window.emailjs) {
   emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+}
+
+function checkPasswordRules(pwd) {
+  return {
+    hasMinLength: pwd.length >= 8,
+    hasUppercase: /[A-Z]/.test(pwd),
+    hasNumberAndSymbol: /\d/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)
+  };
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -26,6 +34,48 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (!form) return;
+
+  // Live visual feedback for the 3 password requirement pills
+  const passwordInput = document.getElementById('password');
+  const securitySection = passwordInput?.closest('section, .form-section, div')?.parentElement;
+  const rulePills = securitySection
+    ? Array.from(securitySection.querySelectorAll('span, div, li')).filter((el) => {
+        const txt = el.textContent.trim().toLowerCase();
+        return (
+          el.children.length === 0 &&
+          (txt.includes('8+ characters') ||
+            txt.includes('1 uppercase letter') ||
+            txt.includes('1 number & symbol'))
+        );
+      })
+    : [];
+
+  passwordInput?.addEventListener('input', () => {
+    const pwd = passwordInput.value || '';
+    const rules = checkPasswordRules(pwd);
+
+    rulePills.forEach((pill) => {
+      const txt = pill.textContent.trim().toLowerCase();
+      let passed = false;
+      if (txt.includes('8+ characters')) passed = rules.hasMinLength;
+      if (txt.includes('1 uppercase letter')) passed = rules.hasUppercase;
+      if (txt.includes('1 number & symbol')) passed = rules.hasNumberAndSymbol;
+
+      if (!pwd) {
+        pill.style.background = '';
+        pill.style.color = '';
+        pill.style.borderColor = '';
+      } else if (passed) {
+        pill.style.background = '#D1FAE5';
+        pill.style.color = '#065F46';
+        pill.style.borderColor = '#6EE7B7';
+      } else {
+        pill.style.background = '#FEE2E2';
+        pill.style.color = '#991B1B';
+        pill.style.borderColor = '#FCA5A5';
+      }
+    });
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -53,8 +103,20 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (password.length < 8) {
+    const { hasMinLength, hasUppercase, hasNumberAndSymbol } = checkPasswordRules(password);
+
+    if (!hasMinLength) {
       showMessage('Password must be at least 8 characters long.');
+      return;
+    }
+
+    if (!hasUppercase) {
+      showMessage('Password must include at least 1 uppercase letter (A–Z).');
+      return;
+    }
+
+    if (!hasNumberAndSymbol) {
+      showMessage('Password must include at least 1 number (0–9) and 1 symbol (e.g., !@#$%).');
       return;
     }
 
@@ -86,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (authError) throw authError;
 
-      // 2. Sync record into public.profiles (matching your Supabase columns)
+      // 2. Sync record into public.profiles
       if (authData?.user) {
         await supabase.from('profiles').upsert({
           id: authData.user.id,
