@@ -57,13 +57,9 @@
       <span>Staff Portal /</span>
       <strong>Donation Drives</strong>
     </div>
-    <label class="search top">
-      <span class="material-symbols-outlined">search</span>
-      <input type="search" id="driveSearchInput" placeholder="Search drives by title, facility, or venue...">
-    </label>
     <button class="icon-btn bell" type="button" aria-label="Notifications" id="notifBtn">
       <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot" id="bellDot"></span>
+      <span class="bell-dot" id="bellDot" style="display:none"></span>
     </button>
 
     <!-- Staff Notification Dropdown Panel -->
@@ -136,6 +132,10 @@
             <h2>Configured Donation Drives</h2>
             <p>Manage drive lifecycle: Draft → Published → Ongoing → Completed / Cancelled</p>
           </div>
+          <label class="search" style="max-width:320px">
+            <span class="material-symbols-outlined">search</span>
+            <input type="search" id="driveSearchInput" placeholder="Search drives by title, facility, or venue...">
+          </label>
           <div class="tabs" id="statusTabs">
             <button class="tab active" type="button" data-status="all">All</button>
             <button class="tab" type="button" data-status="Published">Published</button>
@@ -217,14 +217,8 @@
             </div>
             <div class="form-field">
               <label for="driveFacility">Organizing Facility <span class="req">*</span></label>
-              <select id="driveFacility" required>
-                <option value="" disabled selected>Select registered facility</option>
-                <option value="St. Jude Regional Blood Bank">St. Jude Regional Blood Bank</option>
-                <option value="Cebu Doctors' University Hospital">Cebu Doctors' University Hospital</option>
-                <option value="Vicente Sotto Memorial Medical Center">Vicente Sotto Memorial Medical Center</option>
-                <option value="Philippine Red Cross – Cebu Chapter">Philippine Red Cross – Cebu Chapter</option>
-                <option value="Chong Hua Hospital Blood Center">Chong Hua Hospital Blood Center</option>
-              </select>
+              <input type="text" id="driveFacility" readonly required
+                placeholder="Loading your facility...">
             </div>
             <div class="form-field">
               <label for="driveContact">Contact Person <span class="req">*</span></label>
@@ -464,6 +458,48 @@
     // =========================================================================
     const DRIVES_KEY = 'lifeline_drives';
     const APPS_KEY = 'lifeline_drive_applications';
+    let staffFacilityId = '';
+    let staffFacilityName = '';
+
+    async function loadStaffFacility() {
+      const facilityInput = document.getElementById('driveFacility');
+      const token = localStorage.getItem('lifeline_token');
+      let userId = '';
+
+      try {
+        const sessionUser = JSON.parse(localStorage.getItem('lifeline_user') || '{}');
+        userId = sessionUser.id || '';
+        staffFacilityId = sessionUser.user_metadata?.hospital_id || '';
+      } catch (e) {
+        userId = '';
+      }
+
+      if (!token || !userId) return;
+
+      try {
+        const profileResponse = await fetch(
+          `${SUPABASE_URL}/rest/v1/profiles?select=hospital_id&id=eq.${encodeURIComponent(userId)}`,
+          { headers: getHeaders(token) }
+        );
+        const profiles = await profileResponse.json();
+        staffFacilityId = profiles?.[0]?.hospital_id || staffFacilityId;
+
+        if (!staffFacilityId) return;
+
+        const hospitalResponse = await fetch(
+          `${SUPABASE_URL}/rest/v1/hospitals?select=id,name,hospital_name&id=eq.${encodeURIComponent(staffFacilityId)}`,
+          { headers: getHeaders(token) }
+        );
+        const hospitals = await hospitalResponse.json();
+        staffFacilityName = hospitals?.[0]?.name || hospitals?.[0]?.hospital_name || '';
+        facilityInput.value = staffFacilityName;
+        facilityInput.dataset.facilityId = staffFacilityId;
+      } catch (error) {
+        console.error('Could not load the staff facility:', error);
+      }
+    }
+
+    const staffFacilityPromise = loadStaffFacility();
 
     const DEFAULT_DRIVES = [
       {
@@ -563,6 +599,7 @@
             title: drive.title,
             description: drive.description,
             facility_name: drive.facility,
+            hospital_id: staffFacilityId || null,
             event_date: drive.eventDate,
             start_time: drive.startTime,
             end_time: drive.endTime,
@@ -741,12 +778,15 @@
       el.style.color = isError ? '#BA1A1A' : '#065F46';
     }
 
-    function openCreateModal() {
+    async function openCreateModal() {
+      await staffFacilityPromise;
       document.getElementById('driveForm').reset();
       document.getElementById('editingDriveId').value = '';
       document.getElementById('driveModalTitle').textContent = 'Create Donation Drive';
       document.getElementById('modalStatusBadge').textContent = 'Draft';
       document.getElementById('modalStatusBadge').className = 'pill pill-draft';
+      document.getElementById('driveFacility').value = staffFacilityName;
+      document.getElementById('driveFacility').dataset.facilityId = staffFacilityId;
       document.getElementById('driveStatusSelect').value = 'Draft';
       document.getElementById('driveApprovalMethod').value = 'staff_approval';
       document.getElementById('driveTargetDonors').value = 100;
@@ -763,7 +803,8 @@
       driveModalBackdrop.classList.remove('open');
     }
 
-    window.editDrive = function(id) {
+    window.editDrive = async function(id) {
+      await staffFacilityPromise;
       const drive = getDrives().find(d => d.id === id);
       if (!drive) return;
       document.getElementById('editingDriveId').value = drive.id;
@@ -773,7 +814,8 @@
 
       document.getElementById('driveTitle').value = drive.title || '';
       document.getElementById('driveDesc').value = drive.description || '';
-      document.getElementById('driveFacility').value = drive.facility || '';
+      document.getElementById('driveFacility').value = staffFacilityName || drive.facility || '';
+      document.getElementById('driveFacility').dataset.facilityId = staffFacilityId;
       document.getElementById('driveContact').value = drive.contactPerson || '';
       document.getElementById('driveDate').value = drive.eventDate || '';
       document.getElementById('driveStartTime').value = drive.startTime || '08:00';
@@ -816,7 +858,7 @@
     function collectAndSaveDrive(forcedStatus) {
       const title = document.getElementById('driveTitle').value.trim();
       const description = document.getElementById('driveDesc').value.trim();
-      const facility = document.getElementById('driveFacility').value;
+      const facility = staffFacilityName;
       const contactPerson = document.getElementById('driveContact').value.trim();
       const eventDate = document.getElementById('driveDate').value;
       const startTime = document.getElementById('driveStartTime').value;
@@ -826,6 +868,12 @@
       const targetDonors = parseInt(document.getElementById('driveTargetDonors').value, 10) || 100;
       const maxCapacity = parseInt(document.getElementById('driveMaxCapacity').value, 10) || 120;
       const appCloseDate = document.getElementById('driveAppClose').value;
+
+      if (!facility) {
+        setFormStep(1);
+        showFormAlert('Unable to determine your assigned facility. Please refresh and try again.');
+        return;
+      }
 
       // Required field validation when publishing
       if (forcedStatus === 'Published') {
@@ -863,7 +911,7 @@
         id: editingId || ('drv-' + Date.now()),
         title,
         description,
-        facility: facility || 'St. Jude Regional Blood Bank',
+        facility,
         contactPerson,
         eventDate,
         startTime,

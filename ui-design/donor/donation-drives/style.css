@@ -70,6 +70,7 @@ h1, h2, h3 { font-family: var(--font-head); }
   color: var(--muted);
 }
 .icon-btn:hover { background: var(--chip); }
+.icon-btn.bell { margin-left: auto; }
 .icon-btn .material-symbols-outlined { font-size: 22px; }
 /* Menu button (opened by components/sidebar.js) */
 .menu-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; transition: background .15s; }

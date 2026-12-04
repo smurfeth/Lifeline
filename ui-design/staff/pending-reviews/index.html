@@ -118,10 +118,10 @@
       <span>Staff Portal /</span>
       <strong>Pending Reviews</strong>
     </div>
-    <label class="search top">
-      <span class="material-symbols-outlined">search</span>
-      <input type="search" id="topSearchInput" placeholder="Search donor name or ID...">
-    </label>
+    <button class="icon-btn bell" type="button" aria-label="Notifications">
+      <span class="material-symbols-outlined">notifications</span>
+      <span class="bell-dot" style="display:none"></span>
+    </button>
     <a class="user-pill" href="../facility-profile/index.html">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
       <span>
@@ -343,6 +343,7 @@
     </div>
   </main>
 
+  <script src="../../supabaseClient.js"></script>
   <script>
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');

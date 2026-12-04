@@ -44,8 +44,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <div class="crumbs"><span class="crumb-bar"></span><span>Staff Portal /</span><strong>Facility Profile</strong></div>
-    <label class="search top"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search donation slots..."></label>
-    <button class="icon-btn bell" type="button" aria-label="Notifications"><span class="material-symbols-outlined">notifications</span><span class="bell-dot"></span></button>
+    <button class="icon-btn bell" type="button" aria-label="Notifications"><span class="material-symbols-outlined">notifications</span><span class="bell-dot" style="display:none"></span></button>
     <a class="user-pill" href="../facility-profile/index.html">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
       <span><span class="user-name" id="navStaffName">Dr. Aris Catadman</span><span class="user-type">Chief Pathologist</span></span>
@@ -306,5 +305,6 @@
     showUpdated();
     setInterval(showUpdated, 60000);
   </script>
+  <script src="../../supabaseClient.js"></script>
 </body>
 </html>

@@ -58,13 +58,9 @@
       <span>Admin Portal /</span>
       <strong>Dashboard</strong>
     </div>
-    <label class="search top">
-      <span class="material-symbols-outlined">search</span>
-      <input type="search" placeholder="Search facilities, blood drives, hospitals...">
-    </label>
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot"></span>
+      <span class="bell-dot" style="display:none"></span>
     </button>
     <a class="user-pill" href="#">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
@@ -83,7 +79,7 @@
       </div>
 
       <section class="stats three">
-        <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Total Registered Donors</span><span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">group</span></span></div><div class="num" id="kpiDonors">0<span class="tag green">Live</span></div><p>Active Regional Donor Base</p></article>
+        <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Total Registered Donors</span><span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">group</span></span></div><div class="num" id="kpiDonors">0</div><p>Active Regional Donor Base</p></article>
         <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Hospitals &amp; Blood Banks</span><span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">local_hospital</span></span></div><div class="num" id="kpiFacilities">0<span class="tag red">Accredited</span></div><p>Network Certified Facilities</p></article>
         <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Active Donation Drives</span><span class="item-icon red" style="width:36px;height:36px"><span class="material-symbols-outlined">bloodtype</span></span></div><div class="num red" id="kpiActiveDrives">0<span class="tag ">Live Ops</span></div><p>Field &amp; Mobile Ops Active</p></article>
         <article class="dkpi"><div class="dkpi-top"><span class="label" style="font-size:11px;letter-spacing:.55px;color:#546E7A">Upcoming Donation Drives</span><span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">event</span></span></div><div class="num" id="kpiUpcomingDrives">0<span class="tag sand">Scheduled</span></div><p>Published Pipeline</p></article>
@@ -105,7 +101,7 @@
       </section>
 
       <section class="sec-card">
-        <div class="sec-head"><div><h2>Recent &amp; Ongoing Donation Drives</h2><p>Field campaigns, mobile bloodbuses, and collegiate drives managed across the central network.</p></div><a class="link-red" href="../donation-drives/index.html" id="viewAllDrivesLink">View All Drives →</a></div>
+        <div class="sec-head"><div><h2>Recent &amp; Ongoing Donation Drives</h2><p>Field campaigns, mobile bloodbuses, and collegiate drives managed across the central network.</p></div><label class="search dashboard-drive-search"><span class="material-symbols-outlined">search</span><input type="search" id="dashboardDriveSearch" placeholder="Search donation drives..."></label><a class="link-red" href="../donation-drives/index.html" id="viewAllDrivesLink">View All Drives →</a></div>
         <div class="table-wrap"><table class="table plain"><thead><tr><th>Donation Drive Name</th><th>Host Facility</th><th>Event Date</th><th style="text-align:center">Registered Donors</th><th>Status</th><th class="right">Action</th></tr></thead><tbody id="adminDashDrivesBody">
           <tr><td colspan="6" style="text-align:center;padding:24px;color:#546E7A;">Loading donation drives from Supabase...</td></tr>
         </tbody></table></div>
@@ -349,7 +345,7 @@
       );
 
       // 1. Update KPIs from real Supabase counts
-      document.getElementById('kpiDonors').innerHTML = `${donors.length}<span class="tag green">Supabase</span>`;
+      document.getElementById('kpiDonors').textContent = donors.length;
       document.getElementById('kpiFacilities').innerHTML = `${allFacilities.length}<span class="tag red">Accredited</span>`;
       const activeDrivesCount = allDrives.filter(d => (d.status || '').toLowerCase() === 'ongoing').length;
       const upcomingDrivesCount = allDrives.filter(d => (d.status || '').toLowerCase() === 'published').length;
@@ -437,10 +433,9 @@
           </div>`).join('');
       }
 
-      // Topbar search filter
-      const topSearch = document.querySelector('.topbar .search input');
-      topSearch?.addEventListener('input', () => {
-        const q = topSearch.value.trim().toLowerCase();
+      const driveSearch = document.getElementById('dashboardDriveSearch');
+      driveSearch?.addEventListener('input', () => {
+        const q = driveSearch.value.trim().toLowerCase();
         document.querySelectorAll('#adminDashDrivesBody tr').forEach(tr => {
           tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none';
         });

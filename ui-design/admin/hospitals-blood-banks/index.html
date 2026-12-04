@@ -58,13 +58,9 @@
       <span>Admin Portal /</span>
       <strong>Hospitals &amp; Blood Banks</strong>
     </div>
-    <label class="search top">
-      <span class="material-symbols-outlined">search</span>
-      <input type="search" placeholder="Search hospitals, blood banks, facilities...">
-    </label>
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot"></span>
+      <span class="bell-dot" style="display:none"></span>
     </button>
     <a class="user-pill" href="#">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
@@ -225,6 +221,7 @@
     </div>
   </div>
 
+  <script src="../../supabaseClient.js"></script>
   <script>
     // Sidebar open / close
     const body = document.body;
@@ -279,14 +276,13 @@
     let editingFacId = null;
     const facTbody = document.querySelector('.table.plain tbody');
     const facForm = document.getElementById('facilityForm');
-    const topSearch = document.querySelector('.topbar .search input');
     const filterSearch = document.querySelector('.filter-bar .search input');
     const typeSelect = document.querySelector('select[aria-label="Type"]');
     const statusSelect = document.querySelector('select[aria-label="Status"]');
 
     function renderFacilities() {
       const list = getFacilities();
-      const q = ((filterSearch?.value || '') + ' ' + (topSearch?.value || '')).trim().toLowerCase();
+      const q = (filterSearch?.value || '').trim().toLowerCase();
       const typeVal = typeSelect ? typeSelect.value : 'Type: All Types';
       const statVal = statusSelect ? statusSelect.value : 'Status: Active Only';
 
@@ -401,7 +397,7 @@
       renderFacilities();
     });
 
-    [topSearch, filterSearch].forEach(inp => inp?.addEventListener('input', renderFacilities));
+    filterSearch?.addEventListener('input', renderFacilities);
     [typeSelect, statusSelect].forEach(sel => sel?.addEventListener('change', renderFacilities));
 
     document.addEventListener('DOMContentLoaded', async () => {
