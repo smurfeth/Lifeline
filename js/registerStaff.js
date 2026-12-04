@@ -1,4 +1,4 @@
-// js/registerStaff.js — Clinical Staff Registration (1 Staff Per Hospital + EmailJS Verification)
+// js/registerStaff.js — Clinical Staff Registration (1 Staff Per Hospital + Password Guidelines + EmailJS Verification)
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
@@ -6,18 +6,27 @@ const EMAILJS_PUBLIC_KEY = 'FIcsnHNaV5za5PTKt';
 const EMAILJS_SERVICE_ID = 'service_ptlq86i';
 const EMAILJS_TEMPLATE_ID = 'template_4dttrr4';
 
+function checkPasswordRules(pwd) {
+  return {
+    hasMinLength: pwd.length >= 8,
+    hasUppercase: /[A-Z]/.test(pwd),
+    hasNumberAndSymbol: /\d/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)
+  };
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   if (window.emailjs) {
     emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
   }
 
-  // Locate the hospital <select> (works by ID or label fallback)
+  // Locate the hospital <select>
   const hospitalSelect =
     document.getElementById('hospitalSelect') ||
     document.getElementById('affiliatedHospital') ||
-    Array.from(document.querySelectorAll('select')).find((s) =>
-      s.innerHTML.toLowerCase().includes('healthcare institution') ||
-      s.name?.toLowerCase().includes('hospital')
+    Array.from(document.querySelectorAll('select')).find(
+      (s) =>
+        s.innerHTML.toLowerCase().includes('healthcare institution') ||
+        s.name?.toLowerCase().includes('hospital')
     );
 
   // 1. Load only hospitals that do not yet have an assigned staff account
@@ -45,17 +54,58 @@ document.addEventListener('DOMContentLoaded', async () => {
         .join('');
 
     if (available.length === 0) {
-      hospitalSelect.innerHTML =
-        `<option value="">All hospitals already have an assigned staff account</option>`;
+      hospitalSelect.innerHTML = `<option value="">All hospitals already have an assigned staff account</option>`;
       hospitalSelect.disabled = true;
     }
   }
 
   await loadAvailableHospitals();
 
-  // 2. Wire Staff Registration Form Submission
+  // 2. Wire Staff Registration Form Submission & Password Guideline Pills
   const form = document.querySelector('form');
   if (!form) return;
+
+  const passwordInputs = form.querySelectorAll('input[type="password"]');
+  const primaryPwdInput = passwordInputs[0];
+  const securitySection = primaryPwdInput?.closest('section, .form-section, div')?.parentElement;
+  const rulePills = securitySection
+    ? Array.from(securitySection.querySelectorAll('span, div, li')).filter((el) => {
+        const txt = el.textContent.trim().toLowerCase();
+        return (
+          el.children.length === 0 &&
+          (txt.includes('8+ characters') ||
+            txt.includes('1 uppercase letter') ||
+            txt.includes('1 number & symbol'))
+        );
+      })
+    : [];
+
+  primaryPwdInput?.addEventListener('input', () => {
+    const pwd = primaryPwdInput.value || '';
+    const rules = checkPasswordRules(pwd);
+
+    rulePills.forEach((pill) => {
+      const txt = pill.textContent.trim().toLowerCase();
+      let passed = false;
+      if (txt.includes('8+ characters')) passed = rules.hasMinLength;
+      if (txt.includes('1 uppercase letter')) passed = rules.hasUppercase;
+      if (txt.includes('1 number & symbol')) passed = rules.hasNumberAndSymbol;
+
+      if (!pwd) {
+        pill.style.background = '';
+        pill.style.color = '';
+        pill.style.borderColor = '';
+      } else if (passed) {
+        pill.style.background = '#D1FAE5';
+        pill.style.color = '#065F46';
+        pill.style.borderColor = '#6EE7B7';
+      } else {
+        pill.style.background = '#FEE2E2';
+        pill.style.color = '#991B1B';
+        pill.style.borderColor = '#FCA5A5';
+      }
+    });
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -72,10 +122,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       ''
     ).trim();
 
-    const passwordInputs = form.querySelectorAll('input[type="password"]');
     const password = passwordInputs[0]?.value || '';
-    const confirmPassword = passwordInputs[1]?.value || password;
-
+    const confirmPassword = passwordInputs[1]?.value ?? password;
     const selectedHospitalId = hospitalSelect?.value || '';
     const selectedHospitalName =
       hospitalSelect?.options[hospitalSelect.selectedIndex]?.text || 'Affiliated Hospital';
@@ -95,13 +143,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    if (password.length < 6) {
-      showToast('Password must be at least 6 characters long.', 'error');
+    if (password !== confirmPassword) {
+      showToast('Passwords do not match.', 'error');
       return;
     }
 
-    if (password !== confirmPassword) {
-      showToast('Passwords do not match.', 'error');
+    const { hasMinLength, hasUppercase, hasNumberAndSymbol } = checkPasswordRules(password);
+
+    if (!hasMinLength) {
+      showToast('Password must be at least 8 characters long.', 'error');
+      return;
+    }
+
+    if (!hasUppercase) {
+      showToast('Password must include at least 1 uppercase letter (A–Z).', 'error');
+      return;
+    }
+
+    if (!hasNumberAndSymbol) {
+      showToast('Password must include at least 1 number (0–9) and 1 symbol (e.g., !@#$%).', 'error');
       return;
     }
 
@@ -133,14 +193,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       // B. Upsert into public.profiles enforcing the 1-staff-per-hospital rule
       if (authData?.user) {
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .upsert({
-            id: authData.user.id,
-            full_name: fullName,
-            role: 'staff',
-            hospital_id: selectedHospitalId
-          });
+        const { error: profileError } = await supabase.from('profiles').upsert({
+          id: authData.user.id,
+          full_name: fullName,
+          role: 'staff',
+          hospital_id: selectedHospitalId
+        });
 
         if (profileError) {
           showToast(
@@ -165,7 +223,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
             donor_name: fullName,
             donor_email: email,
-            blood_type: `Clinical Staff — ${selectedHospitalName}`,
+            blood_type: `Clinical Staff – ${selectedHospitalName}`,
             verification_code: verificationCode
           });
         } catch (mailErr) {
