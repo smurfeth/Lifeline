@@ -168,10 +168,11 @@
             <h2><span class="material-symbols-outlined red">notifications_active</span>Notification Preferences</h2>
           </div>
           <div class="toggles">
-            <label class="toggle"><span><b>Critical Shortage Alerts</b><small>Instant priority SMS when local hospitals need your blood type urgently</small></span><input type="checkbox" checked></label>
-            <label class="toggle"><span><b>Eligibility Clearance Notice</b><small>Friendly reminder 24 hours before your donation reset date</small></span><input type="checkbox" checked></label>
-            <label class="toggle"><span><b>Nearby Mobile Blood Drives</b><small>Notices when mobile phlebotomy units are nearby</small></span><input type="checkbox" checked></label>
+            <label class="toggle"><span><b>Critical Shortage Alerts</b><small>Instant priority SMS when local hospitals need your blood type urgently</small></span><input type="checkbox" data-notification-preference="critical_shortage_alerts" checked disabled></label>
+            <label class="toggle"><span><b>Eligibility Clearance Notice</b><small>Friendly reminder 24 hours before your donation reset date</small></span><input type="checkbox" data-notification-preference="eligibility_clearance_notice" checked disabled></label>
+            <label class="toggle"><span><b>Nearby Mobile Blood Drives</b><small>Notices when mobile phlebotomy units are nearby</small></span><input type="checkbox" data-notification-preference="nearby_mobile_blood_drives" checked disabled></label>
           </div>
+          <p class="small-muted">Your choices are saved automatically to your account.</p>
         </section>
       </div>
 
@@ -437,6 +438,68 @@
     let currentUser = null;
     let currentProfile = null;
     let pendingAvatarDataUrl;
+    const notificationPreferenceDefaults = {
+      critical_shortage_alerts: true,
+      eligibility_clearance_notice: true,
+      nearby_mobile_blood_drives: true
+    };
+    const notificationPreferenceInputs = Array.from(
+      document.querySelectorAll('[data-notification-preference]')
+    );
+    let notificationPreferences = { ...notificationPreferenceDefaults };
+
+    function syncNotificationPreferences(user) {
+      const savedPreferences = user.user_metadata?.notification_preferences || {};
+      notificationPreferences = { ...notificationPreferenceDefaults };
+
+      Object.keys(notificationPreferences).forEach((key) => {
+        if (typeof savedPreferences[key] === 'boolean') {
+          notificationPreferences[key] = savedPreferences[key];
+        }
+      });
+
+      notificationPreferenceInputs.forEach((input) => {
+        const key = input.dataset.notificationPreference;
+        input.checked = notificationPreferences[key];
+        input.disabled = false;
+      });
+    }
+
+    notificationPreferenceInputs.forEach((input) => {
+      input.addEventListener('change', async () => {
+        const key = input.dataset.notificationPreference;
+        if (!currentUser || !Object.prototype.hasOwnProperty.call(notificationPreferences, key)) {
+          return;
+        }
+
+        const previousValue = notificationPreferences[key];
+        const updatedPreferences = {
+          ...notificationPreferences,
+          [key]: input.checked
+        };
+        notificationPreferenceInputs.forEach((control) => {
+          control.disabled = true;
+        });
+
+        try {
+          const { data, error } = await supabase.auth.updateUser({
+            data: { notification_preferences: updatedPreferences }
+          });
+          if (error) throw new Error(error.message || 'Could not save notification preference.');
+
+          notificationPreferences = updatedPreferences;
+          if (data.user) currentUser = data.user;
+        } catch (error) {
+          input.checked = previousValue;
+          console.error('Could not save notification preference:', error);
+          showToast(error.message || 'Could not save notification preference. Please try again.', 'error');
+        } finally {
+          notificationPreferenceInputs.forEach((control) => {
+            control.disabled = false;
+          });
+        }
+      });
+    });
 
     async function loadProfileData() {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -445,6 +508,7 @@
         return;
       }
       currentUser = user;
+      syncNotificationPreferences(user);
 
       const [{ data: profile }, { data: records }] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', user.id).single(),
