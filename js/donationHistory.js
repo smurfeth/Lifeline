@@ -62,15 +62,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const totalDonations = completed.length;
     const totalMl = totalDonations * 450;
-    const livesSaved = totalDonations * 3;
 
     const mlEl = document.getElementById('heroTotalMl');
     const countEl = document.getElementById('heroDonationsCount');
-    const livesEl = document.getElementById('heroLivesSaved');
 
     if (mlEl) mlEl.textContent = totalMl.toLocaleString();
     if (countEl) countEl.textContent = totalDonations;
-    if (livesEl) livesEl.textContent = livesSaved;
 
     // 56-Day Deferral Banner calculation
     const bannerPill = document.getElementById('deferralBannerPill');

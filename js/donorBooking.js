@@ -21,6 +21,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 2. Populate Card 1 (Donor Profile) & Card 2 (Facilities & Drives)
   await loadDonorProfile(user);
   await loadFacilitiesAndDrives();
+  await updateDriveEligibility(user.id);
+
+  const prefDateInput = document.getElementById('prefDate');
+  prefDateInput?.addEventListener('change', () => updateDriveEligibility(user.id));
 
   // 3. Handle Form Submission
   const bookingForm = document.getElementById('booking-form');
@@ -194,6 +198,89 @@ async function loadFacilitiesAndDrives() {
   }
 }
 
+function parseDateOnly(value) {
+  if (!value) return null;
+  const datePart = String(value).split('T')[0];
+  const parts = datePart.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!parts) return null;
+  return new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]));
+}
+
+function formatDate(value) {
+  const date = typeof value === 'string' ? parseDateOnly(value) : value;
+  if (!date || Number.isNaN(date.getTime())) return 'an available date';
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+}
+
+async function getDriveEligibility(donorId, driveDateValue) {
+  const driveDate = parseDateOnly(driveDateValue);
+  if (!driveDate) {
+    return { eligible: false, eligibleDate: null };
+  }
+
+  const { data: completedRecords, error } = await supabase
+    .from('donation_records')
+    .select('preferred_date, created_at')
+    .eq('donor_id', donorId)
+    .eq('status', 'completed');
+
+  if (error) {
+    throw error;
+  }
+
+  let latestDonation = null;
+  (completedRecords || []).forEach((record) => {
+    const donationDate = parseDateOnly(record.preferred_date || record.created_at);
+    if (donationDate && (!latestDonation || donationDate > latestDonation)) {
+      latestDonation = donationDate;
+    }
+  });
+
+  if (!latestDonation) {
+    return { eligible: true, eligibleDate: driveDate };
+  }
+
+  const eligibleDate = new Date(latestDonation);
+  eligibleDate.setDate(eligibleDate.getDate() + 56);
+
+  return {
+    eligible: driveDate >= eligibleDate,
+    eligibleDate
+  };
+}
+
+async function updateDriveEligibility(donorId) {
+  const driveDate = document.getElementById('prefDate')?.value;
+  const statusEl = document.getElementById('submission-eligibility-status');
+  const submitBtn = document.getElementById('submit-donation-btn');
+  const driveId = document.getElementById('drive')?.value;
+
+  try {
+    const eligibility = await getDriveEligibility(donorId, driveDate);
+    if (eligibility.eligible) {
+      if (statusEl) {
+        statusEl.textContent = 'Immediate Clearance';
+        statusEl.style.color = 'var(--green)';
+      }
+      if (submitBtn && driveId && driveId !== 'none') submitBtn.disabled = false;
+    } else {
+      if (statusEl) {
+        statusEl.textContent = `Eligible ${formatDate(eligibility.eligibleDate)} onward`;
+        statusEl.style.color = 'var(--red)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+    }
+  } catch (error) {
+    console.error('Unable to verify 56-day eligibility:', error);
+    if (statusEl) statusEl.textContent = 'Unable to verify clearance';
+    if (submitBtn) submitBtn.disabled = true;
+  }
+}
+
 // Validate & Insert Donation Request directly into Supabase
 async function handleDonationSubmit(donorId) {
   const checkWeight = document.getElementById('check-weight')?.checked;
@@ -216,6 +303,41 @@ async function handleDonationSubmit(donorId) {
   if (!hospitalId || !preferredDate) {
     showToast(
       'Please select both a Preferred Date and an Accredited Clinical Facility.',
+      'error'
+    );
+    return;
+  }
+
+  let eligibility;
+  try {
+    eligibility = await getDriveEligibility(donorId, preferredDate);
+  } catch (error) {
+    console.error('Unable to verify 56-day eligibility:', error);
+    showToast('Could not verify your donation eligibility. Please try again.', 'error');
+    return;
+  }
+  if (!eligibility.eligible) {
+    showToast(
+      `You are not eligible to donate on ${formatDate(preferredDate)}. Your next safe donation date is ${formatDate(eligibility.eligibleDate)}.`,
+      'error'
+    );
+    return;
+  }
+
+  const { data: activeRecords, error: activeError } = await supabase
+    .from('donation_records')
+    .select('id,status')
+    .eq('donor_id', donorId)
+    .in('status', ['pending', 'approved']);
+
+  if (activeError) {
+    showToast('Could not verify existing donation requests. Please try again.', 'error');
+    return;
+  }
+
+  if (activeRecords && activeRecords.length > 0) {
+    showToast(
+      'You already have an active donation request. Wait until it is completed or declined before submitting another.',
       'error'
     );
     return;
