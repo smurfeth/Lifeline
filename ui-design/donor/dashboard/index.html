@@ -450,7 +450,6 @@
       const allRecords = records || [];
       const completed = allRecords.filter((r) => (r.status || '').trim().toLowerCase() === 'completed');
       const pending = allRecords.filter((r) => (r.status || '').trim().toLowerCase() === 'pending');
-      const approved = allRecords.filter((r) => (r.status || '').trim().toLowerCase() === 'approved');
 
       // Lifetime Volume Stat Card
       document.getElementById('statVolCount').textContent = completed.length;
@@ -461,15 +460,10 @@
       let nextEligibleDateStr = 'Eligible Today';
 
       if (completed.length > 0) {
-        const latestDonation = completed.reduce((latest, record) => {
-          const recordDate = new Date((record.preferred_date || record.created_at || '').split('T')[0] + 'T00:00:00');
-          return Number.isNaN(recordDate.getTime()) || recordDate <= latest ? latest : recordDate;
-        }, new Date(0));
-        const latestDate = latestDonation;
+        const latestDate = new Date(completed[0].preferred_date || completed[0].created_at);
         const nextDate = new Date(latestDate);
         nextDate.setDate(nextDate.getDate() + 56);
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
         const diffMs = nextDate - today;
 
         if (diffMs > 0) {
@@ -497,17 +491,12 @@
       const badge = getDonorMilestone(completed.length);
       document.getElementById('milestoneTitle').textContent = badge.tier;
       document.getElementById('milestoneDesc').innerHTML =
-        `${badge.subtitle} <span style="color:${badge.accentColor};font-weight:600;">Your Blood. Their Hope.</span>`;
+        `${badge.subtitle} <span class="red">Your Blood. Their Hope.</span>`;
       document.getElementById('milestoneProgress').textContent = badge.progressText;
 
       const iconCircle = document.getElementById('milestoneIconCircle');
       const iconEl = document.getElementById('milestoneIcon');
       const ringEl = document.getElementById('milestoneRing');
-      const milestoneCard = document.getElementById('milestoneCard');
-      if (milestoneCard) {
-        milestoneCard.style.setProperty('--milestone-accent', badge.accentColor);
-        milestoneCard.style.setProperty('--milestone-bg', badge.bgColor);
-      }
       if (iconCircle) iconCircle.style.backgroundColor = badge.bgColor;
       if (iconEl) iconEl.style.color = badge.accentColor;
       if (ringEl) {
@@ -515,63 +504,27 @@
       }
 
       // 6. Update Active Donation Pipeline
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const upcomingRecords = [...pending, ...approved].filter((record) => {
-        const dateValue = record.preferred_date?.split('T')[0];
-        if (!dateValue) return false;
-        const driveDate = new Date(dateValue + 'T00:00:00');
-        return driveDate >= today;
-      }).sort((a, b) => (a.preferred_date || '').localeCompare(b.preferred_date || ''));
-
-      const pipelineSteps = [1, 2, 3, 4].map((step) =>
-        document.getElementById(`step-${step}`)
-      );
-      const timeline = document.querySelector('.timeline');
-      pipelineSteps.forEach((step) => {
-        step?.classList.remove('done', 'active');
-      });
-      timeline?.classList.remove('empty');
-      timeline?.style.setProperty('--pipeline-progress', '0');
-      document.getElementById('step-1-sub').textContent = 'Awaiting booking';
-      document.getElementById('step-2-sub').textContent = 'In verification queue';
-
-      const activeRec = upcomingRecords[0];
+      const activeRec = pending[0] || allRecords[0];
       if (activeRec) {
         const hospName = hospitalMap[activeRec.hospital_id]?.name || 'Accredited Blood Bank';
+        const recCode = `#LL-${activeRec.id.slice(0, 4).toUpperCase()}`;
         const status = (activeRec.status || 'pending').trim().toLowerCase();
 
         document.getElementById('pipelineSubtitle').textContent =
-          `Tracking unit scheduled at ${hospName} for ${new Date((activeRec.preferred_date?.split('T')[0] || '') + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}.`;
+          `Tracking unit scheduled at ${hospName} for ${activeRec.preferred_date}.`;
 
         document.getElementById('step-1').classList.add('done');
-        document.getElementById('step-1-sub').textContent =
-          new Date((activeRec.preferred_date?.split('T')[0] || '') + 'T00:00:00')
-            .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        document.getElementById('step-1-sub').textContent = activeRec.preferred_date;
 
         if (status === 'pending') {
           document.getElementById('step-2').classList.add('active');
-          timeline?.style.setProperty('--pipeline-progress', '25%');
         } else if (status === 'approved') {
           document.getElementById('step-2').classList.add('done');
           document.getElementById('step-3').classList.add('active');
-          timeline?.style.setProperty('--pipeline-progress', '50%');
         } else if (status === 'completed') {
           document.getElementById('step-2').classList.add('done');
           document.getElementById('step-3').classList.add('done');
           document.getElementById('step-4').classList.add('done');
-          timeline?.style.setProperty('--pipeline-progress', '75%');
-        }
-      } else {
-        timeline?.classList.add('empty');
-        timeline?.style.setProperty('--pipeline-progress', '0');
-        document.getElementById('pipelineSubtitle').textContent =
-          'No active donation request. Submit a request for an upcoming drive.';
-        document.getElementById('step-1-sub').textContent = 'No active request';
-        const calloutText = document.querySelector('.callout-text');
-        if (calloutText) {
-          calloutText.innerHTML =
-            '<span class="material-symbols-outlined red info-icon">info</span>No active pipeline. Choose an eligible upcoming drive before submitting a donation request.';
         }
       }
 
