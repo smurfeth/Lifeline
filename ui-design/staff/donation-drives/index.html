@@ -89,10 +89,10 @@
       <div class="page-head">
         <div>
           <div class="chips" style="margin-bottom:6px">
-            <span class="pill"><span class="dot"></span> Staff Drive Management</span>
+            <span class="pill" id="staffFacilityBadge"><span class="dot"></span> Staff Drive Management</span>
           </div>
           <h1>Donation Drives Management</h1>
-          <p>Create, configure, and publish blood donation drives for donors to view and apply, and review incoming donor applications.</p>
+          <p>Create, configure, and publish blood donation drives for your assigned hospital, and review incoming donor applications.</p>
         </div>
         <div class="actions">
           <button class="btn btn-primary" type="button" id="btnCreateDrive">
@@ -134,7 +134,7 @@
           </div>
           <label class="search" style="max-width:320px">
             <span class="material-symbols-outlined">search</span>
-            <input type="search" id="driveSearchInput" placeholder="Search drives by title, facility, or venue...">
+            <input type="search" id="driveSearchInput" placeholder="Search drives by title or venue...">
           </label>
           <div class="tabs" id="statusTabs">
             <button class="tab active" type="button" data-status="all">All</button>
@@ -216,9 +216,11 @@
               <textarea id="driveDesc" placeholder="Explain the purpose of the drive, who will benefit, and why the blood donation is needed..." required></textarea>
             </div>
             <div class="form-field">
-              <label for="driveFacility">Organizing Facility <span class="req">*</span></label>
+              <label for="driveFacility">Organizing Facility (Locked to Your Hospital) <span class="req">*</span></label>
               <input type="text" id="driveFacility" readonly required
-                placeholder="Loading your facility...">
+                style="background:#F1F5F9;color:#1E293B;font-weight:600;cursor:not-allowed;"
+                placeholder="Loading your assigned hospital...">
+              <span class="form-hint" id="facilityLockHint">Automatically locked to your affiliated hospital account.</span>
             </div>
             <div class="form-field">
               <label for="driveContact">Contact Person <span class="req">*</span></label>
@@ -250,7 +252,7 @@
             </div>
             <div class="form-field full">
               <label for="driveVenue">Venue <span class="req">*</span></label>
-              <input type="text" id="driveVenue" placeholder="Name of the venue or donation center (e.g., USC Main Gymnasium)" required>
+              <input type="text" id="driveVenue" placeholder="Name of the venue or donation center (e.g., Hospital Main Lobby)" required>
             </div>
             <div class="form-field full">
               <label for="driveAddress">Complete Address <span class="req">*</span></label>
@@ -454,125 +456,153 @@
     });
 
     // =========================================================================
-    // DATA LAYER (localStorage + optional Supabase sync)
+    // DATA LAYER (Supabase authoritative + localStorage sync + Hospital Lock)
     // =========================================================================
     const DRIVES_KEY = 'lifeline_drives';
     const APPS_KEY = 'lifeline_drive_applications';
     let staffFacilityId = '';
     let staffFacilityName = '';
+    let staffFullName = '';
+    let supabaseDrives = [];
+
+    function isUuid(val) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val || ''));
+    }
 
     async function loadStaffFacility() {
       const facilityInput = document.getElementById('driveFacility');
       const token = localStorage.getItem('lifeline_token');
       let userId = '';
+      let metadata = {};
 
       try {
         const sessionUser = JSON.parse(localStorage.getItem('lifeline_user') || '{}');
         userId = sessionUser.id || '';
-        staffFacilityId = sessionUser.user_metadata?.hospital_id || '';
+        metadata = sessionUser.user_metadata || {};
+        staffFacilityId = metadata.hospital_id || metadata.facility_id || '';
+        staffFacilityName = metadata.facility_name || metadata.facility || metadata.hospital_name || '';
+        staffFullName = metadata.full_name || '';
       } catch (e) {
         userId = '';
       }
 
-      if (!token || !userId) return;
+      if (token && userId && typeof SUPABASE_URL !== 'undefined') {
+        try {
+          const profileResponse = await fetch(
+            `${SUPABASE_URL}/rest/v1/profiles?select=*&id=eq.${encodeURIComponent(userId)}`,
+            { headers: getHeaders(token) }
+          );
+          if (profileResponse.ok) {
+            const profiles = await profileResponse.json();
+            const prof = profiles?.[0];
+            if (prof) {
+              staffFacilityId = prof.hospital_id || prof.facility_id || staffFacilityId;
+              staffFacilityName = prof.facility_name || prof.facility || prof.hospital_name || staffFacilityName;
+              if (prof.full_name) staffFullName = prof.full_name;
+            }
+          }
 
-      try {
-        const profileResponse = await fetch(
-          `${SUPABASE_URL}/rest/v1/profiles?select=hospital_id&id=eq.${encodeURIComponent(userId)}`,
-          { headers: getHeaders(token) }
-        );
-        const profiles = await profileResponse.json();
-        staffFacilityId = profiles?.[0]?.hospital_id || staffFacilityId;
+          if (staffFacilityId) {
+            const hospitalResponse = await fetch(
+              `${SUPABASE_URL}/rest/v1/hospitals?select=*&id=eq.${encodeURIComponent(staffFacilityId)}`,
+              { headers: getHeaders(token) }
+            );
+            if (hospitalResponse.ok) {
+              const hospitals = await hospitalResponse.json();
+              if (hospitals?.[0]) {
+                staffFacilityName = hospitals[0].name || hospitals[0].hospital_name || staffFacilityName;
+              }
+            }
+          }
+        } catch (error) {
+          console.error('Could not load the staff facility:', error);
+        }
+      }
 
-        if (!staffFacilityId) return;
-
-        const hospitalResponse = await fetch(
-          `${SUPABASE_URL}/rest/v1/hospitals?select=id,name,hospital_name&id=eq.${encodeURIComponent(staffFacilityId)}`,
-          { headers: getHeaders(token) }
-        );
-        const hospitals = await hospitalResponse.json();
-        staffFacilityName = hospitals?.[0]?.name || hospitals?.[0]?.hospital_name || '';
+      if (staffFacilityName) {
         facilityInput.value = staffFacilityName;
         facilityInput.dataset.facilityId = staffFacilityId;
-      } catch (error) {
-        console.error('Could not load the staff facility:', error);
+        const badge = document.getElementById('staffFacilityBadge');
+        if (badge) {
+          badge.innerHTML = `<span class="dot"></span> ${staffFacilityName}`;
+        }
+      } else {
+        facilityInput.placeholder = 'No hospital assigned to your staff profile';
       }
     }
 
     const staffFacilityPromise = loadStaffFacility();
 
-    const DEFAULT_DRIVES = [
-      {
-        id: 'drv-2026-01',
-        title: 'Metro University Blood Crusade 2026',
-        description: 'Campus-wide voluntary blood donation drive supporting pediatric trauma and emergency surgical reserves.',
-        facility: 'St. Jude Regional Blood Bank',
-        contactPerson: 'Nurse Elena Ramos • +63 917 555 0142',
-        eventDate: '2026-12-05',
-        startTime: '08:00',
-        endTime: '16:00',
-        venue: 'University Student Gym, Hall B',
-        address: 'Gov. M. Cuenco Ave, Cebu City, Cebu',
-        mapUrl: '',
-        targetDonors: 100,
-        maxCapacity: 120,
-        bloodTypes: ['All'],
-        minAge: 18,
-        requirements: 'Weight at least 50 kg, in good health, and at least 56 days since last whole blood donation. Final medical clearance is assessed on-site.',
-        requiredDocs: 'Valid Government-Issued Photo ID',
-        appOpenDate: '2026-11-20',
-        appCloseDate: '2026-12-04',
-        appLimit: 120,
-        approvalMethod: 'staff_approval',
-        timeSlots: '08:00 AM - 10:00 AM, 10:00 AM - 12:00 PM, 01:00 PM - 03:00 PM',
-        appInstructions: 'Arrive 15 minutes early with your valid ID.',
-        posterDataUrl: '',
-        specialInstructions: 'Drink 16 oz of water and eat an iron-rich meal 2–3 hours prior.',
-        organizerNotes: 'Coordinate 6 phlebotomy beds and 2 cryo coolers.',
-        emergencyContact: 'Dr. Sarah Lin • +63 917 888 9900',
-        status: 'Published',
-        createdAt: new Date().toISOString()
-      },
-      {
-        id: 'drv-2026-02',
-        title: 'Cebu IT Park Holiday Blood Drive',
-        description: 'Corporate and community blood drive to replenish O- and platelet reserves before the holiday season.',
-        facility: "Cebu Doctors' University Hospital",
-        contactPerson: 'Dr. Aris Catadman • +63 917 334 1190',
-        eventDate: '2026-12-12',
-        startTime: '09:00',
-        endTime: '15:00',
-        venue: 'Tower 2 Concourse, Central Garden',
-        address: 'Jose Maria del Mar St, Apas, Cebu City',
-        mapUrl: '',
-        targetDonors: 80,
-        maxCapacity: 100,
-        bloodTypes: ['O+', 'O-', 'A+'],
-        minAge: 18,
-        requirements: 'Minimum weight 50 kg, normal blood pressure and hemoglobin.',
-        requiredDocs: 'Valid Photo ID or Company ID',
-        appOpenDate: '2026-11-25',
-        appCloseDate: '2026-12-10',
-        appLimit: 100,
-        approvalMethod: 'staff_approval',
-        timeSlots: '09:00 AM - 11:00 AM, 11:00 AM - 01:00 PM, 01:00 PM - 03:00 PM',
-        appInstructions: 'Select your preferred 2-hour window.',
-        posterDataUrl: '',
-        specialInstructions: 'Avoid fatty foods and alcohol 24 hours before donation.',
-        organizerNotes: 'Draft pending venue security clearance.',
-        emergencyContact: 'Nurse Clara • +63 917 222 4500',
-        status: 'Draft',
-        createdAt: new Date().toISOString()
+    function belongsToStaffHospital(drive) {
+      if (!staffFacilityId && !staffFacilityName) return true;
+      if (staffFacilityId && drive.hospitalId && String(drive.hospitalId) === String(staffFacilityId)) {
+        return true;
       }
-    ];
+      if (staffFacilityName && drive.facility) {
+        return drive.facility.trim().toLowerCase() === staffFacilityName.trim().toLowerCase();
+      }
+      return false;
+    }
+
+    async function loadDrivesFromSupabase() {
+      if (typeof SUPABASE_URL === 'undefined') return;
+      const token = localStorage.getItem('lifeline_token');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?select=*&order=created_at.desc`, {
+          headers: getHeaders(token)
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows)) {
+            supabaseDrives = rows.map(r => ({
+              id: r.id,
+              title: r.title || '',
+              description: r.description || '',
+              facility: r.facility_name || r.facility || '',
+              hospitalId: r.hospital_id || '',
+              contactPerson: r.contact_person || '',
+              eventDate: r.event_date || r.drive_date || '',
+              startTime: r.start_time || '08:00',
+              endTime: r.end_time || '16:00',
+              venue: r.venue || r.location || '',
+              address: r.address || '',
+              mapUrl: r.map_url || '',
+              targetDonors: r.target_donors || 100,
+              maxCapacity: r.max_capacity || 120,
+              bloodTypes: Array.isArray(r.blood_types) ? r.blood_types : ['All'],
+              minAge: r.min_age || 18,
+              requiredDocs: r.required_docs || 'Valid Government-Issued Photo ID',
+              requirements: r.requirements || '',
+              appOpenDate: r.app_open_date || '',
+              appCloseDate: r.app_close_date || '',
+              appLimit: r.app_limit || r.max_capacity || 120,
+              approvalMethod: r.approval_method || 'staff_approval',
+              timeSlots: r.time_slots || '',
+              appInstructions: r.app_instructions || '',
+              posterDataUrl: r.poster_data_url || '',
+              specialInstructions: r.special_instructions || '',
+              organizerNotes: r.organizer_notes || '',
+              emergencyContact: r.emergency_contact || '',
+              status: r.status || 'Draft',
+              createdAt: r.created_at || new Date().toISOString()
+            }));
+          }
+        }
+      } catch (e) {
+        console.warn('Supabase drives fetch notice:', e);
+      }
+    }
 
     function getDrives() {
-      const raw = localStorage.getItem(DRIVES_KEY);
-      if (!raw) {
-        localStorage.setItem(DRIVES_KEY, JSON.stringify(DEFAULT_DRIVES));
-        return DEFAULT_DRIVES;
-      }
-      return JSON.parse(raw);
+      const localList = JSON.parse(localStorage.getItem(DRIVES_KEY) || '[]');
+      const seen = new Set(supabaseDrives.map(d => String(d.id)));
+      const merged = [...supabaseDrives];
+      localList.forEach(l => {
+        if (!seen.has(String(l.id)) && !/^drv-2026-0[12]$/.test(String(l.id))) {
+          merged.push(l);
+        }
+      });
+      return merged.filter(belongsToStaffHospital);
     }
 
     function saveDrives(drives) {
@@ -589,30 +619,53 @@
 
     async function syncDriveToSupabase(drive) {
       const token = localStorage.getItem('lifeline_token');
-      if (!token || typeof SUPABASE_URL === 'undefined') return;
-      try {
-        await fetch(`${SUPABASE_URL}/rest/v1/donation_drives`, {
-          method: 'POST',
-          headers: Object.assign({}, getHeaders(token), { 'Prefer': 'resolution=merge-duplicates' }),
-          body: JSON.stringify({
-            id: drive.id,
-            title: drive.title,
-            description: drive.description,
-            facility_name: drive.facility,
-            hospital_id: staffFacilityId || null,
-            event_date: drive.eventDate,
-            start_time: drive.startTime,
-            end_time: drive.endTime,
-            venue: drive.venue,
-            address: drive.address,
-            target_donors: drive.targetDonors,
-            max_capacity: drive.maxCapacity,
-            status: drive.status
-          })
-        });
-      } catch (e) {
-        // Gracefully ignore if table isn't provisioned yet; localStorage remains authoritative
+      if (!token || typeof SUPABASE_URL === 'undefined') return drive;
+
+      const dbPayload = {
+        title: drive.title,
+        description: drive.description,
+        facility_name: drive.facility,
+        contact_person: drive.contactPerson,
+        drive_date: drive.eventDate || null,
+        event_date: drive.eventDate || null,
+        start_time: drive.startTime,
+        end_time: drive.endTime,
+        location: drive.venue,
+        venue: drive.venue,
+        address: drive.address,
+        target_donors: drive.targetDonors,
+        max_capacity: drive.maxCapacity,
+        blood_types: drive.bloodTypes && drive.bloodTypes.length ? drive.bloodTypes : ['All'],
+        status: drive.status
+      };
+      if (isUuid(staffFacilityId)) {
+        dbPayload.hospital_id = staffFacilityId;
       }
+
+      try {
+        const isExistingDbRow = isUuid(drive.id);
+        const url = isExistingDbRow
+          ? `${SUPABASE_URL}/rest/v1/donation_drives?id=eq.${encodeURIComponent(drive.id)}`
+          : `${SUPABASE_URL}/rest/v1/donation_drives`;
+        const method = isExistingDbRow ? 'PATCH' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: Object.assign({}, getHeaders(token), { 'Prefer': 'return=representation' }),
+          body: JSON.stringify(dbPayload)
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0]?.id) {
+            drive.id = rows[0].id;
+          }
+        } else {
+          console.warn('Supabase donation_drives save warning:', await res.text());
+        }
+      } catch (e) {
+        console.warn('Supabase drive sync error:', e);
+      }
+      return drive;
     }
 
     // =========================================================================
@@ -626,6 +679,7 @@
 
     function formatTime12(time24) {
       if (!time24) return '';
+      if (time24.includes('AM') || time24.includes('PM')) return time24;
       const [hStr, mStr] = time24.split(':');
       let h = parseInt(hStr, 10);
       const ampm = h >= 12 ? 'PM' : 'AM';
@@ -644,10 +698,12 @@
     }
 
     function renderKPIs(drives, apps) {
+      const driveIds = new Set(drives.map(d => String(d.id)));
+      const scopedApps = apps.filter(a => driveIds.has(String(a.driveId)));
       document.getElementById('kpiTotalDrives').textContent = drives.length;
       document.getElementById('kpiPublishedDrives').textContent = drives.filter(d => d.status === 'Published' || d.status === 'Ongoing').length;
       document.getElementById('kpiDraftDrives').textContent = drives.filter(d => d.status === 'Draft').length;
-      document.getElementById('kpiPendingApps').textContent = apps.filter(a => a.status === 'Pending').length;
+      document.getElementById('kpiPendingApps').textContent = scopedApps.filter(a => a.status === 'Pending').length;
     }
 
     function renderDrivesTable() {
@@ -666,15 +722,15 @@
       });
 
       const tbody = document.getElementById('drivesTableBody');
-      document.getElementById('drivesCountText').textContent = `Showing ${filtered.length} of ${drives.length} drives`;
+      document.getElementById('drivesCountText').textContent = `Showing ${filtered.length} of ${drives.length} drives${staffFacilityName ? ` for ${staffFacilityName}` : ''}`;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:36px;color:#546067;">No donation drives match this filter. Click <b>Create Donation Drive</b> to add one.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:36px;color:#546067;">No donation drives found for <b>${staffFacilityName || 'your hospital'}</b>. Click <b>Create Donation Drive</b> to add one.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(drive => {
-        const driveApps = apps.filter(a => a.driveId === drive.id);
+        const driveApps = apps.filter(a => String(a.driveId) === String(drive.id));
         const approvedCount = driveApps.filter(a => a.status === 'Approved').length;
         const pendingCount = driveApps.filter(a => a.status === 'Pending').length;
         const dateLabel = drive.eventDate ? new Date(drive.eventDate + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD';
@@ -787,6 +843,9 @@
       document.getElementById('modalStatusBadge').className = 'pill pill-draft';
       document.getElementById('driveFacility').value = staffFacilityName;
       document.getElementById('driveFacility').dataset.facilityId = staffFacilityId;
+      if (staffFullName) {
+        document.getElementById('driveContact').value = staffFullName;
+      }
       document.getElementById('driveStatusSelect').value = 'Draft';
       document.getElementById('driveApprovalMethod').value = 'staff_approval';
       document.getElementById('driveTargetDonors').value = 100;
@@ -805,7 +864,7 @@
 
     window.editDrive = async function(id) {
       await staffFacilityPromise;
-      const drive = getDrives().find(d => d.id === id);
+      const drive = getDrives().find(d => String(d.id) === String(id));
       if (!drive) return;
       document.getElementById('editingDriveId').value = drive.id;
       document.getElementById('driveModalTitle').textContent = 'Edit Donation Drive';
@@ -855,9 +914,11 @@
       driveModalBackdrop.classList.add('open');
     };
 
-    function collectAndSaveDrive(forcedStatus) {
+    async function collectAndSaveDrive(forcedStatus) {
+      await staffFacilityPromise;
       const title = document.getElementById('driveTitle').value.trim();
       const description = document.getElementById('driveDesc').value.trim();
+      // Strictly enforce the staff member's assigned hospital (cannot be overridden)
       const facility = staffFacilityName;
       const contactPerson = document.getElementById('driveContact').value.trim();
       const eventDate = document.getElementById('driveDate').value;
@@ -871,7 +932,7 @@
 
       if (!facility) {
         setFormStep(1);
-        showFormAlert('Unable to determine your assigned facility. Please refresh and try again.');
+        showFormAlert('Your account is not linked to an assigned hospital yet. Please contact the Administrator.');
         return;
       }
 
@@ -907,11 +968,12 @@
       const editingId = document.getElementById('editingDriveId').value;
       const status = forcedStatus || document.getElementById('driveStatusSelect').value || 'Draft';
 
-      const driveObj = {
+      let driveObj = {
         id: editingId || ('drv-' + Date.now()),
         title,
         description,
         facility,
+        hospitalId: staffFacilityId,
         contactPerson,
         eventDate,
         startTime,
@@ -939,13 +1001,15 @@
         createdAt: new Date().toISOString()
       };
 
-      const drives = getDrives();
-      const idx = drives.findIndex(d => d.id === driveObj.id);
-      if (idx >= 0) drives[idx] = driveObj;
-      else drives.unshift(driveObj);
+      driveObj = await syncDriveToSupabase(driveObj);
 
-      saveDrives(drives);
-      syncDriveToSupabase(driveObj);
+      const allLocal = JSON.parse(localStorage.getItem(DRIVES_KEY) || '[]');
+      const idx = allLocal.findIndex(d => String(d.id) === String(editingId || driveObj.id));
+      if (idx >= 0) allLocal[idx] = driveObj;
+      else allLocal.unshift(driveObj);
+      saveDrives(allLocal);
+
+      await loadDrivesFromSupabase();
       closeDriveModal();
       renderDrivesTable();
     }
@@ -955,20 +1019,36 @@
     document.getElementById('saveDraftBtn').addEventListener('click', () => collectAndSaveDrive('Draft'));
     document.getElementById('publishDriveBtn').addEventListener('click', () => collectAndSaveDrive('Published'));
 
-    window.quickPublish = function(id) {
+    window.quickPublish = async function(id) {
       const drives = getDrives();
-      const drive = drives.find(d => d.id === id);
+      const drive = drives.find(d => String(d.id) === String(id));
       if (!drive) return;
       drive.status = 'Published';
-      saveDrives(drives);
-      syncDriveToSupabase(drive);
+      await syncDriveToSupabase(drive);
+      const allLocal = JSON.parse(localStorage.getItem(DRIVES_KEY) || '[]');
+      const lIdx = allLocal.findIndex(d => String(d.id) === String(id));
+      if (lIdx >= 0) allLocal[lIdx].status = 'Published';
+      saveDrives(allLocal);
+      await loadDrivesFromSupabase();
       renderDrivesTable();
     };
 
-    window.deleteDrive = function(id) {
+    window.deleteDrive = async function(id) {
       if (!confirm('Delete this donation drive? This cannot be undone.')) return;
-      const drives = getDrives().filter(d => d.id !== id);
-      saveDrives(drives);
+      if (isUuid(id) && typeof SUPABASE_URL !== 'undefined') {
+        const token = localStorage.getItem('lifeline_token');
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?id=eq.${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: getHeaders(token)
+          });
+        } catch (e) {
+          console.warn('Supabase delete drive warning:', e);
+        }
+      }
+      const allLocal = JSON.parse(localStorage.getItem(DRIVES_KEY) || '[]').filter(d => String(d.id) !== String(id));
+      saveDrives(allLocal);
+      await loadDrivesFromSupabase();
       renderDrivesTable();
     };
 
@@ -979,7 +1059,7 @@
 
     window.openAppsModal = function(driveId) {
       currentAppsDriveId = driveId;
-      const drive = getDrives().find(d => d.id === driveId);
+      const drive = getDrives().find(d => String(d.id) === String(driveId));
       document.getElementById('appsModalTitle').textContent = `Applications: ${drive ? drive.title : 'Donation Drive'}`;
       renderAppsList();
       appsModalBackdrop.classList.add('open');
@@ -991,7 +1071,7 @@
 
     function renderAppsList() {
       const container = document.getElementById('appsListContainer');
-      const apps = getApplications().filter(a => a.driveId === currentAppsDriveId);
+      const apps = getApplications().filter(a => String(a.driveId) === String(currentAppsDriveId));
       if (apps.length === 0) {
         container.innerHTML = `<p class="muted" style="text-align:center;padding:28px;">No donor applications submitted for this drive yet. When donors apply from the Donor Portal, they will appear here for staff approval.</p>`;
         return;
@@ -1019,7 +1099,7 @@
 
     window.updateAppStatus = function(appId, newStatus) {
       const apps = getApplications();
-      const target = apps.find(a => a.id === appId);
+      const target = apps.find(a => String(a.id) === String(appId));
       if (target) {
         target.status = newStatus;
         target.reviewedAt = new Date().toISOString();
@@ -1048,12 +1128,14 @@
     });
 
     // =========================================================================
-    // INIT: STAFF PROFILE, NOTIFICATIONS & DRIVES TABLE
+    // INIT: STAFF PROFILE, HOSPITAL LOCK, NOTIFICATIONS & DRIVES TABLE
     // =========================================================================
     document.addEventListener('DOMContentLoaded', async () => {
       if (typeof populateStaffUI === 'function') {
         await populateStaffUI();
       }
+      await staffFacilityPromise;
+      await loadDrivesFromSupabase();
 
       const logoutBtn = document.querySelector('.nav-item.logout');
       if (logoutBtn) {
