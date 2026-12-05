@@ -510,15 +510,7 @@
           <span class="material-symbols-outlined">search</span>
           <input type="search" id="filterDriveSearch" placeholder="Search by drive title, hospital, venue, or address...">
         </label>
-        <div class="selects">
-          <div class="select-wrap">
-            <select class="control" id="filterDistance" aria-label="Distance">
-              <option value="all" selected>All Locations</option>
-              <option value="15">Within 15 miles</option>
-              <option value="5">Within 5 miles</option>
-            </select>
-            <span class="material-symbols-outlined select-arrow">expand_more</span>
-          </div>
+        <div class="selects" id="filterSelects" style="grid-template-columns: 1fr;">
           <div class="select-wrap">
             <select class="control" id="filterBloodNeed" aria-label="Blood need">
               <option value="all" selected>All blood types</option>
@@ -794,7 +786,7 @@
         : '';
       const imageMarkup = info.imageUrl
         ? `<img src="${escapeDriveValue(info.imageUrl)}" alt="${escapeDriveValue(info.title)}" style="width:100%;height:100%;object-fit:cover;">`
-        : '<span class="material-symbols-outlined drive-placeholder-icon" aria-hidden="true">bloodtype</span>';
+        : `<img src="../../assets/blood-drop-character.svg" alt="Lifeline Mascot" style="width:128px;height:128px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 6px 12px rgba(183,19,26,0.18));">`;
       const descriptionText = String(drive.description || '').trim();
       const descriptionMarkup = `
         <div class="drive-description-wrap">
@@ -823,7 +815,7 @@
             ${capacityMarkup}
           </div>
           <div class="drive-foot">
-            <a class="btn btn-primary" href="${escapeDriveValue(info.applyHref)}">Book Appointment</a>
+            <a class="btn btn-primary" href="${escapeDriveValue(info.applyHref)}">Book Slot</a>
           </div>
         </article>
       `;
@@ -920,10 +912,206 @@
           : '<p class="drive-state">No donation drives match your current search or filters.</p>';
       } else {
         container.innerHTML = filtered.map(renderDriveCard).join('');
+        setupDescriptionToggles(container);
       }
 
-      container.innerHTML = filtered.map(renderDriveCard).join('');
-      setupDescriptionToggles(container);
+      if (currentViewMode === 'map') {
+        renderMapView(currentFilteredDrives);
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE 3-COLUMN LEAFLET MAP VIEW
+    // =========================================================================
+    function ensureLeafletMap() {
+      if (leafletMap) return leafletMap;
+      if (typeof L === 'undefined') return null;
+
+      leafletMap = L.map('drivesLeafletMap', { zoomControl: true }).setView([10.3157, 123.8854], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(leafletMap);
+      markersLayer = L.layerGroup().addTo(leafletMap);
+      return leafletMap;
+    }
+
+    function resolveDriveCoordinates(drive, idx) {
+      const key = getDriveKey(drive, idx);
+      if (resolvedCoordsCache.has(key)) return resolvedCoordsCache.get(key);
+
+      const latNum = Number(drive.lat || drive.latitude);
+      const lngNum = Number(drive.lng || drive.longitude);
+      if (Number.isFinite(latNum) && Number.isFinite(lngNum) && latNum !== 0 && lngNum !== 0) {
+        const coords = { lat: latNum, lng: lngNum };
+        resolvedCoordsCache.set(key, coords);
+        return coords;
+      }
+
+      const text = [drive.venue, drive.venue_details, drive.address, drive.location, drive.facility_name, drive.facility, drive.title]
+        .filter(Boolean).join(' ').toLowerCase();
+
+      for (const lm of CEBU_LANDMARKS) {
+        if (lm.keywords.some(kw => text.includes(kw))) {
+          // Slight deterministic offset so overlapping pins at same landmark stay clickable
+          const angle = (idx * 137.5) * (Math.PI / 180);
+          const jitter = idx === 0 ? 0 : 0.0012;
+          const coords = {
+            lat: lm.lat + Math.sin(angle) * jitter,
+            lng: lm.lng + Math.cos(angle) * jitter
+          };
+          resolvedCoordsCache.set(key, coords);
+          return coords;
+        }
+      }
+
+      // Deterministic spread around Cebu City center for unmatched venues
+      const angle = (idx * 72) * (Math.PI / 180);
+      const dist = 0.008 + (idx % 4) * 0.004;
+      const coords = {
+        lat: 10.3157 + Math.sin(angle) * dist,
+        lng: 123.8854 + Math.cos(angle) * dist
+      };
+      resolvedCoordsCache.set(key, coords);
+      return coords;
+    }
+
+    function renderMapInspector(drive, coords) {
+      const inspector = document.getElementById('mapDriveInspector');
+      if (!inspector) return;
+      if (!drive) {
+        inspector.innerHTML = '<div class="map-empty-state">Select a donation drive on the map to view details and book a slot.</div>';
+        return;
+      }
+
+      const info = buildDriveSummary(drive);
+      const statusLower = info.status.toLowerCase();
+      const statusCls = statusLower === 'ongoing' ? 'ongoing' : 'published';
+      const posterMarkup = info.imageUrl
+        ? `<img src="${escapeDriveValue(info.imageUrl)}" alt="${escapeDriveValue(info.title)}">`
+        : `<img src="../../assets/blood-drop-character.svg" alt="Lifeline Mascot" style="width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(183,19,26,0.18));">`;
+
+      inspector.innerHTML = `
+        <div class="map-detail-body">
+          <div class="map-detail-poster">
+            ${posterMarkup}
+          </div>
+          <div class="map-detail-header">
+            <div>
+              <h3>${escapeDriveValue(info.title)}</h3>
+              <div class="map-detail-coords">${coords ? `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}` : ''}</div>
+            </div>
+            <span class="map-status-pill ${statusCls}">${escapeDriveValue(info.status)}</span>
+          </div>
+          ${info.host ? `<div class="map-item-host">Host: ${escapeDriveValue(info.host)}</div>` : ''}
+          <ul class="map-detail-list">
+            <li><span class="material-symbols-outlined">calendar_today</span><span>${escapeDriveValue(formatDriveDate(info.dateValue))}${info.time ? ` &bull; ${escapeDriveValue(info.time)}` : ''}</span></li>
+            ${info.location ? `<li><span class="material-symbols-outlined">location_on</span><span>${escapeDriveValue(info.location)}</span></li>` : ''}
+            <li><span class="material-symbols-outlined">water_drop</span><span>Eligible Blood Types: <b>${escapeDriveValue(info.bloodTypes || 'All')}</b></span></li>
+            ${info.remaining !== null ? `<li><span class="material-symbols-outlined">groups</span><span><b>${info.remaining}</b> slots open (${info.reservedPercent}% reserved)</span></li>` : ''}
+          </ul>
+          <p class="map-detail-desc">${escapeDriveValue(drive.description || 'Join this community blood donation drive and help save lives.')}</p>
+          <div class="map-detail-actions">
+            <a class="btn btn-primary" href="${escapeDriveValue(info.applyHref)}">
+              <span class="material-symbols-outlined">event_available</span> Book Slot
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    async function renderMapView(drives) {
+      const listEl = document.getElementById('mapDriveList');
+      const countEl = document.getElementById('mapSidebarCount');
+      const list = Array.isArray(drives) ? drives : [];
+
+      if (countEl) countEl.textContent = `${list.length} drive${list.length === 1 ? '' : 's'}`;
+
+      if (list.length === 0) {
+        if (listEl) listEl.innerHTML = '<p class="map-empty-state">No available donation drives to display on the map.</p>';
+        renderMapInspector(null, null);
+        if (markersLayer) markersLayer.clearLayers();
+        return;
+      }
+
+      if (!selectedMapDriveKey || !list.some((d, i) => getDriveKey(d, i) === selectedMapDriveKey)) {
+        selectedMapDriveKey = getDriveKey(list[0], 0);
+      }
+
+      if (listEl) {
+        listEl.innerHTML = list.map((drive, idx) => {
+          const key = getDriveKey(drive, idx);
+          const info = buildDriveSummary(drive);
+          const isSelected = key === selectedMapDriveKey;
+          const statusCls = info.status.toLowerCase() === 'ongoing' ? 'ongoing' : 'published';
+          return `
+            <button type="button" class="map-drive-item ${isSelected ? 'selected' : ''}" data-drive-key="${escapeDriveValue(key)}">
+              <div class="map-item-top">
+                <span class="map-item-title">${escapeDriveValue(info.title)}</span>
+                <span class="map-status-pill ${statusCls}">${escapeDriveValue(info.status)}</span>
+              </div>
+              ${info.host ? `<div class="map-item-host">${escapeDriveValue(info.host)}</div>` : ''}
+              <div class="map-item-meta"><span class="material-symbols-outlined">calendar_today</span><span>${escapeDriveValue(formatDriveDate(info.dateValue))}</span></div>
+              ${info.location ? `<div class="map-item-meta"><span class="material-symbols-outlined">location_on</span><span>${escapeDriveValue(info.location)}</span></div>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.map-drive-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedMapDriveKey = btn.dataset.driveKey;
+            renderMapView(list);
+          });
+        });
+      }
+
+      const map = ensureLeafletMap();
+      if (!map || !markersLayer) return;
+      markersLayer.clearLayers();
+
+      const bounds = [];
+      let selectedDriveObj = null;
+      let selectedCoordsObj = null;
+
+      list.forEach((drive, idx) => {
+        const key = getDriveKey(drive, idx);
+        const coords = resolveDriveCoordinates(drive, idx);
+        const info = buildDriveSummary(drive);
+        const isSelected = key === selectedMapDriveKey;
+        const isOngoing = info.status.toLowerCase() === 'ongoing';
+
+        if (isSelected) {
+          selectedDriveObj = drive;
+          selectedCoordsObj = coords;
+        }
+
+        const pinClass = isSelected ? 'selected' : (isOngoing ? 'ongoing' : 'upcoming');
+        const pinIcon = L.divIcon({
+          className: '',
+          html: `<div class="lifeline-pin ${pinClass}" title="${escapeDriveValue(info.title)}"><img src="../../assets/blood-drop-character.svg" alt="" style="width:22px;height:22px;object-fit:contain;"></div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+
+        const marker = L.marker([coords.lat, coords.lng], { icon: pinIcon })
+          .bindTooltip(info.title, { direction: 'top', offset: [0, -14] })
+          .addTo(markersLayer);
+
+        marker.on('click', () => {
+          selectedMapDriveKey = key;
+          renderMapView(list);
+        });
+
+        bounds.push([coords.lat, coords.lng]);
+      });
+
+      renderMapInspector(selectedDriveObj || list[0], selectedCoordsObj);
+
+      if (selectedCoordsObj) {
+        map.panTo([selectedCoordsObj.lat, selectedCoordsObj.lng], { animate: true });
+      } else if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+      }
     }
 
     async function loadPublishedDrives() {
@@ -1007,49 +1195,80 @@
         const listSection = document.getElementById('drivesList');
         const mapSection = document.getElementById('drivesMapView');
 
+        const filterControls = document.querySelectorAll('.card.filters .field-search, .card.filters .selects, .card.filters .quick');
+
         if (currentViewMode === 'map') {
+          filterControls.forEach(el => { el.style.display = 'none'; });
           listSection.style.display = 'none';
           mapSection.classList.add('active');
           ensureLeafletMap();
-          setTimeout(() => leafletMap?.invalidateSize(), 60);
-          await renderMapView(currentFilteredDrives);
+          setTimeout(() => {
+            leafletMap?.invalidateSize();
+            renderMapView(allPublishedDrives);
+            showUserLocationOnMap(false);
+          }, 80);
         } else {
+          filterControls.forEach(el => { el.style.display = ''; });
           mapSection.classList.remove('active');
           listSection.style.display = '';
         }
       });
     });
 
-    // Map Controls: Locate Donor & Fit All Pins
-    document.getElementById('btnLocateDonor')?.addEventListener('click', () => {
+    function placeUserPin(lat, lng, label, panToUser) {
+      const map = ensureLeafletMap();
+      if (!map) return;
+      userCoords = { lat, lng };
+      if (userLocationMarker) userLocationMarker.remove();
+      const userIcon = L.divIcon({
+        className: '',
+        html: '<div class="lifeline-user-pin" title="Your Location"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+      userLocationMarker = L.marker([lat, lng], { icon: userIcon, zIndexOffset: 1000 })
+        .bindTooltip(label, { direction: 'top', permanent: true, offset: [0, -10] })
+        .addTo(map);
+      if (panToUser) {
+        map.flyTo([lat, lng], 14, { duration: 0.7 });
+      }
+    }
+
+    function showUserLocationOnMap(panToUser = true) {
       if (!navigator.geolocation) {
-        alert('Geolocation is not supported by your browser.');
+        if (panToUser) alert('Geolocation is not supported by your browser.');
         return;
       }
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          const map = ensureLeafletMap();
-          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          if (userLocationMarker) userLocationMarker.remove();
-          const userIcon = L.divIcon({
-            className: '',
-            html: '<div class="lifeline-user-pin" title="Your Location"></div>',
-            iconSize: [18, 18],
-            iconAnchor: [9, 9]
-          });
-          userLocationMarker = L.marker([userCoords.lat, userCoords.lng], { icon: userIcon })
-            .bindTooltip('Your Current Location', { direction: 'top' })
-            .addTo(map);
-          map.flyTo([userCoords.lat, userCoords.lng], 14, { duration: 0.7 });
+          placeUserPin(pos.coords.latitude, pos.coords.longitude, 'Your Location', panToUser);
         },
         () => {
-          alert('Unable to access your location. Please allow location permissions in your browser.');
-        }
+          // Fallback to Cebu City center if permission is blocked/unavailable
+          placeUserPin(10.3157, 123.8854, 'Your Area (Cebu City)', panToUser);
+          if (panToUser) {
+            alert('Browser location access was blocked. Showing Cebu City center instead — allow location access in your browser for exact GPS.');
+          }
+        },
+        { enableHighAccuracy: true, timeout: 6000 }
       );
+    }
+
+    // Map Controls: Locate Donor & Fit All Pins
+    document.getElementById('btnLocateDonor')?.addEventListener('click', () => {
+      showUserLocationOnMap(true);
     });
 
     document.getElementById('btnFitDrives')?.addEventListener('click', () => {
-      renderMapView(currentFilteredDrives);
+      const list = allPublishedDrives;
+      renderMapView(list);
+      if (leafletMap && list.length > 0) {
+        const bounds = list.map((d, i) => {
+          const c = resolveDriveCoordinates(d, i);
+          return [c.lat, c.lng];
+        });
+        leafletMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+      }
     });
   </script>
 </body>
