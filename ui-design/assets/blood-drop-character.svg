@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <linearGradient id="dropGrad" x1="70" y1="30" x2="175" y2="195" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF3B30"/>
+      <stop offset="55%" stop-color="#E52521"/>
+      <stop offset="100%" stop-color="#B7131A"/>
+    </linearGradient>
+    <linearGradient id="highlightGrad" x1="95" y1="50" x2="115" y2="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#7F1D1D" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- Left Arm & Hand (raised cheerfully) -->
+  <path d="M74 128 C52 126, 40 112, 39 98" stroke="#1F1B1A" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="38" cy="95" r="7" fill="#1F1B1A"/>
+  <path d="M34 90 L32 85 M39 89 L40 83 M43 92 L46 87" stroke="#1F1B1A" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Right Arm & Hand (raised cheerfully) -->
+  <path d="M166 128 C188 126, 200 112, 201 98" stroke="#1F1B1A" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="202" cy="95" r="7" fill="#1F1B1A"/>
+  <path d="M206 90 L208 85 M201 89 L200 83 M197 92 L194 87" stroke="#1F1B1A" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Left Leg & Red Shoe -->
+  <path d="M100 182 L100 208" stroke="#1F1B1A" stroke-width="10" stroke-linecap="round"/>
+  <path d="M84 211 C84 205, 92 203, 102 204 C107 204, 109 208, 108 213 C106 216, 86 216, 84 211 Z" fill="#D92323"/>
+
+  <!-- Right Leg & Red Shoe -->
+  <path d="M140 182 L140 208" stroke="#1F1B1A" stroke-width="10" stroke-linecap="round"/>
+  <path d="M156 211 C156 205, 148 203, 138 204 C133 204, 131 208, 132 213 C134 216, 154 216, 156 211 Z" fill="#D92323"/>
+
+  <!-- Blood Drop Body -->
+  <path d="M128 24 C128 24, 174 88, 174 134 C174 166, 150 188, 120 188 C90 188, 66 166, 66 134 C66 94, 106 50, 128 24 Z" fill="url(#dropGrad)" filter="url(#softShadow)"/>
+
+  <!-- Subtle Glossy Highlight -->
+  <path d="M116 46 C98 72, 78 104, 79 132 C80 144, 84 152, 88 156 C86 136, 96 96, 116 46 Z" fill="url(#highlightGrad)"/>
+
+  <!-- Cute Eyes -->
+  <circle cx="101" cy="133" r="9.5" fill="#1F1B1A"/>
+  <circle cx="98" cy="130" r="3.4" fill="#FFFFFF"/>
+  <circle cx="104" cy="136" r="1.5" fill="#FFFFFF" opacity="0.8"/>
+
+  <circle cx="139" cy="133" r="9.5" fill="#1F1B1A"/>
+  <circle cx="136" cy="130" r="3.4" fill="#FFFFFF"/>
+  <circle cx="142" cy="136" r="1.5" fill="#FFFFFF" opacity="0.8"/>
+
+  <!-- Rosy Cheeks -->
+  <ellipse cx="87" cy="144" rx="6" ry="3.5" fill="#FF8A80" opacity="0.65"/>
+  <ellipse cx="153" cy="144" rx="6" ry="3.5" fill="#FF8A80" opacity="0.65"/>
+
+  <!-- Happy Smile -->
+  <path d="M111 146 Q120 155 129 146" stroke="#1F1B1A" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+</svg>
