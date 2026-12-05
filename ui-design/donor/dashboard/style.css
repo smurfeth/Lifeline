@@ -295,7 +295,8 @@ h2 .pill-amber { vertical-align: middle; margin-left: 4px; font-family: var(--fo
   content: ""; position: absolute; top: 34px; left: 12.5%; height: 4px;
 }
 .timeline::before { right: 12.5%; background: var(--chip); }
-.timeline::after { width: 25%; background: var(--red); }
+.timeline::after { width: var(--pipeline-progress, 0); background: var(--red); }
+.timeline.empty::after { display: none; }
 .step { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; opacity: .7; }
 .step-dot {
   width: 40px; height: 40px; margin-bottom: 8px;
@@ -308,9 +309,9 @@ h2 .pill-amber { vertical-align: middle; margin-left: 4px; font-family: var(--fo
 .step.done, .step.active { opacity: 1; }
 .step.done .step-dot { background: var(--red); color: var(--white); box-shadow: var(--shadow-sm); }
 .step.done strong { font-weight: 600; }
-.step.active .step-dot { background: var(--red); color: var(--white); box-shadow: var(--shadow-sm); }
-.step.active strong { font-weight: 700; color: var(--red); }
-.step.active small { color: var(--red); font-weight: 500; }
+.step.active .step-dot { background: var(--chip); color: var(--muted); box-shadow: var(--shadow-sm); }
+.step.active strong { font-weight: 700; color: var(--text); }
+.step.active small { color: var(--muted); font-weight: 500; }
 
 .callout {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -339,9 +340,9 @@ h2 .pill-amber { vertical-align: middle; margin-left: 4px; font-family: var(--fo
 .rec-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
 /* ===== Milestone ===== */
-.milestone { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.milestone { --milestone-accent: var(--red); --milestone-bg: var(--red-soft); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .milestone-left { display: flex; align-items: center; gap: 16px; }
-.eyebrow { display: block; font-size: 11px; line-height: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .55px; color: var(--red); }
+.eyebrow { display: block; font-size: 11px; line-height: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .55px; color: var(--milestone-accent); }
 .milestone h2 { margin: 2px 0; }
 .milestone p { font-size: 14px; line-height: 20px; }
 .milestone-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
