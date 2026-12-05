@@ -470,6 +470,25 @@
       return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val || ''));
     }
 
+    async function resolveHospitalIdByName(name, token) {
+      if (!name || typeof SUPABASE_URL === 'undefined') return '';
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hospitals?select=*`, {
+          headers: getHeaders(token)
+        });
+        if (!res.ok) return '';
+        const hospitals = await res.json();
+        const target = name.trim().toLowerCase();
+        const match = (Array.isArray(hospitals) ? hospitals : []).find(h => {
+          const hName = String(h.name || h.hospital_name || '').trim().toLowerCase();
+          return hName === target || hName.includes(target) || target.includes(hName);
+        });
+        return match?.id || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
     async function loadStaffFacility() {
       const facilityInput = document.getElementById('driveFacility');
       const token = localStorage.getItem('lifeline_token');
@@ -514,6 +533,8 @@
                 staffFacilityName = hospitals[0].name || hospitals[0].hospital_name || staffFacilityName;
               }
             }
+          } else if (staffFacilityName) {
+            staffFacilityId = await resolveHospitalIdByName(staffFacilityName, token);
           }
         } catch (error) {
           console.error('Could not load the staff facility:', error);
@@ -559,7 +580,7 @@
               id: r.id,
               title: r.title || '',
               description: r.description || '',
-              facility: r.facility_name || r.facility || '',
+              facility: r.facility_name || r.host_name || r.facility || '',
               hospitalId: r.hospital_id || '',
               contactPerson: r.contact_person || '',
               eventDate: r.event_date || r.drive_date || '',
@@ -568,8 +589,8 @@
               venue: r.venue || r.location || '',
               address: r.address || '',
               mapUrl: r.map_url || '',
-              targetDonors: r.target_donors || 100,
-              maxCapacity: r.max_capacity || 120,
+              targetDonors: r.target_donors || r.target_units || 100,
+              maxCapacity: r.max_capacity || r.target_units || 120,
               bloodTypes: Array.isArray(r.blood_types) ? r.blood_types : ['All'],
               minAge: r.min_age || 18,
               requiredDocs: r.required_docs || 'Valid Government-Issued Photo ID',
@@ -622,18 +643,27 @@
       const token = localStorage.getItem('lifeline_token');
       if (!token || typeof SUPABASE_URL === 'undefined') return drive;
 
+      if (!isUuid(staffFacilityId) && drive.facility) {
+        staffFacilityId = await resolveHospitalIdByName(drive.facility, token);
+      }
+
+      const operatingHours = [formatTime12(drive.startTime), formatTime12(drive.endTime)].filter(Boolean).join(' – ') || '08:00 AM – 04:00 PM';
+
       const dbPayload = {
         title: drive.title,
         description: drive.description,
+        host_name: drive.facility,
         facility_name: drive.facility,
         contact_person: drive.contactPerson,
         drive_date: drive.eventDate || null,
         event_date: drive.eventDate || null,
+        operating_hours: operatingHours,
         start_time: drive.startTime,
         end_time: drive.endTime,
         location: drive.venue,
         venue: drive.venue,
         address: drive.address,
+        target_units: drive.targetDonors,
         target_donors: drive.targetDonors,
         max_capacity: drive.maxCapacity,
         blood_types: drive.bloodTypes && drive.bloodTypes.length ? drive.bloodTypes : ['All'],
