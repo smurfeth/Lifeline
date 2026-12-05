@@ -83,7 +83,6 @@
       <section class="card hero">
         <div class="hero-text">
           <h1>Community Blood Donation Drives</h1>
-          <p>Find and secure appointments at accredited mobile clinics, collegiate campuses, and regional medical reserves. Your <span class="red" id="heroBloodType">O+</span> donation serves acute pediatric &amp; trauma triage stations.</p>
         </div>
         <div class="need">
           <span class="need-icon"><span class="material-symbols-outlined">water_drop</span></span>
@@ -275,16 +274,17 @@
 
       const detailItems = [];
       if (time) {
-        detailItems.push(`<li><span class="material-symbols-outlined red">schedule</span>${escapeDriveValue(time)}</li>`);
+        detailItems.push(`<li><span class="material-symbols-outlined red">schedule</span><span class="drive-list-text" title="${escapeDriveValue(time)}">${escapeDriveValue(time)}</span></li>`);
       }
       if (location) {
-        detailItems.push(`<li><span class="material-symbols-outlined red">location_on</span>${escapeDriveValue(location)}</li>`);
+        detailItems.push(`<li><span class="material-symbols-outlined red">location_on</span><span class="drive-list-text" title="${escapeDriveValue(location)}">${escapeDriveValue(location)}</span></li>`);
       }
       if (bloodTypes) {
-        detailItems.push(`<li><span class="material-symbols-outlined red">water_drop</span>${escapeDriveValue(bloodTypes)}</li>`);
+        detailItems.push(`<li><span class="material-symbols-outlined red">water_drop</span><span class="drive-list-text" title="${escapeDriveValue(bloodTypes)}">${escapeDriveValue(bloodTypes)}</span></li>`);
       }
       if (remaining !== null) {
-        detailItems.push(`<li><span class="material-symbols-outlined red">groups</span>${remaining} slots open</li>`);
+        const remainingText = `${remaining} slots open`;
+        detailItems.push(`<li><span class="material-symbols-outlined red">groups</span><span class="drive-list-text">${remainingText}</span></li>`);
       }
 
       const capacityMarkup = hasCapacity
@@ -296,6 +296,12 @@
       const imageMarkup = imageUrl
         ? `<img src="${escapeDriveValue(imageUrl)}" alt="${escapeDriveValue(title)}" style="width:100%;height:100%;object-fit:cover;">`
         : '<span class="material-symbols-outlined drive-placeholder-icon" aria-hidden="true">bloodtype</span>';
+      const descriptionText = String(drive.description || '').trim();
+      const descriptionMarkup = `
+        <div class="drive-description-wrap">
+          <p class="drive-description">${escapeDriveValue(descriptionText || 'No description provided.')}</p>
+          <button class="drive-description-toggle" type="button" aria-expanded="false" hidden>See more...</button>
+        </div>`;
 
       return `
         <article class="drive">
@@ -307,13 +313,13 @@
               ${bloodTypes ? `<span class="badge blue-soft">${escapeDriveValue(bloodTypes)}</span>` : ''}
             </div>
             <div class="img-foot">
-              <h3>${escapeDriveValue(title)}</h3>
+              <h3 title="${escapeDriveValue(title)}">${escapeDriveValue(title)}</h3>
               <span class="date-tag">${escapeDriveValue(formatDriveDate(dateValue))}</span>
             </div>
           </div>
           <div class="drive-body">
-            ${host ? `<div class="host">Host: ${escapeDriveValue(host)}</div>` : ''}
-            ${drive.description ? `<p>${escapeDriveValue(drive.description)}</p>` : ''}
+            ${host ? `<div class="host" title="Host: ${escapeDriveValue(host)}">Host: ${escapeDriveValue(host)}</div>` : ''}
+            ${descriptionMarkup}
             ${detailItems.length ? `<ul class="drive-list">${detailItems.join('')}</ul>` : ''}
             ${capacityMarkup}
           </div>
@@ -323,6 +329,38 @@
         </article>
       `;
     }
+
+    function updateDescriptionOverflow(wrap) {
+      if (wrap.classList.contains('expanded')) return;
+
+      const description = wrap.querySelector('.drive-description');
+      const button = wrap.querySelector('.drive-description-toggle');
+      if (!description || !button) return;
+
+      const hasOverflow = description.scrollHeight > description.clientHeight + 1;
+      wrap.classList.toggle('has-overflow', hasOverflow);
+      button.hidden = !hasOverflow;
+    }
+
+    function setupDescriptionToggles(container) {
+      container.querySelectorAll('.drive-description-wrap').forEach((wrap) => {
+        const button = wrap.querySelector('.drive-description-toggle');
+        if (!button) return;
+
+        button.addEventListener('click', () => {
+          const expanded = wrap.classList.toggle('expanded');
+          button.setAttribute('aria-expanded', String(expanded));
+          button.textContent = expanded ? 'See less' : 'See more...';
+          if (!expanded) updateDescriptionOverflow(wrap);
+        });
+
+        requestAnimationFrame(() => updateDescriptionOverflow(wrap));
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      document.querySelectorAll('.drive-description-wrap').forEach(updateDescriptionOverflow);
+    });
 
     function applyDriveFilters() {
       const container = document.getElementById('drivesList');
@@ -387,6 +425,7 @@
       }
 
       container.innerHTML = filtered.map(renderDriveCard).join('');
+      setupDescriptionToggles(container);
     }
 
     async function loadPublishedDrives() {

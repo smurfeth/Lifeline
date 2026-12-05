@@ -182,8 +182,8 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
 .chip.active { background: var(--red-soft); color: #410002; }
 
 /* ===== Drive cards ===== */
-.drives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.drive { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.drives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 24px; }
+.drive { display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
 .drive-img { position: relative; height: 192px; background: var(--sand); overflow: hidden; }
 .drive-img img { width: 100%; height: 100%; object-fit: cover; }
 .drive-img-placeholder { display: flex; align-items: center; justify-content: center; background: var(--red-soft); }
@@ -196,22 +196,28 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
 .badge.blue-soft { background: var(--blue-soft); color: #5A666D; }
 .badge.dist { background: rgba(255, 255, 255, .9); color: var(--text); font-weight: 600; text-transform: none; letter-spacing: 0; backdrop-filter: blur(2px); }
 .img-foot { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--white); }
-.img-foot h3 { font-size: 17px; line-height: 28px; font-weight: 600; }
-.date-tag { padding: 2px 8px; background: rgba(183, 19, 26, .9); border-radius: 4px; font-size: 11px; line-height: 14px; font-weight: 500; white-space: nowrap; }
+.img-foot h3 { min-width: 0; flex: 1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 17px; line-height: 24px; font-weight: 600; }
+.date-tag { flex-shrink: 0; padding: 2px 8px; background: rgba(183, 19, 26, .9); border-radius: 4px; font-size: 11px; line-height: 14px; font-weight: 500; white-space: nowrap; }
 
-.drive-body { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
-.host { padding-top: 7px; font-size: 11px; line-height: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .55px; color: var(--muted); }
-.drive-description { font-size: 13px; line-height: 20px; color: var(--muted); }
+.drive-body { display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; padding: 24px; }
+.host { overflow: hidden; padding-top: 7px; font-size: 11px; line-height: 14px; font-weight: 600; text-overflow: ellipsis; text-transform: uppercase; letter-spacing: .55px; color: var(--muted); white-space: nowrap; }
+.drive-description-wrap { min-height: 84px; }
+.drive-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+.drive-description-wrap.expanded .drive-description { display: block; overflow: visible; -webkit-line-clamp: unset; }
+.drive-description-toggle { margin-top: 4px; padding: 0; background: none; border: 0; color: var(--red); font-size: 12px; line-height: 16px; font-weight: 600; cursor: pointer; }
+.drive-description-toggle:hover { text-decoration: underline; }
+.drive-description-toggle[hidden] { display: none; }
 .drive-list { display: flex; flex-direction: column; gap: 6px; }
-.drive-list li { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.drive-list li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
 .drive-list .material-symbols-outlined { font-size: 16px; }
+.drive-list-text { flex: 1; overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 .capacity { padding-top: 4px; }
 .cap-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--muted); }
 .cap-row b { font-weight: 700; color: var(--text); }
 .bar { height: 8px; background: var(--chip); border-radius: 999px; overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--red); border-radius: 999px; }
 
-.drive-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 16px; background: var(--bg-alt); }
+.drive-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: auto; padding: 16px; background: var(--bg-alt); }
 .drive-foot .btn { padding: 8px 16px; }
 .drive-state { grid-column: 1 / -1; margin: 0; padding: 24px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-sm); color: var(--muted); text-align: center; }
 .drive-state.error { color: var(--red); }
