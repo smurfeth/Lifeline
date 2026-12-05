@@ -265,11 +265,21 @@
       if (drive.id !== null && drive.id !== undefined) params.set('drive', drive.id);
       const facilityId = drive.hospital_id || drive.facility_id || host || '';
       if (facilityId) params.set('facility', facilityId);
+      const startTimeValue = drive.start_time || drive.startTime;
+      const endTimeValue = drive.end_time || drive.endTime;
+      if (startTimeValue) params.set('start', startTimeValue);
+      if (endTimeValue) params.set('end', endTimeValue);
       params.set('name', title);
       if (host) params.set('host', host);
       if (location) params.set('venue', location);
       if (dateValue) params.set('date', dateValue);
       if (time) params.set('time', time);
+      const availableTimeSlots = drive.time_slots || drive.timeSlots;
+      if (Array.isArray(availableTimeSlots) && availableTimeSlots.length) {
+        params.set('slots', availableTimeSlots.join(','));
+      } else if (typeof availableTimeSlots === 'string' && availableTimeSlots.trim()) {
+        params.set('slots', availableTimeSlots);
+      }
       const applyHref = `../submit-donation/index.html?${params.toString()}`;
 
       const detailItems = [];

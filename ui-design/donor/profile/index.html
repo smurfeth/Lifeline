@@ -533,7 +533,10 @@
         (r.status || '').trim().toLowerCase() === 'completed'
       );
       const totalDonations = completed.length;
-      const totalMl = totalDonations * 450;
+      const totalMl = completed.reduce((total, record) => {
+        const volume = Number(record.volume_ml);
+        return total + (Number.isFinite(volume) && volume > 0 ? volume : 450);
+      }, 0);
       const milestone = getDonorMilestone(totalDonations);
 
       // Eligibility calculation (56-day whole blood interval)

@@ -62,7 +62,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     (r) => (r.status || '').trim().toLowerCase() === 'completed'
   );
 
-  const totalMl = completedRecords.length * 450;
+  const totalMl = completedRecords.reduce((total, record) => {
+    const volume = Number(record.volume_ml);
+    return total + (Number.isFinite(volume) && volume > 0 ? volume : 450);
+  }, 0);
 
   // Update Hero & KPI Cards
   const heroPendingCount = document.getElementById('heroPendingCount');

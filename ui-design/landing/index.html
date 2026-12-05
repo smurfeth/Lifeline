@@ -127,7 +127,7 @@
         </div>
 
         <p class="drive-load-state" id="landingDriveState" role="status" aria-live="polite">Loading donation drives...</p>
-        <div class="drives" id="landingDrives"></div>
+        <div class="drives" id="landingDrives" tabindex="0" aria-label="Upcoming donation drives"></div>
       </div>
     </section>
 
@@ -303,6 +303,12 @@
         : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#263238,#B7131A);color:#fff;">
              <span class="material-symbols-outlined" style="font-size:48px;opacity:.9;">bloodtype</span>
            </div>`;
+      const descriptionMarkup = drive.description
+        ? `<div class="drive-description-wrap">
+             <p class="drive-description">${escapeHtml(drive.description)}</p>
+             <button class="drive-description-toggle" type="button" aria-expanded="false" hidden>See more</button>
+           </div>`
+        : '';
 
       return `
         <article class="drive">
@@ -320,7 +326,7 @@
           </div>
           <div class="drive-body">
             <div class="host">Host: ${escapeHtml(host)}</div>
-            ${drive.description ? `<p>${escapeHtml(drive.description)}</p>` : ''}
+            ${descriptionMarkup}
             <ul class="drive-list">
               <li><span class="material-symbols-outlined red">schedule</span>${escapeHtml(timeText)}</li>
               <li><span class="material-symbols-outlined red">location_on</span>${escapeHtml(locationText)}</li>
@@ -359,6 +365,17 @@
       stateEl.hidden = true;
       const visibleList = showAllLandingDrives ? landingDrivesData : landingDrivesData.slice(0, 3);
       container.innerHTML = visibleList.map(renderLandingDriveCard).join('');
+      container.querySelectorAll('.drive-description-wrap').forEach(descriptionWrap => {
+        const description = descriptionWrap.querySelector('.drive-description');
+        const toggle = descriptionWrap.querySelector('.drive-description-toggle');
+        const card = descriptionWrap.closest('.drive');
+        toggle.hidden = description.scrollHeight <= description.clientHeight;
+        toggle.addEventListener('click', () => {
+          const expanded = card.classList.toggle('is-description-expanded');
+          toggle.setAttribute('aria-expanded', String(expanded));
+          toggle.textContent = expanded ? 'See less' : 'See more';
+        });
+      });
 
       if (landingDrivesData.length > 3) {
         toggleBtn.hidden = false;

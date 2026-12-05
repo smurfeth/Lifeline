@@ -161,7 +161,7 @@
             <span class="circle"><span class="material-symbols-outlined">tune</span></span>
             <div>
               <h2>Card 2: Donation Preferences &amp; Selected Drive</h2>
-              <p class="muted">Confirm your blood group and donation type for the drive you picked</p>
+              <p class="muted">Confirm your blood group, appointment time, and whole blood amount</p>
             </div>
           </header>
 
@@ -185,7 +185,11 @@
               </div>
               <article class="facility">
                 <div class="facility-img">
-                  <img src="https://placehold.co/567x176" alt="Selected donation drive">
+                  <img id="drive-preview-image" alt="" hidden>
+                  <div class="facility-img-placeholder" id="drive-image-placeholder" aria-hidden="true">
+                    <span class="material-symbols-outlined">bloodtype</span>
+                    <span>Donation drive</span>
+                  </div>
                   <div class="facility-shade">
                     <h3><span class="material-symbols-outlined red">location_on</span> <span id="facility-preview-name">Donation Drive</span></h3>
                     <p id="facility-preview-address">Venue</p>
@@ -220,32 +224,28 @@
             </div>
 
             <fieldset class="field">
-              <legend>Select Donation Modality <span class="req">*</span></legend>
-              <div class="modalities">
-                <label class="modality">
-                  <input type="radio" name="modality" value="Whole Blood" checked>
+              <legend>Select Whole Blood Amount <span class="req">*</span></legend>
+              <div class="volumes">
+                <label class="volume-option">
+                  <input type="radio" name="volumeMl" value="350">
                   <span class="radio-dot"></span>
-                  <span><strong>Whole Blood (Standard)</strong><small>Approx. 450ml • 10-15 min extraction</small></span>
+                  <span><strong>350 mL</strong><small>Whole blood donation</small></span>
                 </label>
-                <label class="modality">
-                  <input type="radio" name="modality" value="Platelets">
+                <label class="volume-option">
+                  <input type="radio" name="volumeMl" value="450" checked>
                   <span class="radio-dot"></span>
-                  <span><strong>Platelets (Apheresis)</strong><small>Crucial for oncology • 70-90 min</small></span>
+                  <span><strong>450 mL</strong><small>Whole blood donation</small></span>
                 </label>
-                <label class="modality">
-                  <input type="radio" name="modality" value="Plasma">
+                <label class="volume-option">
+                  <input type="radio" name="volumeMl" value="500">
                   <span class="radio-dot"></span>
-                  <span><strong>Plasma</strong><small>Trauma &amp; burn units • 45 min</small></span>
-                </label>
-                <label class="modality">
-                  <input type="radio" name="modality" value="Double Red Cells">
-                  <span class="radio-dot"></span>
-                  <span><strong>Double Red Cells</strong><small>High yield RBC collection • 40 min</small></span>
+                  <span><strong>500 mL</strong><small>Whole blood donation</small></span>
                 </label>
               </div>
+              <p class="hint">Final collection amount is confirmed by clinical staff.</p>
             </fieldset>
 
-            <!-- Date and time come from the drive, so they are locked -->
+            <!-- Date comes from the drive; donors choose an available time slot. -->
             <div class="row">
               <div class="field">
                 <label for="prefDate">Drive Date <span class="req">*</span></label>
@@ -253,8 +253,14 @@
                 <p class="hint">Set by the selected drive.</p>
               </div>
               <div class="field">
-                <label for="timeWindow">Drive Hours <span class="req">*</span></label>
-                <input class="control" type="text" id="timeWindow" name="timeWindow" required readonly placeholder="Set by the selected drive">
+                <label for="slotTime">Select Time Slot <span class="req">*</span></label>
+                <div class="select-wrap">
+                  <select class="control" id="slotTime" name="slotTime" required disabled>
+                    <option value="">Loading available slots...</option>
+                  </select>
+                  <span class="material-symbols-outlined select-arrow">expand_more</span>
+                </div>
+                <p class="hint" id="driveHoursHint">Choose an available slot during the drive hours.</p>
               </div>
             </div>
           </div>
@@ -342,8 +348,7 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
   </script>
 
-  <!-- Fill the selected drive from the link on the Donation Drives page.
-       Link format: submit-donation/index.html?drive=ID&facility=ID&name=...&host=...&venue=...&date=YYYY-MM-DD&time=... -->
+  <!-- Fill the selected drive and its available slots from the Donation Drives page. -->
   <script>
     (function () {
       const q = new URLSearchParams(location.search);
@@ -352,6 +357,69 @@
       const driveId = q.get('drive');
       const date = q.get('date') || '';
       const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+      const driveHours = q.get('time') || '';
+      const slotSelect = el('slotTime');
+      const slotHint = el('driveHoursHint');
+      const configuredSlots = (q.get('slots') || '')
+        .split(',')
+        .map(slot => slot.trim())
+        .filter(Boolean);
+      function parseTimeMinutes(value) {
+        const match = String(value || '').trim().match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(AM|PM)?$/i);
+        if (!match) return null;
+        let hour = Number(match[1]);
+        const minute = Number(match[2] || 0);
+        const meridiem = (match[3] || '').toUpperCase();
+        if (minute > 59) return null;
+        if (meridiem) {
+          if (hour < 1 || hour > 12) return null;
+          hour = (hour % 12) + (meridiem === 'PM' ? 12 : 0);
+        } else if (hour > 23) {
+          return null;
+        }
+        return hour * 60 + minute;
+      }
+
+      let driveStart = parseTimeMinutes(q.get('start'));
+      let driveEnd = parseTimeMinutes(q.get('end'));
+      if (driveStart === null || driveEnd === null) {
+        const hoursRange = driveHours.match(/^\s*(.+?)\s*(?:-|–|to)\s*(.+?)\s*$/i);
+        if (hoursRange) {
+          if (driveStart === null) driveStart = parseTimeMinutes(hoursRange[1]);
+          if (driveEnd === null) driveEnd = parseTimeMinutes(hoursRange[2]);
+        }
+      }
+      const hasDriveHours = driveStart !== null && driveEnd !== null && driveEnd > driveStart;
+      const availableSlots = configuredSlots.length
+        ? configuredSlots.filter(slot => {
+            const slotRange = slot.match(/^\s*(.+?)\s*(?:-|–|to)\s*(.+?)\s*$/i);
+            if (!hasDriveHours || !slotRange) return true;
+            const slotStart = parseTimeMinutes(slotRange[1]);
+            const slotEnd = parseTimeMinutes(slotRange[2]);
+            return slotStart === null || slotEnd === null ||
+              (slotStart >= driveStart && slotEnd <= driveEnd && slotEnd > slotStart);
+          })
+        : (driveHours ? [driveHours] : []);
+
+      if (slotSelect) {
+        slotSelect.innerHTML = '<option value="">Select an available slot...</option>';
+        availableSlots.forEach(slot => {
+          const option = document.createElement('option');
+          option.value = slot;
+          option.textContent = slot;
+          slotSelect.appendChild(option);
+        });
+        slotSelect.disabled = availableSlots.length === 0;
+      }
+      if (slotHint) {
+        slotHint.textContent = configuredSlots.length && !availableSlots.length
+          ? 'No configured slots fit within the drive hours. Please contact the facility.'
+          : configuredSlots.length
+          ? `Drive hours: ${driveHours || 'Set by the selected drive'}. Choose an available slot.`
+          : driveHours
+          ? `No specific slots were set. Select the drive window: ${driveHours}.`
+          : 'No appointment time is available for this drive.';
+      }
 
       function showEmpty(title, text) {
         el('drive-empty').hidden = false;
@@ -381,7 +449,6 @@
         el('drive-date-label').textContent = new Date(date + 'T00:00:00')
           .toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) + (q.get('time') ? ' • ' + q.get('time') : '');
       }
-      el('timeWindow').value = q.get('time') || '';
       el('drive-picked').hidden = false;
       el('drive-empty').hidden = true;
     })();

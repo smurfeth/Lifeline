@@ -2,6 +2,17 @@
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[character]);
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Verify active Supabase session
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -61,7 +72,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     );
 
     const totalDonations = completed.length;
-    const totalMl = totalDonations * 450;
+    const totalMl = completed.reduce((total, record) => {
+      const volume = Number(record.volume_ml);
+      return total + (Number.isFinite(volume) && volume > 0 ? volume : 450);
+    }, 0);
 
     const mlEl = document.getElementById('heroTotalMl');
     const countEl = document.getElementById('heroDonationsCount');
@@ -250,10 +264,15 @@ document.addEventListener('DOMContentLoaded', async () => {
           : 'Date Not Set';
 
         const bType = rec.blood_type || donorBloodType;
+        const volumeMl = Number(rec.volume_ml);
+        const hasVolume = Number.isFinite(volumeMl) && volumeMl > 0;
+        const volumeLabel = hasVolume ? `${volumeMl} mL` : 'Not recorded';
         const volumeLine = isCompleted
-          ? `Volume: <b class="green">450 mL</b> <s>&bull;</s> <span class="material-symbols-outlined green">verified_user</span> Verified Clinical Record`
+          ? `Volume: <b class="green">${volumeLabel}</b> <s>&bull;</s> <span class="material-symbols-outlined green">verified_user</span> Verified Clinical Record`
           : isCancelled
           ? `Submission withdrawn before staff review.`
+          : hasVolume
+          ? `Requested: <b>${volumeLabel}</b> <s>&bull;</s> <i>Pending Staff Verification upon reception</i>`
           : `Volume: <i>Pending Staff Verification upon reception</i>`;
 
         return `
@@ -313,8 +332,9 @@ document.addEventListener('DOMContentLoaded', async () => {
               <div><dt>Status</dt><dd style="text-transform:capitalize;">${rawStatus}</dd></div>
               <div><dt>Blood Type</dt><dd>${bType}</dd></div>
               <div><dt>Scheduled Date</dt><dd>${formattedDate}</dd></div>
+              ${rec.slot_time ? `<div><dt>Appointment Time</dt><dd>${escapeHtml(rec.slot_time)}</dd></div>` : ''}
               <div><dt>Facility</dt><dd>${hospName}</dd></div>
-              <div><dt>Volume</dt><dd>${isCompleted ? '450 mL' : 'Pending verification'}</dd></div>
+              <div><dt>Volume</dt><dd>${isCompleted ? volumeLabel : isCancelled ? 'Not collected' : hasVolume ? `${volumeLabel} requested • Pending verification` : 'Pending verification'}</dd></div>
             </dl>
           </article>
         `;

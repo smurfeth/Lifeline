@@ -184,7 +184,7 @@
               <li class="step" id="step-3">
                 <span class="step-dot"><span class="material-symbols-outlined">water_drop</span></span>
                 <strong>3. Collection</strong>
-                <small>Estimated 450 mL</small>
+                <small id="step-3-sub">Amount confirmed by staff</small>
               </li>
               <li class="step" id="step-4">
                 <span class="step-dot"><span class="material-symbols-outlined">local_hospital</span></span>
@@ -535,11 +535,16 @@
       timeline?.style.setProperty('--pipeline-progress', '0');
       document.getElementById('step-1-sub').textContent = 'Awaiting booking';
       document.getElementById('step-2-sub').textContent = 'In verification queue';
+      document.getElementById('step-3-sub').textContent = 'Amount confirmed by staff';
 
       const activeRec = upcomingRecords[0];
       if (activeRec) {
         const hospName = hospitalMap[activeRec.hospital_id]?.name || 'Accredited Blood Bank';
         const status = (activeRec.status || 'pending').trim().toLowerCase();
+        const requestedVolume = Number(activeRec.volume_ml);
+        if (requestedVolume > 0) {
+          document.getElementById('step-3-sub').textContent = `Selected amount: ${requestedVolume} mL`;
+        }
 
         document.getElementById('pipelineSubtitle').textContent =
           `Tracking unit scheduled at ${hospName} for ${new Date((activeRec.preferred_date?.split('T')[0] || '') + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}.`;
@@ -586,7 +591,13 @@
           const recCode = `#LL-${r.id.slice(0, 4).toUpperCase()}`;
           const st = (r.status || 'pending').trim().toLowerCase();
           const isCompleted = st === 'completed';
-          const badgeLabel = isCompleted ? 'Completed • 450 mL' : st === 'approved' ? 'Approved' : 'Pending Review';
+          const recordedVolume = Number(r.volume_ml);
+          const completedVolume = Number.isFinite(recordedVolume) && recordedVolume > 0 ? recordedVolume : 450;
+          const badgeLabel = isCompleted
+            ? `Completed • ${completedVolume} mL`
+            : st === 'approved'
+              ? 'Approved'
+              : 'Pending Review';
 
           return `
             <article class="record">

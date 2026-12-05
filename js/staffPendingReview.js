@@ -89,7 +89,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       return bt === 'O-' || bt === 'AB-';
     });
 
-    const totalMl = completed.length * 450;
+    const totalMl = completed.reduce((total, record) => {
+      const volume = Number(record.volume_ml);
+      return total + (Number.isFinite(volume) && volume > 0 ? volume : 450);
+    }, 0);
 
     document.getElementById('kpiPendingCount').innerHTML =
       `${pending.length} <small>donors</small>`;
@@ -252,8 +255,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('detInitials').textContent = initials;
     document.getElementById('detName').textContent = donorName;
     document.getElementById('detBlood').textContent = bt;
-    document.getElementById('detSubMeta').textContent =
-      `Scheduled: ${rec.preferred_date || 'N/A'} • Facility: ${hospName}`;
+    const appointmentDetails = [
+      `Scheduled: ${rec.preferred_date || 'N/A'}`,
+      rec.slot_time ? `Time slot: ${rec.slot_time}` : '',
+      Number(rec.volume_ml) > 0 ? `Requested amount: ${Number(rec.volume_ml)} mL` : '',
+      `Facility: ${hospName}`
+    ].filter(Boolean);
+    document.getElementById('detSubMeta').textContent = appointmentDetails.join(' • ');
     document.getElementById('detIdBadge').textContent = `Record ${recCode}`;
 
     // Completed donations badge for this donor
@@ -292,6 +300,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       statusSelect.value = ['pending', 'approved', 'completed', 'rejected'].includes(rawStatus)
         ? rawStatus
         : 'pending';
+    }
+    const volumeInput = document.getElementById('editBloodVolume');
+    if (volumeInput) {
+      const requestedVolume = Number(rec.volume_ml);
+      volumeInput.value = [350, 450, 500].includes(requestedVolume) ? String(requestedVolume) : '450';
     }
 
     const stInfo = formatStatusBadge(rawStatus);
