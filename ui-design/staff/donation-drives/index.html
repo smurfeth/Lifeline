@@ -74,7 +74,7 @@
     </div>
 
     <a class="user-pill" href="../facility-profile/index.html">
-      <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
+      <span class="user-avatar"><img data-facility-logo data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt=""></span>
       <span>
         <span class="user-name">Loading...</span>
         <span class="user-type">Clinical Staff</span>
@@ -1271,6 +1271,8 @@
       renderDrivesTable();
     });
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../../../js/facilityAvatar.js"></script>
 
 </body>
 </html>

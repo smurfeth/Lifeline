@@ -46,7 +46,7 @@
     <div class="crumbs"><span class="crumb-bar"></span><span>Staff Portal /</span><strong>Facility Profile</strong></div>
     <button class="icon-btn bell" type="button" aria-label="Notifications"><span class="material-symbols-outlined">notifications</span><span class="bell-dot" style="display:none"></span></button>
     <a class="user-pill" href="../facility-profile/index.html">
-      <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
+      <span class="user-avatar"><img data-facility-logo data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt=""></span>
       <span><span class="user-name" id="navStaffName">Dr. Aris Catadman</span><span class="user-type">Chief Pathologist</span></span>
     </a>
   </header>
@@ -69,14 +69,18 @@
         <article class="card pad fp-facility">
           <div class="fp-top">
             <div class="fp-id">
-              <span class="fp-ico"><span class="material-symbols-outlined">medical_services</span></span>
+              <span class="fp-ico"><img data-facility-logo data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt="Facility logo"></span>
               <div>
                 <div class="fp-status"><span class="pill pill-green"><span class="dot"></span>Active Center</span><span class="fp-code">CEB-BBNK-01</span></div>
-                <h2>St. Jude Regional Medical Center</h2>
+                <h2 id="facilityName">St. Jude Regional Medical Center</h2>
                 <p class="fp-type">Level 3 General Hospital • Dedicated Blood Bank &amp; Transfusion Node</p>
               </div>
             </div>
-            <button class="fp-edit" type="button" aria-label="Edit facility"><span class="material-symbols-outlined">edit</span></button>
+            <div class="fp-logo-actions">
+              <button class="fp-edit" id="editFacilityLogoBtn" type="button" aria-label="Change facility logo" title="Change facility logo"><span class="material-symbols-outlined">edit</span></button>
+              <button class="fp-edit fp-remove" id="removeFacilityLogoBtn" type="button" aria-label="Remove facility logo" title="Remove facility logo" hidden><span class="material-symbols-outlined">delete</span></button>
+            </div>
+            <input id="facilityLogoInput" type="file" accept="image/*" hidden aria-label="Choose facility logo">
           </div>
 
           <div class="fp-license">
@@ -306,5 +310,7 @@
     setInterval(showUpdated, 60000);
   </script>
   <script src="../../supabaseClient.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../../../js/facilityAvatar.js"></script>
 </body>
 </html>

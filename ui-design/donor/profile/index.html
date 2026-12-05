@@ -81,7 +81,7 @@
       </div>
     </div>
     <a class="user-pill" href="index.html">
-      <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
+      <span class="user-avatar"><img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt=""></span>
       <span>
         <span class="user-name" id="nav-donor-name">Loading...</span>
         <span class="user-type" id="nav-blood-type">Blood Type —</span>
@@ -93,7 +93,7 @@
     <section class="card profile-head">
       <div class="profile-id">
         <div class="photo">
-          <img src="../../assets/Icon%20Profile.png" alt="Donor photo">
+          <img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt="Donor profile photo">
           <span class="photo-check"><span class="material-symbols-outlined">check</span></span>
         </div>
         <div>
@@ -265,6 +265,18 @@
         <button type="button" id="closeProfileModal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B;">&times;</button>
       </div>
       <form id="profileForm" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+        <div class="profile-photo-editor">
+          <img class="profile-photo-preview" id="editProfilePhotoPreview" data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt="Profile photo preview">
+          <div class="profile-photo-controls">
+            <strong>Profile Photo</strong>
+            <small>Choose a JPG, PNG, or WebP image up to 10 MB. It will be optimized automatically.</small>
+            <div class="profile-photo-actions">
+              <label class="btn btn-light" for="editProfilePhotoInput">Choose Photo</label>
+              <button type="button" class="link-btn" id="removeProfilePhoto">Remove Photo</button>
+            </div>
+            <input type="file" id="editProfilePhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+        </div>
         <div>
           <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Full Legal Name</label>
           <input type="text" id="editFullName" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;" required>
@@ -390,6 +402,7 @@
     import { supabase } from '../../../js/supabaseClient.js';
     import { showToast } from '../../../js/toast.js';
     import { getDonorMilestone } from '../../../js/donorBadge.js';
+    import { applyDonorAvatar, optimizeDonorAvatar } from '../../../js/donorAvatar.js';
 
     // Sidebar open / close
     const body = document.body;
@@ -426,6 +439,7 @@
 
     let currentUser = null;
     let currentProfile = null;
+    let pendingAvatarDataUrl;
 
     async function loadProfileData() {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -444,8 +458,9 @@
       ]);
 
       const meta = user.user_metadata || {};
+      applyDonorAvatar(meta.avatar_data_url);
       const fullName = profile?.full_name || meta.full_name || user.email.split('@')[0];
-      const bloodType = (profile?.blood_type || meta.blood_type || 'O+').toUpperCase();
+      const bloodType = (profile?.blood_group || profile?.blood_type || meta.blood_group || meta.blood_type || 'O+').toUpperCase();
       const phone = profile?.contact_number || profile?.phone || meta.phone || 'Not provided';
       const address = profile?.address || meta.address || 'Cebu City, Philippines';
       const dob = profile?.dob || meta.dob || '';
@@ -634,7 +649,36 @@
       document.getElementById('editBloodGroup').value = currentProfile.bloodType || 'O+';
       document.getElementById('editSex').value =
         currentProfile.sex === 'Female' ? 'Female' : 'Male';
+      pendingAvatarDataUrl = undefined;
+      const photoInput = document.getElementById('editProfilePhotoInput');
+      if (photoInput) photoInput.value = '';
+      const preview = document.getElementById('editProfilePhotoPreview');
+      if (preview) {
+        preview.src = currentUser.user_metadata?.avatar_data_url ||
+          preview.dataset.fallbackSrc ||
+          '../../assets/donor-avatar.svg';
+      }
       toggleModal('editProfileModal', true);
+    });
+
+    document.getElementById('editProfilePhotoInput')?.addEventListener('change', async (event) => {
+      const file = event.currentTarget.files?.[0];
+      if (!file) return;
+      try {
+        pendingAvatarDataUrl = await optimizeDonorAvatar(file);
+        document.getElementById('editProfilePhotoPreview').src = pendingAvatarDataUrl;
+      } catch (error) {
+        event.currentTarget.value = '';
+        showToast(error.message || 'Could not use that profile photo.', 'error');
+      }
+    });
+
+    document.getElementById('removeProfilePhoto')?.addEventListener('click', () => {
+      pendingAvatarDataUrl = '';
+      document.getElementById('editProfilePhotoInput').value = '';
+      document.getElementById('editProfilePhotoPreview').src =
+        document.getElementById('editProfilePhotoPreview').dataset.fallbackSrc ||
+        '../../assets/donor-avatar.svg';
     });
 
     document.getElementById('closeProfileModal')?.addEventListener('click', () =>
@@ -662,19 +706,31 @@
       }
 
       // Save to public.profiles (core columns) + sync metadata (dob, sex)
-      const [{ error: profileErr }] = await Promise.all([
+      const userMetadata = {
+        full_name: fullName,
+        phone,
+        address,
+        dob,
+        blood_group: bloodType,
+        blood_type: bloodType,
+        sex
+      };
+      if (pendingAvatarDataUrl !== undefined) {
+        userMetadata.avatar_data_url = pendingAvatarDataUrl;
+      }
+      const [profileResult, authResult] = await Promise.all([
         supabase.from('profiles').upsert({
           id: currentUser.id,
           full_name: fullName,
           role: 'donor',
           contact_number: phone || null,
           address: address || null,
-          blood_type: bloodType || null
+          blood_group: bloodType || null
         }),
-        supabase.auth.updateUser({
-          data: { full_name: fullName, phone, address, dob, blood_type: bloodType, sex }
-        })
+        supabase.auth.updateUser({ data: userMetadata })
       ]);
+      const profileErr = profileResult.error;
+      const authErr = authResult.error;
 
       if (saveBtn) {
         saveBtn.disabled = false;
@@ -686,7 +742,14 @@
         showToast('Failed to update profile: ' + profileErr.message, 'error');
         return;
       }
+      if (authErr) {
+        console.error('Error saving profile settings:', authErr);
+        showToast('Profile details saved, but the photo or account settings could not be saved: ' + authErr.message, 'error');
+        return;
+      }
 
+      if (authResult.data.user) currentUser = authResult.data.user;
+      pendingAvatarDataUrl = undefined;
       toggleModal('editProfileModal', false);
       await loadProfileData();
       showToast('Personal information and blood type updated!', 'success', 'Profile Saved');
