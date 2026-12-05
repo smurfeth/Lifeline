@@ -132,10 +132,18 @@
     const dateKey = getDateKey(dateValue);
     if (dateKey) params.set('date', dateKey);
     if (drive.hospital_id) params.set('facility', drive.hospital_id);
+    if (drive.start_time || drive.startTime) params.set('start', drive.start_time || drive.startTime);
+    if (drive.end_time || drive.endTime) params.set('end', drive.end_time || drive.endTime);
     if (title) params.set('name', title);
     if (location) params.set('venue', location);
     if (host) params.set('host', host);
     if (time) params.set('time', time);
+    const availableTimeSlots = drive.time_slots || drive.timeSlots;
+    if (Array.isArray(availableTimeSlots) && availableTimeSlots.length) {
+      params.set('slots', availableTimeSlots.join(','));
+    } else if (typeof availableTimeSlots === 'string' && availableTimeSlots.trim()) {
+      params.set('slots', availableTimeSlots);
+    }
     return `../donor/submit-donation/index.html?${params.toString()}`;
   }
 

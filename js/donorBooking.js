@@ -46,6 +46,40 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
+function setDrivePreviewImage(candidates) {
+  const image = document.getElementById('drive-preview-image');
+  const placeholder = document.getElementById('drive-image-placeholder');
+  if (!image || !placeholder) return;
+
+  const sources = candidates
+    .filter((value) => typeof value === 'string')
+    .map((value) => value.trim())
+    .filter((value) => /^https?:\/\//i.test(value) || /^data:image\//i.test(value));
+  let sourceIndex = 0;
+
+  image.hidden = true;
+  placeholder.hidden = false;
+
+  function tryNextSource() {
+    if (sourceIndex >= sources.length) {
+      image.removeAttribute('src');
+      return;
+    }
+
+    image.onload = () => {
+      image.hidden = false;
+      placeholder.hidden = true;
+    };
+    image.onerror = () => {
+      tryNextSource();
+    };
+    image.src = sources[sourceIndex];
+    sourceIndex += 1;
+  }
+
+  tryNextSource();
+}
+
 // Auto-fill Card 1 & Pre-select Blood Type in Card 2
 async function loadDonorProfile(user) {
   const { data: profile, error } = await supabase
@@ -93,9 +127,10 @@ async function loadFacilitiesAndDrives() {
   const driveSelect = document.getElementById('drive');
   const dateInput = document.getElementById('prefDate');
   const driveHospitalMap = {};
+  const isSelect = (element) => element?.tagName === 'SELECT';
 
   function updateFacilityPreview() {
-    if (!hospitalSelect || hospitalSelect.selectedIndex < 0) return;
+    if (!isSelect(hospitalSelect) || hospitalSelect.selectedIndex < 0) return;
     const selected = hospitalSelect.options[hospitalSelect.selectedIndex];
     if (!selected || !selected.value) return;
 
@@ -109,7 +144,7 @@ async function loadFacilitiesAndDrives() {
     }
   }
 
-  if (hospitalSelect) {
+  if (isSelect(hospitalSelect)) {
     const { data: hospitals, error } = await supabase.from('hospitals').select('*');
 
     if (error) {
@@ -134,7 +169,7 @@ async function loadFacilitiesAndDrives() {
     }
   }
 
-  if (driveSelect) {
+  if (isSelect(driveSelect)) {
     const { data: drives, error } = await supabase.from('donation_drives').select('*');
 
     if (!error && drives && drives.length > 0) {
@@ -159,7 +194,7 @@ async function loadFacilitiesAndDrives() {
       driveSelect.addEventListener('change', () => {
         const info = driveHospitalMap[driveSelect.value];
         if (!info) return;
-        if (info.hospitalId && hospitalSelect) {
+        if (info.hospitalId && isSelect(hospitalSelect)) {
           hospitalSelect.value = info.hospitalId;
           updateFacilityPreview();
         }
@@ -172,18 +207,41 @@ async function loadFacilitiesAndDrives() {
 
   // Pre-fill from URL Query Parameters (?drive_id=...&hospital_id=...&date=...)
   const params = new URLSearchParams(window.location.search);
+  const selectedDriveId = params.get('drive') || params.get('drive_id');
   const preselectedDriveId = params.get('drive_id');
   const preselectedHospitalId = params.get('hospital_id');
   const preselectedDate = params.get('date');
 
-  if (preselectedHospitalId && hospitalSelect) {
+  if (selectedDriveId) {
+    const { data: selectedDrive, error } = await supabase
+      .from('donation_drives')
+      .select('*')
+      .eq('id', selectedDriveId)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error loading selected donation drive:', error.message);
+    } else if (selectedDrive) {
+      const driveTitle = selectedDrive.title || params.get('name') || 'Donation drive';
+      const previewImage = document.getElementById('drive-preview-image');
+      if (previewImage) previewImage.alt = `${driveTitle} poster`;
+      setDrivePreviewImage([
+        selectedDrive.poster_data_url,
+        selectedDrive.posterDataUrl,
+        selectedDrive.poster_url,
+        selectedDrive.image_url
+      ]);
+    }
+  }
+
+  if (preselectedHospitalId && isSelect(hospitalSelect)) {
     hospitalSelect.value = preselectedHospitalId;
     updateFacilityPreview();
   }
 
-  if (preselectedDriveId && driveSelect) {
+  if (preselectedDriveId && isSelect(driveSelect)) {
     driveSelect.value = preselectedDriveId;
-    if (!preselectedHospitalId && driveHospitalMap[preselectedDriveId]?.hospitalId && hospitalSelect) {
+    if (!preselectedHospitalId && driveHospitalMap[preselectedDriveId]?.hospitalId && isSelect(hospitalSelect)) {
       hospitalSelect.value = driveHospitalMap[preselectedDriveId].hospitalId;
       updateFacilityPreview();
     }
@@ -297,12 +355,14 @@ async function handleDonationSubmit(donorId) {
 
   const bloodType = document.getElementById('bloodGroup')?.value;
   const preferredDate = document.getElementById('prefDate')?.value;
+  const slotTime = document.getElementById('slotTime')?.value;
+  const volumeMl = document.querySelector('input[name="volumeMl"]:checked')?.value;
   const hospitalId = document.getElementById('facility')?.value;
   const driveId = document.getElementById('drive')?.value;
 
-  if (!hospitalId || !preferredDate) {
+  if (!hospitalId || !preferredDate || !slotTime || !['350', '450', '500'].includes(volumeMl)) {
     showToast(
-      'Please select both a Preferred Date and an Accredited Clinical Facility.',
+      'Please choose a drive date, an available time slot, a blood amount, and an accredited clinical facility.',
       'error'
     );
     return;
@@ -354,6 +414,8 @@ async function handleDonationSubmit(donorId) {
     hospital_id: hospitalId,
     blood_type: bloodType,
     preferred_date: preferredDate,
+    slot_time: slotTime,
+    volume_ml: Number(volumeMl),
     status: 'pending'
   };
 

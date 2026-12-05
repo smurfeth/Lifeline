@@ -214,7 +214,22 @@ h1, h2, h3, h4 { font-family: var(--font-head); }
 .step-card h3 { margin-bottom: 4px; font-size: 24px; line-height: 32px; font-weight: 600; }
 .step-card p { margin-bottom: 16px; font-size: 16px; line-height: 24px; color: var(--muted); }
 /* ===== Drives ===== */
-.drives { display: flex; gap: 32px; }
+.drives {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 14px;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: #89999F #E8EDEE;
+  scrollbar-width: thin;
+}
+.drives:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+.drives::-webkit-scrollbar { height: 8px; }
+.drives::-webkit-scrollbar-track { background: #E8EDEE; border-radius: 999px; }
+.drives::-webkit-scrollbar-thumb { background: #89999F; border-radius: 999px; }
 .drive-card {
   flex: 1;
   display: flex; flex-direction: column;
@@ -223,7 +238,76 @@ h1, h2, h3, h4 { font-family: var(--font-head); }
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
 }
+.drives > .drive {
+  display: flex;
+  flex: 0 0 400px;
+  flex-direction: column;
+  min-width: 0;
+  height: 560px;
+  overflow: hidden;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  scroll-snap-align: start;
+}
 .drive-img { position: relative; display: flex; align-items: center; justify-content: center; height: 176px; background: linear-gradient(135deg, #FBEDEA, #F4D6D1); overflow: hidden; }
+.drives > .drive .drive-img { display: block; flex: 0 0 210px; width: 100%; }
+.drives > .drive .drive-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.drives > .drive .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30, 41, 59, .08) 25%, rgba(30, 41, 59, .88) 100%); }
+.drives > .drive .badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.drives > .drive .badge {
+  display: inline-flex;
+  max-width: 70%;
+  padding: 4px 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drives > .drive .badge.dist { background: var(--red); color: var(--white); }
+.drives > .drive .badge.blue-soft { background: var(--blue-soft); color: #111D23; }
+.drives > .drive .img-foot {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--white);
+}
+.drives > .drive .img-foot h3 {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 22px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.drives > .drive .date-tag {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(30, 41, 59, .75);
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+}
 .drive-img .drive-cover-icon { font-size: 72px; color: var(--red); opacity: .7; }
 .tag {
   position: absolute; top: 12px; left: 12px;
@@ -243,6 +327,57 @@ h1, h2, h3, h4 { font-family: var(--font-head); }
   font-size: 11px; font-weight: 600;
 }
 .drive-body { flex: 1; display: flex; flex-direction: column; padding: 24px; }
+.drives > .drive .drive-body { min-height: 0; padding: 16px; }
+.drives > .drive .host {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.drives > .drive .drive-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.drives > .drive .drive-description-wrap { position: relative; }
+.drives > .drive .drive-description-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--red);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.drives > .drive .drive-description-toggle[hidden] { display: none; }
+.drives > .drive.is-description-expanded { height: auto; min-height: 560px; }
+.drives > .drive.is-description-expanded .drive-description { display: block; overflow: visible; -webkit-line-clamp: unset; }
+.drives > .drive .drive-list { display: flex; flex-direction: column; gap: 6px; }
+.drives > .drive .drive-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-height: 36px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.drives > .drive .drive-list .material-symbols-outlined { flex: 0 0 18px; font-size: 16px; }
+.drives > .drive .capacity { margin-top: auto; padding-top: 12px; }
+.drives > .drive .cap-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+.drives > .drive .bar { height: 6px; overflow: hidden; border-radius: 999px; background: #E8EDEE; }
+.drives > .drive .bar span { display: block; height: 100%; border-radius: inherit; background: var(--red); }
+.drives > .drive .drive-foot { padding: 16px; background: var(--bg-alt); }
+.drives > .drive .drive-foot .btn { width: 100%; padding: 10px 16px; }
 .drive-date { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 11px; font-weight: 600; color: var(--slate); }
 .drive-date .material-symbols-outlined { font-size: 13px; }
 .drive-body h3 { margin-bottom: 4px; font-size: 20px; line-height: 28px; font-weight: 600; }
@@ -345,7 +480,7 @@ h1, h2, h3, h4 { font-family: var(--font-head); }
 /* ===== Responsive ===== */
 @media (max-width: 1024px) {
   .nav-links { display: none; }
-  .steps, .drives, .facts, .eligibility-list, .footer-inner { flex-wrap: wrap; }
+  .steps, .facts, .eligibility-list, .footer-inner { flex-wrap: wrap; }
   .step-card, .drive-card { flex: 1 1 100%; }
   .fact-card { flex: 1 1 calc(50% - 16px); }
   .eligibility-list li { flex: 1 1 calc(50% - 16px); }
@@ -358,4 +493,5 @@ h1, h2, h3, h4 { font-family: var(--font-head); }
   .section-head { flex-direction: column; align-items: flex-start; gap: 16px; }
   .hero-actions, .cta-actions { flex-wrap: wrap; }
   .nav-login, .nav-actions .btn { display: none; }
+  .drives > .drive { flex-basis: min(400px, 100%); }
 }

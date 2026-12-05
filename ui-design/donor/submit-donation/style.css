@@ -251,9 +251,9 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
 .select-wrap select { appearance: none; padding-right: 44px; cursor: pointer; }
 .select-arrow { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--slate); pointer-events: none; }
 
-/* ===== Modality radios ===== */
-.modalities { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.modality {
+/* ===== Donation volume radios ===== */
+.volumes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.volume-option {
   position: relative;
   display: flex; align-items: flex-start; gap: 8px;
   padding: 16px;
@@ -263,20 +263,23 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
   cursor: pointer;
   transition: border-color .15s, background .15s;
 }
-.modality input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.volume-option input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
 .radio-dot { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; border-radius: 50%; background: var(--white); border: 1px solid #767676; position: relative; }
-.modality strong { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-dark); }
-.modality small { display: block; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--muted); }
-.modality:hover { border-color: rgba(183, 19, 26, .35); }
-.modality:has(input:checked) { border-color: var(--red); background: #FFF1EF; }
-.modality input:checked + .radio-dot { border-color: var(--red); }
-.modality input:checked + .radio-dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--red); }
-.modality input:focus-visible + .radio-dot { box-shadow: 0 0 0 3px rgba(183, 19, 26, .25); }
+.volume-option strong { display: block; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-dark); }
+.volume-option small { display: block; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--muted); }
+.volume-option:hover { border-color: rgba(183, 19, 26, .35); }
+.volume-option:has(input:checked) { border-color: var(--red); background: #FFF1EF; }
+.volume-option input:checked + .radio-dot { border-color: var(--red); }
+.volume-option input:checked + .radio-dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--red); }
+.volume-option input:focus-visible + .radio-dot { box-shadow: 0 0 0 3px rgba(183, 19, 26, .25); }
 
 /* ===== Facility preview ===== */
 .facility { background: var(--chip); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
 .facility-img { position: relative; height: 176px; background: var(--sand); }
 .facility-img img { width: 100%; height: 100%; object-fit: cover; }
+.facility-img img[hidden], .facility-img-placeholder[hidden] { display: none; }
+.facility-img-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--slate); background: linear-gradient(135deg, #F4E9E5, #E7DCD8); font-size: 13px; font-weight: 600; }
+.facility-img-placeholder .material-symbols-outlined { font-size: 36px; color: var(--red); }
 .facility-shade {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; justify-content: flex-end;
@@ -343,7 +346,7 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
   .card-top, .emergency, .facility-foot, .actions { flex-direction: column; align-items: flex-start; }
   .info-grid { grid-template-columns: 1fr; }
   .row { flex-direction: column; }
-  .modalities { grid-template-columns: 1fr; }
+  .volumes { grid-template-columns: 1fr; }
   .action-btns { width: 100%; flex-direction: column-reverse; align-items: stretch; }
   .banner { flex-direction: column; align-items: flex-start; }
 }
