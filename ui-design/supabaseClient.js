@@ -713,16 +713,14 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 async function getDonationDrives() {
   const token = localStorage.getItem('lifeline_token');
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?select=*&order=drive_date.asc`, {
-      headers: getHeaders(token)
-    });
-    if (!res.ok) throw new Error(await res.text());
-    return await res.json();
-  } catch (err) {
-    console.error('Error fetching donation_drives:', err);
-    return [];
-  }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?select=*&order=drive_date.asc`, {
+    headers: getHeaders(token)
+  });
+  if (!res.ok) throw new Error(`Could not load donation drives (${res.status}): ${await res.text()}`);
+
+  const drives = await res.json();
+  if (!Array.isArray(drives)) throw new TypeError('Expected donation drives to be an array.');
+  return drives;
 }
 
 /**
