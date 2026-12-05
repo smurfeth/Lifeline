@@ -131,10 +131,10 @@ h2 { font-size: 18px; line-height: 28px; font-weight: 700; color: var(--slate); 
 .kpi strong small { font-size: 12px; font-weight: 500; color: rgba(84, 96, 103, .7); }
 .kpi p { font-size: 12px; line-height: 16px; font-weight: 500; color: rgba(84, 96, 103, .8); }
 .kpi::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--bar, var(--chip)); }
-.kpi.red { --bar: var(--danger); }
-.kpi.green { --bar: var(--green); }
+.kpi.red { --bar: var(--red); }
+.kpi.green { --bar: var(--red); }
 .kpi.brand { --bar: var(--red); }
-.kpi.blue { --bar: var(--blue-soft); }
+.kpi.blue { --bar: var(--red); }
 
 /* ===== Tabs / chips / filters ===== */
 .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--bg-alt); border-radius: 8px; }

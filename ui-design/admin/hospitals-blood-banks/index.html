@@ -242,6 +242,9 @@
     // =========================================================================
     const FAC_KEY = 'lifeline_admin_facilities';
     let supabaseFacilities = [];
+    let supabaseHospitals = [];
+    let supabaseHospitalStaff = [];
+    let hospitalAdminLookupLoaded = false;
 
     function getFacilities() {
       const localList = JSON.parse(localStorage.getItem(FAC_KEY) || '[]');
@@ -271,6 +274,56 @@
       } catch (e) {
         console.warn('Supabase facilities fetch notice:', e);
       }
+    }
+
+    async function loadFacilityAdminsFromSupabase() {
+      if (typeof SUPABASE_URL === 'undefined') return;
+      const headers = getHeaders(localStorage.getItem('lifeline_token'));
+      try {
+        const [hospitalsResponse, staffResponse] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/hospitals?select=id,name`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/profiles?role=eq.staff&select=*`, { headers })
+        ]);
+        if (!hospitalsResponse.ok) throw new Error(`Could not load hospitals (${hospitalsResponse.status}).`);
+        if (!staffResponse.ok) throw new Error(`Could not load hospital administrators (${staffResponse.status}).`);
+        const [hospitals, staff] = await Promise.all([hospitalsResponse.json(), staffResponse.json()]);
+        if (Array.isArray(hospitals)) supabaseHospitals = hospitals;
+        if (Array.isArray(staff)) supabaseHospitalStaff = staff;
+        hospitalAdminLookupLoaded = true;
+      } catch (error) {
+        console.warn('Supabase hospital administrator lookup notice:', error);
+      }
+    }
+
+    function normalizeFacilityName(name) {
+      return String(name || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function getFacilityAdmin(facility) {
+      const linkedId = facility.hospital_id || facility.facility_id || facility.id;
+      let hospital = supabaseHospitals.find((item) => String(item.id) === String(linkedId));
+      if (!hospital) {
+        const name = normalizeFacilityName(facility.name);
+        hospital = supabaseHospitals.find((item) => normalizeFacilityName(item.name) === name);
+      }
+      if (!hospital) return null;
+      return supabaseHospitalStaff.find((profile) =>
+        String(profile.hospital_id || profile.facility_id || '') === String(hospital.id)
+      ) || null;
+    }
+
+    function escapeFacilityText(value) {
+      return String(value || '').replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
     }
 
     let editingFacId = null;
@@ -320,9 +373,15 @@
         const icon = f.kind === 'blood_bank' ? 'bloodtype' : 'local_hospital';
         const sandCls = f.kind === 'hospital' ? 'sand' : '';
         const isLive = f.status === 'Active';
+        const hospitalAdmin = getFacilityAdmin(f);
+        let adminName = 'Details unavailable';
+        if (hospitalAdmin?.full_name) adminName = escapeFacilityText(hospitalAdmin.full_name);
+        else if (hospitalAdmin) adminName = 'Name not provided';
+        else if (hospitalAdminLookupLoaded) adminName = 'Not assigned';
+        const adminOccupation = hospitalAdmin?.role_title || hospitalAdmin?.professional_role || 'Occupation not provided';
         return `
           <tr>
-            <td><div class="fac-name"><span class="item-icon ${sandCls}"><span class="material-symbols-outlined">${icon}</span></span><b>${f.name}</b></div></td>
+            <td><div class="fac-name"><span class="item-icon ${sandCls}"><span class="material-symbols-outlined">${icon}</span></span><div class="fac-name-copy"><b>${f.name}</b><small class="fac-admin-name">Admin: ${adminName}</small><small class="fac-admin-role">${escapeFacilityText(adminOccupation)}</small></div></div></td>
             <td><span class="code">${f.license}</span></td>
             <td><div class="with-i"><span class="material-symbols-outlined">location_on</span> ${f.street}</div><div class="sub-i">${f.city}</div></td>
             <td><div class="with-i"><span class="material-symbols-outlined">call</span> ${f.hotline}</div><div class="sub-i">${f.email}</div></td>
@@ -406,7 +465,7 @@
         if (typeof signOutUser === 'function') signOutUser();
         else window.location.href = '../../login/index.html';
       });
-      await loadFacilitiesFromSupabase();
+      await Promise.all([loadFacilitiesFromSupabase(), loadFacilityAdminsFromSupabase()]);
       renderFacilities();
     });
   </script>

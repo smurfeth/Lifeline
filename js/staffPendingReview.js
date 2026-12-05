@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Tab filter
       if (currentTab === 'pending' && st !== 'pending') return false;
       if (currentTab === 'approved' && st !== 'approved') return false;
-      if (currentTab === 'done' && st !== 'completed') return false;
+      if (st === 'completed') return false;
       if (currentTab === 'all' && (st === 'cancelled' || st === 'rejected')) return false;
 
       if (bloodFilter !== 'all' && bt !== bloodFilter) return false;
@@ -176,8 +176,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    if (!selectedRecordId || !filtered.some((r) => r.id === selectedRecordId)) {
-      selectedRecordId = filtered[0].id;
+    if (!filtered.some((r) => r.id === selectedRecordId)) {
+      selectedRecordId = null;
     }
 
     container.innerHTML = filtered
@@ -221,11 +221,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     });
 
-    const activeRec = allRecords.find((r) => r.id === selectedRecordId);
+    const activeRec = filtered.find((r) => r.id === selectedRecordId);
     if (activeRec) populateDetail(activeRec);
+    else clearDetailPanel();
   }
 
   function clearDetailPanel() {
+    const detail = document.getElementById('detail');
+    if (detail) detail.hidden = true;
     document.getElementById('detInitials').textContent = '--';
     document.getElementById('detName').textContent = 'No submission selected';
     document.getElementById('detBlood').textContent = '--';
@@ -239,6 +242,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 5. Populate Right/Bottom Detail Panel with Real Donor & Record Data
   function populateDetail(rec) {
+    const detail = document.getElementById('detail');
+    if (detail) detail.hidden = false;
     const donor = profileMap[rec.donor_id] || {};
     const donorName = donor.full_name || 'Registered Donor';
     const initials = donorName
@@ -398,6 +403,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       await sendDonorStatusEmail(rec, donor, newStatus);
     }
 
+    if (newStatus === 'completed') {
+      window.location.href = `../donation-records/index.html?completed=${encodeURIComponent(selectedRecordId)}`;
+      return;
+    }
+
     await loadQueueData();
   }
 
@@ -451,13 +461,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       currentTab = tab.dataset.tab;
       renderQueue();
     });
-  });
-
-  document.getElementById('btnFastTrackO')?.addEventListener('click', () => {
-    const bf = document.getElementById('bloodFilter');
-    if (bf) bf.value = 'O-';
-    renderQueue();
-    showToast('Filtered queue to O- Universal Donors.', 'info');
   });
 
   document.getElementById('btnSyncRegistry')?.addEventListener('click', async () => {

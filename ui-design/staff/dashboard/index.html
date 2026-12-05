@@ -104,17 +104,17 @@
       <section class="card hero">
         <div>
           <div class="chips">
-            <span class="pill">Healthcare Facility &bull; Transfusion Medicine Ward</span>
+            <span class="pill" id="heroFacilityName">Loading hospital...</span>
             <span class="pill"><span class="dot"></span> Operational Active</span>
           </div>
           <h1>Clinical Operations &amp; Donor Triage</h1>
-          <p>Logged in as: <b id="heroStaffName">Clinical Staff</b> &bull; Live Supabase Registry</p>
+          <p style="display:none">Logged in as: <b id="heroStaffName">Clinical Staff</b> &bull; Live Supabase Registry</p>
         </div>
         <div class="actions">
           <a class="btn btn-light" href="../pending-reviews/index.html">
             <span class="material-symbols-outlined red">pending_actions</span>
             Review Pending Queue
-            <span class="count" id="heroPendingCount">0</span>
+            <span class="count" id="heroPendingCount" style="display:none">0</span>
           </a>
         </div>
       </section>
@@ -206,8 +206,63 @@
     document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
+
+    // Hide the red count badge on "Review Pending Queue" when there are no pending reviews
+    (function () {
+      const heroCount = document.getElementById('heroPendingCount');
+      if (!heroCount) return;
+      function syncHeroCount() {
+        const n = parseInt(heroCount.textContent, 10) || 0;
+        const target = n > 0 ? '' : 'none';
+        if (heroCount.style.display !== target) heroCount.style.display = target;
+      }
+      syncHeroCount();
+      new MutationObserver(syncHeroCount).observe(heroCount, { childList: true, characterData: true, subtree: true });
+    })();
   </script>
 
+  <script src="../../supabaseClient.js"></script>
+  <script>
+    // Show the staff member's hospital name in the hero pill
+    (async function () {
+      const pill = document.getElementById('heroFacilityName');
+      if (!pill) return;
+      const token = localStorage.getItem('lifeline_token');
+      let userId = '', facilityId = '', facilityName = '';
+      try {
+        const user = JSON.parse(localStorage.getItem('lifeline_user') || '{}');
+        const meta = user.user_metadata || {};
+        userId = user.id || '';
+        facilityId = meta.hospital_id || meta.facility_id || '';
+        facilityName = meta.facility_name || meta.facility || meta.hospital_name || '';
+      } catch (e) {}
+
+      if (token && typeof SUPABASE_URL !== 'undefined') {
+        try {
+          if (userId) {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*&id=eq.${encodeURIComponent(userId)}`, { headers: getHeaders(token) });
+            if (r.ok) {
+              const prof = (await r.json())?.[0];
+              if (prof) {
+                facilityId = prof.hospital_id || prof.facility_id || facilityId;
+                facilityName = prof.facility_name || prof.facility || prof.hospital_name || facilityName;
+              }
+            }
+          }
+          if (facilityId) {
+            const h = await fetch(`${SUPABASE_URL}/rest/v1/hospitals?select=*&id=eq.${encodeURIComponent(facilityId)}`, { headers: getHeaders(token) });
+            if (h.ok) {
+              const hosp = (await h.json())?.[0];
+              if (hosp) facilityName = hosp.name || hosp.hospital_name || facilityName;
+            }
+          }
+        } catch (e) {
+          console.warn('Could not load hospital name:', e);
+        }
+      }
+      pill.textContent = facilityName || 'No hospital assigned';
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/toast.js"></script>
   <script type="module" src="../../../js/facilityAvatar.js"></script>
