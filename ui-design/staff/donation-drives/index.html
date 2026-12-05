@@ -92,7 +92,7 @@
             <span class="pill" id="staffFacilityBadge"><span class="dot"></span> Staff Drive Management</span>
           </div>
           <h1>Donation Drives Management</h1>
-          <p>Create, configure, and publish blood donation drives for your assigned hospital, and review incoming donor applications.</p>
+          <p>Create and submit blood donation drives for Admin approval, and review incoming donor applications once published.</p>
         </div>
         <div class="actions">
           <button class="btn btn-primary" type="button" id="btnCreateDrive">
@@ -108,15 +108,15 @@
           <strong id="kpiTotalDrives">0</strong>
           <p class="muted">All configured events</p>
         </article>
+        <article class="kpi blue">
+          <span class="label">Pending Admin Approval</span>
+          <strong id="kpiPendingApprovalDrives">0</strong>
+          <p>Awaiting Admin verification before going live</p>
+        </article>
         <article class="kpi green">
           <span class="label">Published &amp; Ongoing</span>
           <strong class="green" id="kpiPublishedDrives">0</strong>
-          <p>Visible to donors for application</p>
-        </article>
-        <article class="kpi blue">
-          <span class="label">Draft Drives</span>
-          <strong id="kpiDraftDrives">0</strong>
-          <p>Saved for staff review before publishing</p>
+          <p>Approved and visible to donors</p>
         </article>
         <article class="kpi red">
           <span class="label">Pending Applications</span>
@@ -130,7 +130,7 @@
         <div class="card-head">
           <div>
             <h2>Configured Donation Drives</h2>
-            <p>Manage drive lifecycle: Draft → Published → Ongoing → Completed / Cancelled</p>
+            <p>Lifecycle: Draft → Pending Approval → Published (Admin Approved) → Ongoing → Completed</p>
           </div>
           <label class="search" style="max-width:320px">
             <span class="material-symbols-outlined">search</span>
@@ -138,6 +138,7 @@
           </label>
           <div class="tabs" id="statusTabs">
             <button class="tab active" type="button" data-status="all">All</button>
+            <button class="tab" type="button" data-status="Pending Approval">Pending Approval</button>
             <button class="tab" type="button" data-status="Published">Published</button>
             <button class="tab" type="button" data-status="Draft">Draft</button>
             <button class="tab" type="button" data-status="Ongoing">Ongoing</button>
@@ -165,7 +166,7 @@
         </div>
         <div class="table-foot">
           <span id="drivesCountText">Showing 0 drives</span>
-          <span class="muted">Published drives appear immediately on the Donor Portal.</span>
+          <span class="muted">Drives become visible to Donors and on the Landing Page once approved by Admin.</span>
         </div>
       </section>
 
@@ -180,7 +181,7 @@
       <div class="drive-modal-head">
         <div>
           <h2 id="driveModalTitle">Create Donation Drive</h2>
-          <div class="drive-modal-sub">Staff Dashboard &middot; Configure event details, capacity, and donor application rules</div>
+          <div class="drive-modal-sub">Staff Dashboard &middot; Configure event details and submit for Admin approval</div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           <span class="pill pill-draft" id="modalStatusBadge">Draft</span>
@@ -204,7 +205,7 @@
         <div class="form-step active" data-step="1">
           <div class="step-intro">
             <strong>1. Donation Drive Information</strong>
-            Basic details displayed on the donor's Donation Drives page.
+            Basic details displayed on the donor's Donation Drives page and Landing Page once approved.
           </div>
           <div class="form-grid">
             <div class="form-field full">
@@ -269,7 +270,7 @@
         <div class="form-step" data-step="3">
           <div class="step-intro">
             <strong>3. Donation Capacity and Requirements</strong>
-            Set your target goal and maximum application limit. Final medical eligibility is always determined on-site by the medical team.
+            Set your target goal and maximum application limit.
           </div>
           <div class="form-grid">
             <div class="form-field">
@@ -306,7 +307,7 @@
             </div>
             <div class="form-field full">
               <label for="driveRequirements">Donation Requirements &amp; Reminders</label>
-              <textarea id="driveRequirements" placeholder="General eligibility reminders (e.g., Weigh at least 50 kg, good general health, 56-day interval since last donation). Final medical clearance is assessed on-site by attending clinicians."></textarea>
+              <textarea id="driveRequirements" placeholder="General eligibility reminders (e.g., Weigh at least 50 kg, good general health, 56-day interval since last donation)."></textarea>
             </div>
           </div>
         </div>
@@ -315,7 +316,7 @@
         <div class="form-step" data-step="4">
           <div class="step-intro">
             <strong>4. Donor Application Settings</strong>
-            Configure when and how donors apply. Donors submit their own details when applying; staff review and approve applications.
+            Configure when and how donors apply once the drive is approved by Admin.
           </div>
           <div class="form-grid">
             <div class="form-field">
@@ -331,7 +332,7 @@
               <input type="number" id="driveAppLimit" min="1" placeholder="Defaults to Maximum Capacity">
             </div>
             <div class="form-field">
-              <label for="driveApprovalMethod">Application Approval <span class="req">*</span></label>
+              <label for="driveApprovalMethod">Donor Application Approval <span class="req">*</span></label>
               <select id="driveApprovalMethod" required>
                 <option value="staff_approval" selected>Staff Approval Required (Recommended)</option>
                 <option value="auto_approve">Auto-Approve Within Capacity</option>
@@ -352,7 +353,7 @@
         <div class="form-step" data-step="5">
           <div class="step-intro">
             <strong>5. Additional Information</strong>
-            Optional poster, preparation notes, emergency contact, and initial drive status.
+            Upload the drive poster/banner (shown on the Landing Page &amp; Donor Portal once approved) and preparation notes.
           </div>
           <div class="form-grid">
             <div class="form-field full">
@@ -360,7 +361,7 @@
               <div class="poster-drop" id="posterDrop">
                 <span class="material-symbols-outlined red" style="font-size:28px;">add_photo_alternate</span>
                 <div style="font-size:13px;font-weight:600;margin-top:4px;">Click to upload a poster or banner image</div>
-                <div class="form-hint">Displayed on the donor-facing Donation Drives page (PNG, JPG)</div>
+                <div class="form-hint">Displayed on the Landing Page and Donor Donation Drives page (PNG, JPG)</div>
                 <input type="file" id="posterFileInput" accept="image/*" style="display:none;">
               </div>
               <div class="poster-preview" id="posterPreviewBox">
@@ -381,10 +382,11 @@
               <input type="text" id="driveEmergencyContact" placeholder="e.g., Dr. Lin • +63 917 888 9900">
             </div>
             <div class="form-field">
-              <label for="driveStatusSelect">Drive Status</label>
-              <select id="driveStatusSelect">
-                <option value="Draft">Draft</option>
-                <option value="Published">Published</option>
+              <label for="driveStatusSelect">Submission State</label>
+              <select id="driveStatusSelect" disabled style="background:#F1F5F9;cursor:not-allowed;">
+                <option value="Draft">Draft (Saved Privately)</option>
+                <option value="Pending Approval">Pending Admin Approval</option>
+                <option value="Published">Published (Approved by Admin)</option>
                 <option value="Ongoing">Ongoing</option>
                 <option value="Completed">Completed</option>
                 <option value="Cancelled">Cancelled</option>
@@ -404,7 +406,7 @@
         <div class="foot-right">
           <button type="button" class="btn btn-light" id="saveDraftBtn">Save as Draft</button>
           <button type="button" class="btn btn-primary" id="publishDriveBtn">
-            <span class="material-symbols-outlined">publish</span> Publish Drive
+            <span class="material-symbols-outlined">send</span> Submit for Admin Approval
           </button>
         </div>
       </div>
@@ -437,7 +439,6 @@
 
   <script src="../../supabaseClient.js"></script>
   <script>
-    // Sidebar open / close
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
     function setSidebar(open) {
@@ -456,7 +457,7 @@
     });
 
     // =========================================================================
-    // DATA LAYER (Supabase authoritative + localStorage sync + Hospital Lock)
+    // DATA LAYER (Supabase authoritative + Hospital Lock + Admin Approval Flow)
     // =========================================================================
     const DRIVES_KEY = 'lifeline_drives';
     const APPS_KEY = 'lifeline_drive_applications';
@@ -636,6 +637,20 @@
         target_donors: drive.targetDonors,
         max_capacity: drive.maxCapacity,
         blood_types: drive.bloodTypes && drive.bloodTypes.length ? drive.bloodTypes : ['All'],
+        poster_data_url: drive.posterDataUrl || '',
+        app_open_date: drive.appOpenDate || null,
+        app_close_date: drive.appCloseDate || null,
+        app_limit: drive.appLimit || drive.maxCapacity,
+        approval_method: drive.approvalMethod || 'staff_approval',
+        time_slots: drive.timeSlots || '',
+        app_instructions: drive.appInstructions || '',
+        special_instructions: drive.specialInstructions || '',
+        organizer_notes: drive.organizerNotes || '',
+        emergency_contact: drive.emergencyContact || '',
+        min_age: drive.minAge || 18,
+        required_docs: drive.requiredDocs || '',
+        requirements: drive.requirements || '',
+        map_url: drive.mapUrl || '',
         status: drive.status
       };
       if (isUuid(staffFacilityId)) {
@@ -660,7 +675,9 @@
             drive.id = rows[0].id;
           }
         } else {
-          console.warn('Supabase donation_drives save warning:', await res.text());
+          const errText = await res.text();
+          console.warn('Supabase donation_drives save warning:', errText);
+          alert('Could not sync drive to Supabase: ' + errText);
         }
       } catch (e) {
         console.warn('Supabase drive sync error:', e);
@@ -690,6 +707,7 @@
     function getStatusPillClass(status) {
       switch (status) {
         case 'Published': return 'pill-green';
+        case 'Pending Approval': return 'pill-amber';
         case 'Ongoing': return 'pill-blue';
         case 'Completed': return 'pill-dark';
         case 'Cancelled': return 'pill-cancel';
@@ -701,8 +719,8 @@
       const driveIds = new Set(drives.map(d => String(d.id)));
       const scopedApps = apps.filter(a => driveIds.has(String(a.driveId)));
       document.getElementById('kpiTotalDrives').textContent = drives.length;
+      document.getElementById('kpiPendingApprovalDrives').textContent = drives.filter(d => d.status === 'Pending Approval').length;
       document.getElementById('kpiPublishedDrives').textContent = drives.filter(d => d.status === 'Published' || d.status === 'Ongoing').length;
-      document.getElementById('kpiDraftDrives').textContent = drives.filter(d => d.status === 'Draft').length;
       document.getElementById('kpiPendingApps').textContent = scopedApps.filter(a => a.status === 'Pending').length;
     }
 
@@ -725,7 +743,7 @@
       document.getElementById('drivesCountText').textContent = `Showing ${filtered.length} of ${drives.length} drives${staffFacilityName ? ` for ${staffFacilityName}` : ''}`;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:36px;color:#546067;">No donation drives found for <b>${staffFacilityName || 'your hospital'}</b>. Click <b>Create Donation Drive</b> to add one.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:36px;color:#546067;">No donation drives found for <b>${staffFacilityName || 'your hospital'}</b>. Click <b>Create Donation Drive</b> to submit one for Admin approval.</td></tr>`;
         return;
       }
 
@@ -738,8 +756,13 @@
         return `
           <tr>
             <td>
-              <b>${drive.title}</b>
-              <small>${drive.facility}</small>
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${drive.posterDataUrl ? `<img src="${drive.posterDataUrl}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #E2E8F0;flex-shrink:0;">` : ''}
+                <div>
+                  <b>${drive.title}</b>
+                  <small>${drive.facility}</small>
+                </div>
+              </div>
             </td>
             <td>
               <b>${dateLabel} &middot; ${formatTime12(drive.startTime)} – ${formatTime12(drive.endTime)}</b>
@@ -758,7 +781,7 @@
             </td>
             <td class="right">
               <div class="btn-row">
-                ${drive.status === 'Draft' ? `<button class="btn btn-primary btn-sm" type="button" onclick="quickPublish('${drive.id}')">Publish</button>` : ''}
+                ${drive.status === 'Draft' ? `<button class="btn btn-primary btn-sm" type="button" onclick="quickSubmitApproval('${drive.id}')">Submit for Approval</button>` : ''}
                 <button class="btn btn-light btn-sm" type="button" onclick="openAppsModal('${drive.id}')">Applications (${driveApps.length})</button>
                 <button class="btn btn-gray btn-sm" type="button" onclick="editDrive('${drive.id}')">Edit</button>
                 <button class="btn btn-danger btn-sm" type="button" onclick="deleteDrive('${drive.id}')">Delete</button>
@@ -801,7 +824,7 @@
       });
     });
 
-    // Poster upload preview
+    // Poster upload preview with lightweight compression so Supabase stores reliably
     const posterDrop = document.getElementById('posterDrop');
     const posterFileInput = document.getElementById('posterFileInput');
     const posterPreviewBox = document.getElementById('posterPreviewBox');
@@ -813,9 +836,20 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        currentPosterDataUrl = ev.target.result;
-        posterPreviewImg.src = currentPosterDataUrl;
-        posterPreviewBox.style.display = 'block';
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1000;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          currentPosterDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          posterPreviewImg.src = currentPosterDataUrl;
+          posterPreviewBox.style.display = 'block';
+        };
+        img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
@@ -839,14 +873,14 @@
       document.getElementById('driveForm').reset();
       document.getElementById('editingDriveId').value = '';
       document.getElementById('driveModalTitle').textContent = 'Create Donation Drive';
-      document.getElementById('modalStatusBadge').textContent = 'Draft';
-      document.getElementById('modalStatusBadge').className = 'pill pill-draft';
+      document.getElementById('modalStatusBadge').textContent = 'Pending Approval';
+      document.getElementById('modalStatusBadge').className = 'pill pill-amber';
       document.getElementById('driveFacility').value = staffFacilityName;
       document.getElementById('driveFacility').dataset.facilityId = staffFacilityId;
       if (staffFullName) {
         document.getElementById('driveContact').value = staffFullName;
       }
-      document.getElementById('driveStatusSelect').value = 'Draft';
+      document.getElementById('driveStatusSelect').value = 'Pending Approval';
       document.getElementById('driveApprovalMethod').value = 'staff_approval';
       document.getElementById('driveTargetDonors').value = 100;
       document.getElementById('driveMaxCapacity').value = 120;
@@ -918,7 +952,6 @@
       await staffFacilityPromise;
       const title = document.getElementById('driveTitle').value.trim();
       const description = document.getElementById('driveDesc').value.trim();
-      // Strictly enforce the staff member's assigned hospital (cannot be overridden)
       const facility = staffFacilityName;
       const contactPerson = document.getElementById('driveContact').value.trim();
       const eventDate = document.getElementById('driveDate').value;
@@ -936,8 +969,7 @@
         return;
       }
 
-      // Required field validation when publishing
-      if (forcedStatus === 'Published') {
+      if (forcedStatus === 'Pending Approval') {
         if (!title || !description || !facility || !contactPerson) {
           setFormStep(1);
           showFormAlert('Please complete all required fields in Section 1 (Drive Information).');
@@ -964,9 +996,14 @@
         return;
       }
 
+      const submitBtn = document.getElementById('publishDriveBtn');
+      const draftBtn = document.getElementById('saveDraftBtn');
+      submitBtn.disabled = true;
+      draftBtn.disabled = true;
+
       const selectedBts = Array.from(btInputs).filter(cb => cb.checked).map(cb => cb.value);
       const editingId = document.getElementById('editingDriveId').value;
-      const status = forcedStatus || document.getElementById('driveStatusSelect').value || 'Draft';
+      const status = forcedStatus || 'Pending Approval';
 
       let driveObj = {
         id: editingId || ('drv-' + Date.now()),
@@ -1010,6 +1047,8 @@
       saveDrives(allLocal);
 
       await loadDrivesFromSupabase();
+      submitBtn.disabled = false;
+      draftBtn.disabled = false;
       closeDriveModal();
       renderDrivesTable();
     }
@@ -1017,17 +1056,17 @@
     document.getElementById('btnCreateDrive').addEventListener('click', openCreateModal);
     document.getElementById('closeDriveModal').addEventListener('click', closeDriveModal);
     document.getElementById('saveDraftBtn').addEventListener('click', () => collectAndSaveDrive('Draft'));
-    document.getElementById('publishDriveBtn').addEventListener('click', () => collectAndSaveDrive('Published'));
+    document.getElementById('publishDriveBtn').addEventListener('click', () => collectAndSaveDrive('Pending Approval'));
 
-    window.quickPublish = async function(id) {
+    window.quickSubmitApproval = async function(id) {
       const drives = getDrives();
       const drive = drives.find(d => String(d.id) === String(id));
       if (!drive) return;
-      drive.status = 'Published';
+      drive.status = 'Pending Approval';
       await syncDriveToSupabase(drive);
       const allLocal = JSON.parse(localStorage.getItem(DRIVES_KEY) || '[]');
       const lIdx = allLocal.findIndex(d => String(d.id) === String(id));
-      if (lIdx >= 0) allLocal[lIdx].status = 'Published';
+      if (lIdx >= 0) allLocal[lIdx].status = 'Pending Approval';
       saveDrives(allLocal);
       await loadDrivesFromSupabase();
       renderDrivesTable();
@@ -1112,7 +1151,6 @@
     document.getElementById('closeAppsModal').addEventListener('click', closeAppsModal);
     document.getElementById('doneAppsModal').addEventListener('click', closeAppsModal);
 
-    // Tabs & Search
     document.querySelectorAll('#statusTabs .tab').forEach(tab => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('#statusTabs .tab').forEach(t => t.classList.remove('active'));
@@ -1128,7 +1166,7 @@
     });
 
     // =========================================================================
-    // INIT: STAFF PROFILE, HOSPITAL LOCK, NOTIFICATIONS & DRIVES TABLE
+    // INIT
     // =========================================================================
     document.addEventListener('DOMContentLoaded', async () => {
       if (typeof populateStaffUI === 'function') {
@@ -1145,7 +1183,6 @@
         });
       }
 
-      // Notification bell dropdown
       const notifBtn = document.getElementById('notifBtn');
       const notifPanel = document.getElementById('notifPanel');
       const bellDot = document.getElementById('bellDot');
@@ -1175,14 +1212,6 @@
             desc: pendingApps > 0 ? 'Donors are waiting for staff approval on published drives.' : 'All donor drive applications have been reviewed.',
             time: 'Donation Drives',
             unread: pendingApps > 0
-          },
-          {
-            icon: 'warning',
-            color: 'red',
-            title: 'Critical Shortage: O- & Platelets',
-            desc: 'Consider publishing a targeted drive for O- and platelet donors.',
-            time: 'Inventory Alert',
-            unread: true
           }
         ];
         const readSet = JSON.parse(localStorage.getItem('lifeline_staff_notif_read') || '[]');
