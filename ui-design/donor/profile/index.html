@@ -220,15 +220,6 @@
 
         <section class="card">
           <div class="card-head">
-            <h2><span class="material-symbols-outlined red">military_tech</span>Donor Milestone</h2>
-          </div>
-          <div id="donorMilestoneBadge">
-            <div style="padding:14px;border-radius:12px;background:#F8FAFC;color:#64748B;font-size:13px;">Loading milestone badge...</div>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
             <h2><span class="material-symbols-outlined red">monitor_heart</span>Clinical Baseline</h2>
             <span class="small-muted" style="background:#F1F5F9;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;">
               <span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;">lock</span> Staff Only (Clinical Validated)
@@ -249,11 +240,7 @@
           </div>
           <div class="toggles">
             <div class="toggle">
-<<<<<<<<< Temporary merge branch 1
-              <span><b>Two-Factor Authentication</b><small id="sub2FA">Email OTP verification enabled</small></span>
-=========
               <span><b>Login Email Notifications</b><small id="sub2FA">Every login sends an email notification</small></span>
->>>>>>>>> Temporary merge branch 2
               <button class="btn-sm" type="button" id="btnManage2FA">Manage</button>
             </div>
             <div class="toggle">
@@ -371,7 +358,6 @@
     </div>
   </div>
 
->>>>>>>>> Temporary merge branch 2
   <div class="modal-overlay" id="editEmergencyModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
     <div class="modal-card" style="background:#fff;border-radius:16px;max-width:480px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
@@ -420,6 +406,8 @@
         setSidebar(false);
         toggleModal('editProfileModal', false);
         toggleModal('editEmergencyModal', false);
+        toggleModal('loginEmailModal', false);
+        toggleModal('changePasswordModal', false);
       }
     });
 
@@ -451,9 +439,8 @@
         supabase.from('profiles').select('*').eq('id', user.id).single(),
         supabase
           .from('donation_records')
-          .select('id, status, preferred_date')
+          .select('id, status, preferred_date, created_at')
           .eq('donor_id', user.id)
-          .order('preferred_date', { ascending: false })
       ]);
 
       const meta = user.user_metadata || {};
@@ -467,7 +454,7 @@
       const shortId = `D-${user.id.slice(0, 5).toUpperCase()}`;
 
       const completed = (records || []).filter((r) =>
-        ['completed', 'approved'].includes((r.status || '').toLowerCase())
+        (r.status || '').trim().toLowerCase() === 'completed'
       );
       const totalDonations = completed.length;
       const totalMl = totalDonations * 450;
@@ -479,8 +466,15 @@
       let nextEligibleSub = 'Immediate Clearance';
       let daysRemaining = 0;
 
-      if (completed.length > 0 && completed[0].preferred_date) {
-        const lastDate = new Date(completed[0].preferred_date + 'T00:00:00');
+      const latestCompletedDate = completed.reduce((latest, record) => {
+        const dateValue = record.preferred_date || record.created_at;
+        const recordDate = dateValue ? new Date(`${dateValue.split('T')[0]}T00:00:00`) : null;
+        return recordDate && !Number.isNaN(recordDate.getTime()) && recordDate > latest
+          ? recordDate
+          : latest;
+      }, new Date(0));
+      if (latestCompletedDate.getTime() > 0) {
+        const lastDate = latestCompletedDate;
         const nextDate = new Date(lastDate);
         nextDate.setDate(nextDate.getDate() + 56);
         const today = new Date();
@@ -607,18 +601,18 @@
       const badgeContainer = document.getElementById('donorMilestoneBadge');
       if (badgeContainer) {
         badgeContainer.innerHTML = `
-          <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:${milestone.bg || '#FFF1F2'};border:1px solid ${milestone.border || '#FECDD3'};">
-            <span class="material-symbols-outlined" style="font-size:32px;color:${milestone.color || '#B7131A'};">
+          <div class="donor-milestone-card" style="--milestone-accent:${milestone.accentColor};--milestone-bg:${milestone.bgColor};--milestone-border:${milestone.borderColor};">
+            <span class="donor-milestone-icon material-symbols-outlined">
               ${milestone.icon || 'military_tech'}
             </span>
-            <div>
-              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748B;">
-                5-Tier Recognition &bull; ${totalDonations} Unit${totalDonations === 1 ? '' : 's'} Donated
+            <div class="donor-milestone-content">
+              <div class="donor-milestone-label">
+                Donor Milestone Tier &bull; ${totalDonations} Completed
               </div>
-              <div style="font-size:16px;font-weight:800;color:${milestone.color || '#881337'};margin-top:2px;">
+              <div class="donor-milestone-title">
                 ${tierTitle}
               </div>
-              <div style="font-size:12px;color:#475569;margin-top:2px;">
+              <div class="donor-milestone-next">
                 ${tierSub}
               </div>
             </div>
@@ -833,6 +827,122 @@
       }
     }
 
+    // Login email notification preference
+    const loginEmailKey = 'lifeline_login_email_notifications';
+    const loginEmailSub = document.getElementById('sub2FA');
+    const loginEmailCheckbox = document.getElementById('loginEmailEnabled');
+    const loginEmailEnabled = () => {
+      const savedPreference = currentUser?.user_metadata?.login_email_notifications;
+      return savedPreference === undefined
+        ? localStorage.getItem(loginEmailKey) !== 'disabled'
+        : savedPreference !== false;
+    };
+    const syncLoginEmailPreference = () => {
+      const enabled = loginEmailEnabled();
+      if (loginEmailSub) {
+        loginEmailSub.textContent = enabled
+          ? 'Enabled · every login sends an email notification'
+          : 'Disabled · login emails are not sent';
+      }
+      if (loginEmailCheckbox) loginEmailCheckbox.checked = enabled;
+    };
+
+    syncLoginEmailPreference();
+    document.getElementById('btnManage2FA')?.addEventListener('click', () =>
+      toggleModal('loginEmailModal', true)
+    );
+    document.getElementById('closeLoginEmailModal')?.addEventListener('click', () =>
+      toggleModal('loginEmailModal', false)
+    );
+    document.getElementById('cancelLoginEmailModal')?.addEventListener('click', () =>
+      toggleModal('loginEmailModal', false)
+    );
+    document.getElementById('loginEmailForm')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const saveButton = event.currentTarget.querySelector('button[type="submit"]');
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = 'Saving...';
+      }
+
+      try {
+        const { data, error } = await supabase.auth.updateUser({
+          data: { login_email_notifications: Boolean(loginEmailCheckbox?.checked) }
+        });
+        if (error) {
+          showToast(error.message || 'Could not save notification preference.', 'error');
+          return;
+        }
+        if (data.user) currentUser = data.user;
+        localStorage.setItem(
+          loginEmailKey,
+          loginEmailCheckbox?.checked ? 'enabled' : 'disabled'
+        );
+        syncLoginEmailPreference();
+        toggleModal('loginEmailModal', false);
+        showToast('Login email preference saved.', 'success');
+      } catch (error) {
+        console.error('Could not save login email preference:', error);
+        showToast('Could not save notification preference. Please try again.', 'error');
+      } finally {
+        if (saveButton) {
+          saveButton.disabled = false;
+          saveButton.textContent = 'Save Preference';
+        }
+      }
+    });
+
+    // Account password
+    document.getElementById('btnChangePassword')?.addEventListener('click', () =>
+      toggleModal('changePasswordModal', true)
+    );
+    document.getElementById('closePasswordModal')?.addEventListener('click', () =>
+      toggleModal('changePasswordModal', false)
+    );
+    document.getElementById('cancelPasswordModal')?.addEventListener('click', () =>
+      toggleModal('changePasswordModal', false)
+    );
+    document.getElementById('changePasswordForm')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      if (newPassword.length < 8) {
+        showToast('Password must be at least 8 characters.', 'error');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast('Passwords do not match.', 'error');
+        return;
+      }
+
+      const saveButton = event.currentTarget.querySelector('button[type="submit"]');
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = 'Updating...';
+      }
+      try {
+        const { error } = await supabase.auth.updateUser({ password: newPassword });
+        if (error) {
+          showToast(error.message || 'Could not update password.', 'error');
+          return;
+        }
+        localStorage.setItem('lifeline_pwd_changed', 'Changed just now');
+        const passwordStatus = document.getElementById('subPassword');
+        if (passwordStatus) passwordStatus.textContent = 'Password changed successfully';
+        event.currentTarget.reset();
+        toggleModal('changePasswordModal', false);
+        showToast('Your account password has been updated.', 'success');
+      } catch (error) {
+        console.error('Could not update account password:', error);
+        showToast('Could not update password. Please try again.', 'error');
+      } finally {
+        if (saveButton) {
+          saveButton.disabled = false;
+          saveButton.textContent = 'Update Password';
+        }
+      }
+    });
+
     // Wire Logout
     document.getElementById('logoutBtn')?.addEventListener('click', async (e) => {
       e.preventDefault();
@@ -841,6 +951,7 @@
     });
 
     await loadProfileData();
+    syncLoginEmailPreference();
   </script>
 </body>
 </html>
