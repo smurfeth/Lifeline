@@ -1,4 +1,4 @@
-// js/donorBooking.js — Live Donor Booking, Toast Alerts & Drive Pre-fill
+// js/donorBooking.js — Live Donor Booking, Toast Alerts & Drive Pre-fill with Poster Banner
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
@@ -77,9 +77,51 @@ async function loadDonorProfile(user) {
       'summary-rh-label',
       profile.blood_type.includes('-') ? 'Rh Negative' : 'Rh Positive'
     );
-
     const bloodSelect = document.getElementById('bloodGroup');
     if (bloodSelect) bloodSelect.value = profile.blood_type;
+  }
+}
+
+// Helper to swap the 567x176 placeholder banner in Card 2 with the drive's poster_url
+function updateSelectedDriveBanner(drive, hospitalName = '') {
+  const posterUrl =
+    drive?.poster_url ||
+    drive?.image_url ||
+    (drive?.id ? localStorage.getItem(`lifeline_drive_poster_${drive.id}`) : null);
+
+  const bannerImg =
+    document.querySelector('#selectedDriveImg, #selected-drive-img, .selected-drive img, .drive-banner img') ||
+    Array.from(document.querySelectorAll('img')).find(
+      (img) =>
+        img.src.includes('567x176') ||
+        img.src.includes('placehold.co') ||
+        img.dataset.driveBanner === 'true'
+    );
+
+  if (bannerImg) {
+    bannerImg.dataset.driveBanner = 'true';
+    if (posterUrl) {
+      bannerImg.src = posterUrl;
+      bannerImg.alt = drive?.title || 'Selected Donation Drive';
+      bannerImg.style.objectFit = 'cover';
+    }
+  }
+
+  const setBannerText = (selectors, text) => {
+    if (!text) return;
+    const el = document.querySelector(selectors);
+    if (el) el.textContent = text;
+  };
+
+  if (drive) {
+    setBannerText('#selectedDriveTitle, #selected-drive-title', drive.title);
+    const venueLoc = [drive.venue_details || drive.venue, drive.location || drive.address]
+      .filter(Boolean)
+      .join(' • ');
+    setBannerText('#selectedDriveLocation, #selected-drive-location', venueLoc);
+    if (hospitalName) {
+      setBannerText('#selectedDriveHost, #selected-drive-host', hospitalName);
+    }
   }
 }
 
@@ -88,7 +130,8 @@ async function loadFacilitiesAndDrives() {
   const hospitalSelect = document.getElementById('facility');
   const driveSelect = document.getElementById('drive');
   const dateInput = document.getElementById('prefDate');
-  const driveHospitalMap = {};
+  const driveMap = {};
+  const hospitalMap = {};
 
   function updateFacilityPreview() {
     if (!hospitalSelect || hospitalSelect.selectedIndex < 0) return;
@@ -107,69 +150,64 @@ async function loadFacilitiesAndDrives() {
 
   if (hospitalSelect) {
     const { data: hospitals, error } = await supabase.from('hospitals').select('*');
-
     if (error) {
       console.error('Error loading hospitals:', error.message);
       hospitalSelect.innerHTML = `<option value="" disabled selected>Error: ${error.message}</option>`;
     } else if (hospitals && hospitals.length > 0) {
       hospitalSelect.innerHTML =
         '<option value="" disabled selected>Select an accredited hospital or blood bank...</option>';
-
       hospitals.forEach((h) => {
+        hospitalMap[h.id] = h;
         const opt = document.createElement('option');
         opt.value = h.id;
         opt.textContent = h.name || h.hospital_name || 'Partner Facility';
         opt.dataset.address = h.location || h.city || h.address || 'Accredited Partner Facility';
         hospitalSelect.appendChild(opt);
       });
-
       hospitalSelect.addEventListener('change', updateFacilityPreview);
     } else {
-      hospitalSelect.innerHTML =
-        '<option value="" disabled selected>No hospitals found in database</option>';
+      hospitalSelect.innerHTML = '<option value="" disabled selected>No hospitals found in database</option>';
     }
   }
 
   if (driveSelect) {
     const { data: drives, error } = await supabase.from('donation_drives').select('*');
-
     if (!error && drives && drives.length > 0) {
       const badge = document.getElementById('active-drives-badge');
       if (badge) badge.textContent = `${drives.length} Active Drives`;
 
       drives.forEach((d) => {
+        driveMap[d.id] = d;
         const opt = document.createElement('option');
         opt.value = d.id;
         const loc = d.location || d.city || d.address || '';
         opt.textContent = loc ? `${d.title} (${loc})` : d.title;
         driveSelect.appendChild(opt);
-
-        if (d.hospital_id) {
-          driveHospitalMap[d.id] = {
-            hospitalId: d.hospital_id,
-            eventDate: d.event_date || d.drive_date || ''
-          };
-        }
       });
 
       driveSelect.addEventListener('change', () => {
-        const info = driveHospitalMap[driveSelect.value];
-        if (!info) return;
-        if (info.hospitalId && hospitalSelect) {
-          hospitalSelect.value = info.hospitalId;
+        const selectedDrive = driveMap[driveSelect.value];
+        if (!selectedDrive) return;
+
+        const hospId = selectedDrive.hospital_id || selectedDrive.facility_id;
+        if (hospId && hospitalSelect) {
+          hospitalSelect.value = hospId;
           updateFacilityPreview();
         }
-        if (info.eventDate && dateInput) {
-          dateInput.value = info.eventDate.split('T')[0];
+        const eventDate = selectedDrive.event_date || selectedDrive.drive_date || '';
+        if (eventDate && dateInput) {
+          dateInput.value = eventDate.split('T')[0];
         }
+        const hostName = hospitalMap[hospId]?.name || selectedDrive.host_name || '';
+        updateSelectedDriveBanner(selectedDrive, hostName);
       });
     }
   }
 
-  // Pre-fill from URL Query Parameters (?drive_id=...&hospital_id=...&date=...)
+  // Pre-fill from URL Query Parameters (supports both ?drive=...&facility=... and ?drive_id=...&hospital_id=...)
   const params = new URLSearchParams(window.location.search);
-  const preselectedDriveId = params.get('drive_id');
-  const preselectedHospitalId = params.get('hospital_id');
+  const preselectedDriveId = params.get('drive') || params.get('drive_id');
+  const preselectedHospitalId = params.get('facility') || params.get('hospital_id');
   const preselectedDate = params.get('date');
 
   if (preselectedHospitalId && hospitalSelect) {
@@ -177,16 +215,26 @@ async function loadFacilitiesAndDrives() {
     updateFacilityPreview();
   }
 
-  if (preselectedDriveId && driveSelect) {
-    driveSelect.value = preselectedDriveId;
-    if (!preselectedHospitalId && driveHospitalMap[preselectedDriveId]?.hospitalId && hospitalSelect) {
-      hospitalSelect.value = driveHospitalMap[preselectedDriveId].hospitalId;
+  if (preselectedDriveId) {
+    if (driveSelect) driveSelect.value = preselectedDriveId;
+
+    const matchedDrive = driveMap[preselectedDriveId];
+    const resolvedHospId =
+      preselectedHospitalId || matchedDrive?.hospital_id || matchedDrive?.facility_id;
+
+    if (resolvedHospId && hospitalSelect) {
+      hospitalSelect.value = resolvedHospId;
       updateFacilityPreview();
+    }
+
+    if (matchedDrive) {
+      const hostName = hospitalMap[resolvedHospId]?.name || params.get('host') || '';
+      updateSelectedDriveBanner(matchedDrive, hostName);
     }
   }
 
   if (preselectedDate && dateInput) {
-    dateInput.value = preselectedDate;
+    dateInput.value = preselectedDate.split('T')[0];
   }
 
   if (preselectedDriveId || preselectedHospitalId) {

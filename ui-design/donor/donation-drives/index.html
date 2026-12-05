@@ -27,21 +27,27 @@
           </svg>
         </button>
       </div>
+
       <nav class="sidebar-nav">
         <a class="nav-item" href="../dashboard/index.html">
-          <span class="material-symbols-outlined">dashboard</span> Dashboard
+          <span class="material-symbols-outlined">dashboard</span>
+          Dashboard
         </a>
         <a class="nav-item active" href="../donation-drives/index.html">
-          <span class="material-symbols-outlined">event_available</span> Donation Drives
+          <span class="material-symbols-outlined">event_available</span>
+          Donation Drives
         </a>
         <a class="nav-item" href="../donation-history/index.html">
-          <span class="material-symbols-outlined">history</span> Donation History
+          <span class="material-symbols-outlined">history</span>
+          Donation History
         </a>
         <a class="nav-item" href="../profile/index.html">
-          <span class="material-symbols-outlined">person</span> Profile
+          <span class="material-symbols-outlined">person</span>
+          Profile
         </a>
       </nav>
     </div>
+
     <div class="sidebar-bottom">
       <a class="nav-item logout" id="logoutBtn" href="../../login/index.html">
         <span class="material-symbols-outlined">logout</span> Log Out
@@ -59,15 +65,18 @@
         <line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
     </button>
+
     <div class="crumbs">
       <span class="crumb-bar"></span>
       <span>Donor Portal /</span>
       <strong>Donation Drives</strong>
     </div>
+
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
       <span class="bell-dot" style="display:none"></span>
     </button>
+
     <a class="user-pill" href="../profile/index.html">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
       <span>
@@ -83,12 +92,15 @@
       <section class="card hero">
         <div class="hero-text">
           <h1>Community Blood Donation Drives</h1>
-          <p>Find and secure appointments at accredited mobile clinics, collegiate campuses, and regional medical reserves. Your <span class="red" id="heroBloodType">O+</span> donation serves acute pediatric &amp; trauma triage stations.</p>
+          <p>
+            Find and secure appointments at accredited mobile clinics, collegiate campuses, and regional medical reserves.
+            Your <span class="red" id="heroBloodType">O+</span> donation serves acute pediatric &amp; trauma triage stations.
+          </p>
         </div>
         <div class="need">
           <span class="need-icon"><span class="material-symbols-outlined">water_drop</span></span>
           <div>
-            <div class="need-count"><b id="liveDrivesCount">—</b><span>Available Drives</span></div>
+            <div class="need-count"><b id="liveDrivesCount">-</b><span>Available Drives</span></div>
           </div>
         </div>
       </section>
@@ -97,22 +109,28 @@
       <section class="card filters">
         <div class="toggle" role="tablist" aria-label="View mode">
           <button class="toggle-btn active" type="button" role="tab" aria-selected="true">
-            <span class="material-symbols-outlined">view_list</span> List
+            <span class="material-symbols-outlined">view_list</span>
+            List
           </button>
           <button class="toggle-btn" type="button" role="tab" aria-selected="false">
-            <span class="material-symbols-outlined">map</span> Map
+            <span class="material-symbols-outlined">map</span>
+            Map
           </button>
         </div>
+
         <label class="field-search">
           <span class="material-symbols-outlined">search</span>
-          <input type="search" id="filterDriveSearch" placeholder="Search by campus, district, organizer, or landmark...">
+          <input type="search" id="filterDriveSearch" placeholder="Search by drive title, hospital, venue, or address...">
         </label>
+
         <div class="selects">
           <div class="select-wrap">
-            <select class="control" aria-label="Distance">
-              <option selected>Within 15 miles</option>
-              <option>Within 5 miles</option>
-              <option>Within 30 miles</option>
+            <select class="control" aria-label="Locations">
+              <option selected>All Locations</option>
+              <option>Cebu City</option>
+              <option>Mandaue City</option>
+              <option>Lapu-Lapu City</option>
+              <option>Talisay City</option>
             </select>
             <span class="material-symbols-outlined select-arrow">expand_more</span>
           </div>
@@ -125,6 +143,7 @@
             <span class="material-symbols-outlined select-arrow">expand_more</span>
           </div>
         </div>
+
         <div class="quick">
           <span class="quick-label">Quick dates:</span>
           <button class="chip active" type="button">All Upcoming</button>
@@ -133,6 +152,7 @@
         </div>
       </section>
 
+      <!-- ===== Drives List ===== -->
       <section class="drives" id="drivesList" style="margin-bottom: 24px;" aria-live="polite">
         <p class="drive-state">Loading donation drives...</p>
       </section>
@@ -161,29 +181,36 @@
     </div>
   </main>
 
-  <script src="../../supabaseClient.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // Sidebar open / close & visual filter toggles
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
+
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
       menuBtn?.setAttribute('aria-expanded', String(open));
     }
+
     menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
     document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setSidebar(false);
+    });
 
     function escapeDriveValue(value) {
-      return String(value === null || value === undefined ? '' : value)
-        .replace(/[&<>"']/g, character => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        })[character]);
+      return String(value === null || value === undefined ? '' : value).replace(
+        /[&<>'"]/g,
+        (character) =>
+          ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+          }[character])
+      );
     }
 
     function getDriveDateValue(drive) {
@@ -205,7 +232,6 @@
     function formatDriveDate(value) {
       const dateKey = getDriveDateKey(value);
       if (!dateKey) return value ? String(value) : 'Date to be announced';
-
       const [year, month, day] = dateKey.split('-').map(Number);
       return new Date(year, month - 1, day).toLocaleDateString('en-US', {
         month: 'short',
@@ -220,22 +246,41 @@
       const venue = drive.venue_details || drive.venue || '';
       const location = [venue, drive.location || drive.address].filter(Boolean).join(' • ');
       const dateValue = getDriveDateValue(drive);
-      const dateKey = getDriveDateKey(dateValue);
-      const time = drive.operating_hours || drive.operatingHours || drive.event_time || drive.eventTime ||
-        drive.time_slots || drive.timeSlots ||
+      const time =
+        drive.operating_hours ||
+        drive.operatingHours ||
+        drive.event_time ||
+        drive.eventTime ||
+        drive.time_slots ||
+        drive.timeSlots ||
         [drive.start_time || drive.startTime, drive.end_time || drive.endTime].filter(Boolean).join(' – ');
       const status = String(drive.status || '').trim();
-      const bloodTypesValue = drive.blood_types || drive.bloodTypes || drive.blood_type || drive.bloodType;
-      const bloodTypes = Array.isArray(bloodTypesValue) ? bloodTypesValue.join(', ') : bloodTypesValue;
-      const capacity = Number(drive.max_capacity || drive.maxCapacity || drive.target_units || drive.target_donors);
+      const bloodTypesValue =
+        drive.blood_types || drive.bloodTypes || drive.blood_type || drive.bloodType;
+      const bloodTypes = Array.isArray(bloodTypesValue)
+        ? bloodTypesValue.join(', ')
+        : bloodTypesValue;
+      const capacity = Number(
+        drive.max_capacity || drive.maxCapacity || drive.target_units || drive.target_donors
+      );
       const registered = Number(drive.registered_donors || drive.registeredDonors || 0);
       const hasCapacity = Number.isFinite(capacity) && capacity > 0;
-      const remaining = hasCapacity ? Math.max(0, capacity - (Number.isFinite(registered) ? registered : 0)) : null;
+      const remaining = hasCapacity
+        ? Math.max(0, capacity - (Number.isFinite(registered) ? registered : 0))
+        : null;
       const reservedPercent = hasCapacity
-        ? Math.min(100, Math.round(((Number.isFinite(registered) ? registered : 0) / capacity) * 100))
+        ? Math.min(
+            100,
+            Math.round(((Number.isFinite(registered) ? registered : 0) / capacity) * 100)
+          )
         : 0;
-      const imageUrl = [drive.poster_url, drive.image_url]
-        .find(value => typeof value === 'string' && /^https?:\/\//i.test(value));
+
+      // Supports both https:// URLs and Base64 data:image/... posters
+      const imageUrl = [
+        drive.poster_url,
+        drive.image_url,
+        drive.id ? localStorage.getItem(`lifeline_drive_poster_${drive.id}`) : null
+      ].find((value) => typeof value === 'string' && /^(https?:\/\/|data:image\/)/i.test(value));
 
       const params = new URLSearchParams();
       if (drive.id !== null && drive.id !== undefined) params.set('drive', drive.id);
@@ -246,6 +291,7 @@
       if (location) params.set('venue', location);
       if (dateValue) params.set('date', dateValue);
       if (time) params.set('time', time);
+
       const applyHref = `../submit-donation/index.html?${params.toString()}`;
 
       const detailItems = [];
@@ -268,6 +314,7 @@
             <div class="bar"><span style="width: ${reservedPercent}%"></span></div>
           </div>`
         : '';
+
       const imageMarkup = imageUrl
         ? `<img src="${escapeDriveValue(imageUrl)}" alt="${escapeDriveValue(title)}">`
         : '<span class="material-symbols-outlined drive-placeholder-icon" aria-hidden="true">bloodtype</span>';
@@ -311,12 +358,14 @@
         const drives = await getDonationDrives();
         const today = getTodayDateKey();
         const published = drives
-          .filter(drive => {
+          .filter((drive) => {
             if (!drive || !(drive.title || drive.name)) return false;
             const status = String(drive.status || '').trim().toLowerCase();
             const dateKey = getDriveDateKey(getDriveDateValue(drive));
-            return (status === 'published' || status === 'ongoing')
-              && (status === 'ongoing' || !dateKey || dateKey >= today);
+            return (
+              (status === 'published' || status === 'ongoing') &&
+              (status === 'ongoing' || !dateKey || dateKey >= today)
+            );
           })
           .sort((a, b) => {
             const dateA = getDriveDateKey(getDriveDateValue(a)) || '9999-12-31';
@@ -324,30 +373,34 @@
             return dateA.localeCompare(dateB);
           });
 
-        driveCount.textContent = String(published.length);
+        if (driveCount) driveCount.textContent = String(published.length);
+
         if (published.length === 0) {
-          container.innerHTML = '<p class="drive-state">No published donation drives are available right now. Please check back soon.</p>';
+          container.innerHTML =
+            '<p class="drive-state">No published donation drives are available right now. Please check back soon.</p>';
           return;
         }
 
         container.innerHTML = published.map(renderDriveCard).join('');
       } catch (error) {
         console.error('Unable to load donation drives:', error);
-        driveCount.textContent = '—';
-        container.innerHTML = '<p class="drive-state error" role="alert">Donation drives could not be loaded. Please try again later.</p>';
+        if (driveCount) driveCount.textContent = '-';
+        container.innerHTML =
+          '<p class="drive-state error" role="alert">Donation drives could not be loaded. Please try again later.</p>';
       }
     }
 
     // Populate user profile from Supabase
     document.addEventListener('DOMContentLoaded', async () => {
       try {
-        const profile = await populateDonorUI();
-        const heroRed = document.querySelector('.hero-text p .red');
-        if (heroRed && profile) heroRed.textContent = profile.bloodType;
+        if (typeof populateDonorUI === 'function') {
+          const profile = await populateDonorUI();
+          const heroRed = document.querySelector('.hero-text p .red');
+          if (heroRed && profile) heroRed.textContent = profile.bloodType;
+        }
       } catch (error) {
         console.error('Unable to load donor profile:', error);
       }
-
     });
 
     // List / Map toggle (visual only for now)
@@ -369,7 +422,6 @@
       });
     });
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/toast.js"></script>
   <script type="module" src="../../../js/donorDrives.js"></script>
 </body>
