@@ -772,17 +772,17 @@
     function renderDriveCard(drive) {
       const info = buildDriveSummary(drive);
       const detailItems = [];
-      if (time) {
-        detailItems.push(`<li><span class="material-symbols-outlined red">schedule</span><span class="drive-list-text" title="${escapeDriveValue(time)}">${escapeDriveValue(time)}</span></li>`);
+      if (info.time) {
+        detailItems.push(`<li><span class="material-symbols-outlined red">schedule</span><span class="drive-list-text" title="${escapeDriveValue(info.time)}">${escapeDriveValue(info.time)}</span></li>`);
       }
-      if (location) {
-        detailItems.push(`<li><span class="material-symbols-outlined red">location_on</span><span class="drive-list-text" title="${escapeDriveValue(location)}">${escapeDriveValue(location)}</span></li>`);
+      if (info.location) {
+        detailItems.push(`<li><span class="material-symbols-outlined red">location_on</span><span class="drive-list-text" title="${escapeDriveValue(info.location)}">${escapeDriveValue(info.location)}</span></li>`);
       }
-      if (bloodTypes) {
-        detailItems.push(`<li><span class="material-symbols-outlined red">water_drop</span><span class="drive-list-text" title="${escapeDriveValue(bloodTypes)}">${escapeDriveValue(bloodTypes)}</span></li>`);
+      if (info.bloodTypes) {
+        detailItems.push(`<li><span class="material-symbols-outlined red">water_drop</span><span class="drive-list-text" title="${escapeDriveValue(info.bloodTypes)}">${escapeDriveValue(info.bloodTypes)}</span></li>`);
       }
-      if (remaining !== null) {
-        const remainingText = `${remaining} slots open`;
+      if (info.remaining !== null) {
+        const remainingText = `${info.remaining} slots open`;
         detailItems.push(`<li><span class="material-symbols-outlined red">groups</span><span class="drive-list-text">${remainingText}</span></li>`);
       }
 
@@ -812,12 +812,12 @@
               ${info.bloodTypes ? `<span class="badge blue-soft">${escapeDriveValue(info.bloodTypes)}</span>` : ''}
             </div>
             <div class="img-foot">
-              <h3 title="${escapeDriveValue(title)}">${escapeDriveValue(title)}</h3>
-              <span class="date-tag">${escapeDriveValue(formatDriveDate(dateValue))}</span>
+              <h3 title="${escapeDriveValue(info.title)}">${escapeDriveValue(info.title)}</h3>
+              <span class="date-tag">${escapeDriveValue(formatDriveDate(info.dateValue))}</span>
             </div>
           </div>
           <div class="drive-body">
-            ${host ? `<div class="host" title="Host: ${escapeDriveValue(host)}">Host: ${escapeDriveValue(host)}</div>` : ''}
+            ${info.host ? `<div class="host" title="Host: ${escapeDriveValue(info.host)}">Host: ${escapeDriveValue(info.host)}</div>` : ''}
             ${descriptionMarkup}
             ${detailItems.length ? `<ul class="drive-list">${detailItems.join('')}</ul>` : ''}
             ${capacityMarkup}
