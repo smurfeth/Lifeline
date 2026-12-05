@@ -69,7 +69,7 @@
       <span class="bell-dot" style="display:none"></span>
     </button>
     <a class="user-pill" href="../profile/index.html">
-      <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
+      <span class="user-avatar"><img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt=""></span>
       <span>
         <span class="user-name">Loading...</span>
         <span class="user-type">Blood Type —</span>
@@ -162,6 +162,8 @@
   </main>
 
   <script src="../../supabaseClient.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../../../js/donorAvatar.js"></script>
   <script>
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');

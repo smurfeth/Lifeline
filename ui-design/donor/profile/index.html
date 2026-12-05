@@ -81,7 +81,7 @@
       </div>
     </div>
     <a class="user-pill" href="index.html">
-      <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
+      <span class="user-avatar"><img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt=""></span>
       <span>
         <span class="user-name" id="nav-donor-name">Loading...</span>
         <span class="user-type" id="nav-blood-type">Blood Type —</span>
@@ -93,7 +93,7 @@
     <section class="card profile-head">
       <div class="profile-id">
         <div class="photo">
-          <img src="../../assets/Icon%20Profile.png" alt="Donor photo">
+          <img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt="Donor profile photo">
           <span class="photo-check"><span class="material-symbols-outlined">check</span></span>
         </div>
         <div>
@@ -220,15 +220,6 @@
 
         <section class="card">
           <div class="card-head">
-            <h2><span class="material-symbols-outlined red">military_tech</span>Donor Milestone</h2>
-          </div>
-          <div id="donorMilestoneBadge">
-            <div style="padding:14px;border-radius:12px;background:#F8FAFC;color:#64748B;font-size:13px;">Loading milestone badge...</div>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
             <h2><span class="material-symbols-outlined red">monitor_heart</span>Clinical Baseline</h2>
             <span class="small-muted" style="background:#F1F5F9;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;">
               <span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;">lock</span> Staff Only (Clinical Validated)
@@ -278,6 +269,18 @@
         <button type="button" id="closeProfileModal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B;">&times;</button>
       </div>
       <form id="profileForm" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+        <div class="profile-photo-editor">
+          <img class="profile-photo-preview" id="editProfilePhotoPreview" data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt="Profile photo preview">
+          <div class="profile-photo-controls">
+            <strong>Profile Photo</strong>
+            <small>Choose a JPG, PNG, or WebP image up to 10 MB. It will be optimized automatically.</small>
+            <div class="profile-photo-actions">
+              <label class="btn btn-light" for="editProfilePhotoInput">Choose Photo</label>
+              <button type="button" class="link-btn" id="removeProfilePhoto">Remove Photo</button>
+            </div>
+            <input type="file" id="editProfilePhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+        </div>
         <div>
           <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Full Legal Name</label>
           <input type="text" id="editFullName" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;" required>
@@ -404,6 +407,7 @@
     import { supabase } from '../../../js/supabaseClient.js';
     import { showToast } from '../../../js/toast.js';
     import { getDonorMilestone } from '../../../js/donorBadge.js';
+    import { applyDonorAvatar, optimizeDonorAvatar } from '../../../js/donorAvatar.js';
 
     // Sidebar open / close
     const body = document.body;
@@ -420,6 +424,8 @@
         setSidebar(false);
         toggleModal('editProfileModal', false);
         toggleModal('editEmergencyModal', false);
+        toggleModal('loginEmailModal', false);
+        toggleModal('changePasswordModal', false);
       }
     });
 
@@ -438,6 +444,7 @@
 
     let currentUser = null;
     let currentProfile = null;
+    let pendingAvatarDataUrl;
 
     async function loadProfileData() {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -451,14 +458,14 @@
         supabase.from('profiles').select('*').eq('id', user.id).single(),
         supabase
           .from('donation_records')
-          .select('id, status, preferred_date')
+          .select('id, status, preferred_date, created_at')
           .eq('donor_id', user.id)
-          .order('preferred_date', { ascending: false })
       ]);
 
       const meta = user.user_metadata || {};
+      applyDonorAvatar(meta.avatar_data_url);
       const fullName = profile?.full_name || meta.full_name || user.email.split('@')[0];
-      const bloodType = (profile?.blood_type || meta.blood_type || 'O+').toUpperCase();
+      const bloodType = (profile?.blood_group || profile?.blood_type || meta.blood_group || meta.blood_type || 'O+').toUpperCase();
       const phone = profile?.contact_number || profile?.phone || meta.phone || 'Not provided';
       const address = profile?.address || meta.address || 'Cebu City, Philippines';
       const dob = profile?.dob || meta.dob || '';
@@ -467,7 +474,7 @@
       const shortId = `D-${user.id.slice(0, 5).toUpperCase()}`;
 
       const completed = (records || []).filter((r) =>
-        ['completed', 'approved'].includes((r.status || '').toLowerCase())
+        (r.status || '').trim().toLowerCase() === 'completed'
       );
       const totalDonations = completed.length;
       const totalMl = totalDonations * 450;
@@ -479,8 +486,15 @@
       let nextEligibleSub = 'Immediate Clearance';
       let daysRemaining = 0;
 
-      if (completed.length > 0 && completed[0].preferred_date) {
-        const lastDate = new Date(completed[0].preferred_date + 'T00:00:00');
+      const latestCompletedDate = completed.reduce((latest, record) => {
+        const dateValue = record.preferred_date || record.created_at;
+        const recordDate = dateValue ? new Date(`${dateValue.split('T')[0]}T00:00:00`) : null;
+        return recordDate && !Number.isNaN(recordDate.getTime()) && recordDate > latest
+          ? recordDate
+          : latest;
+      }, new Date(0));
+      if (latestCompletedDate.getTime() > 0) {
+        const lastDate = latestCompletedDate;
         const nextDate = new Date(lastDate);
         nextDate.setDate(nextDate.getDate() + 56);
         const today = new Date();
@@ -607,18 +621,18 @@
       const badgeContainer = document.getElementById('donorMilestoneBadge');
       if (badgeContainer) {
         badgeContainer.innerHTML = `
-          <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:${milestone.bg || '#FFF1F2'};border:1px solid ${milestone.border || '#FECDD3'};">
-            <span class="material-symbols-outlined" style="font-size:32px;color:${milestone.color || '#B7131A'};">
+          <div class="donor-milestone-card" style="--milestone-accent:${milestone.accentColor};--milestone-bg:${milestone.bgColor};--milestone-border:${milestone.borderColor};">
+            <span class="donor-milestone-icon material-symbols-outlined">
               ${milestone.icon || 'military_tech'}
             </span>
-            <div>
-              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748B;">
-                5-Tier Recognition &bull; ${totalDonations} Unit${totalDonations === 1 ? '' : 's'} Donated
+            <div class="donor-milestone-content">
+              <div class="donor-milestone-label">
+                Donor Milestone Tier &bull; ${totalDonations} Completed
               </div>
-              <div style="font-size:16px;font-weight:800;color:${milestone.color || '#881337'};margin-top:2px;">
+              <div class="donor-milestone-title">
                 ${tierTitle}
               </div>
-              <div style="font-size:12px;color:#475569;margin-top:2px;">
+              <div class="donor-milestone-next">
                 ${tierSub}
               </div>
             </div>
@@ -640,7 +654,36 @@
       document.getElementById('editBloodGroup').value = currentProfile.bloodType || 'O+';
       document.getElementById('editSex').value =
         currentProfile.sex === 'Female' ? 'Female' : 'Male';
+      pendingAvatarDataUrl = undefined;
+      const photoInput = document.getElementById('editProfilePhotoInput');
+      if (photoInput) photoInput.value = '';
+      const preview = document.getElementById('editProfilePhotoPreview');
+      if (preview) {
+        preview.src = currentUser.user_metadata?.avatar_data_url ||
+          preview.dataset.fallbackSrc ||
+          '../../assets/donor-avatar.svg';
+      }
       toggleModal('editProfileModal', true);
+    });
+
+    document.getElementById('editProfilePhotoInput')?.addEventListener('change', async (event) => {
+      const file = event.currentTarget.files?.[0];
+      if (!file) return;
+      try {
+        pendingAvatarDataUrl = await optimizeDonorAvatar(file);
+        document.getElementById('editProfilePhotoPreview').src = pendingAvatarDataUrl;
+      } catch (error) {
+        event.currentTarget.value = '';
+        showToast(error.message || 'Could not use that profile photo.', 'error');
+      }
+    });
+
+    document.getElementById('removeProfilePhoto')?.addEventListener('click', () => {
+      pendingAvatarDataUrl = '';
+      document.getElementById('editProfilePhotoInput').value = '';
+      document.getElementById('editProfilePhotoPreview').src =
+        document.getElementById('editProfilePhotoPreview').dataset.fallbackSrc ||
+        '../../assets/donor-avatar.svg';
     });
 
     document.getElementById('closeProfileModal')?.addEventListener('click', () =>
@@ -668,19 +711,31 @@
       }
 
       // Save to public.profiles (core columns) + sync metadata (dob, sex)
-      const [{ error: profileErr }] = await Promise.all([
+      const userMetadata = {
+        full_name: fullName,
+        phone,
+        address,
+        dob,
+        blood_group: bloodType,
+        blood_type: bloodType,
+        sex
+      };
+      if (pendingAvatarDataUrl !== undefined) {
+        userMetadata.avatar_data_url = pendingAvatarDataUrl;
+      }
+      const [profileResult, authResult] = await Promise.all([
         supabase.from('profiles').upsert({
           id: currentUser.id,
           full_name: fullName,
           role: 'donor',
           contact_number: phone || null,
           address: address || null,
-          blood_type: bloodType || null
+          blood_group: bloodType || null
         }),
-        supabase.auth.updateUser({
-          data: { full_name: fullName, phone, address, dob, blood_type: bloodType, sex }
-        })
+        supabase.auth.updateUser({ data: userMetadata })
       ]);
+      const profileErr = profileResult.error;
+      const authErr = authResult.error;
 
       if (saveBtn) {
         saveBtn.disabled = false;
@@ -692,7 +747,14 @@
         showToast('Failed to update profile: ' + profileErr.message, 'error');
         return;
       }
+      if (authErr) {
+        console.error('Error saving profile settings:', authErr);
+        showToast('Profile details saved, but the photo or account settings could not be saved: ' + authErr.message, 'error');
+        return;
+      }
 
+      if (authResult.data.user) currentUser = authResult.data.user;
+      pendingAvatarDataUrl = undefined;
       toggleModal('editProfileModal', false);
       await loadProfileData();
       showToast('Personal information and blood type updated!', 'success', 'Profile Saved');
@@ -833,6 +895,122 @@
       }
     }
 
+    // Login email notification preference
+    const loginEmailKey = 'lifeline_login_email_notifications';
+    const loginEmailSub = document.getElementById('sub2FA');
+    const loginEmailCheckbox = document.getElementById('loginEmailEnabled');
+    const loginEmailEnabled = () => {
+      const savedPreference = currentUser?.user_metadata?.login_email_notifications;
+      return savedPreference === undefined
+        ? localStorage.getItem(loginEmailKey) !== 'disabled'
+        : savedPreference !== false;
+    };
+    const syncLoginEmailPreference = () => {
+      const enabled = loginEmailEnabled();
+      if (loginEmailSub) {
+        loginEmailSub.textContent = enabled
+          ? 'Enabled · every login sends an email notification'
+          : 'Disabled · login emails are not sent';
+      }
+      if (loginEmailCheckbox) loginEmailCheckbox.checked = enabled;
+    };
+
+    syncLoginEmailPreference();
+    document.getElementById('btnManage2FA')?.addEventListener('click', () =>
+      toggleModal('loginEmailModal', true)
+    );
+    document.getElementById('closeLoginEmailModal')?.addEventListener('click', () =>
+      toggleModal('loginEmailModal', false)
+    );
+    document.getElementById('cancelLoginEmailModal')?.addEventListener('click', () =>
+      toggleModal('loginEmailModal', false)
+    );
+    document.getElementById('loginEmailForm')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const saveButton = event.currentTarget.querySelector('button[type="submit"]');
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = 'Saving...';
+      }
+
+      try {
+        const { data, error } = await supabase.auth.updateUser({
+          data: { login_email_notifications: Boolean(loginEmailCheckbox?.checked) }
+        });
+        if (error) {
+          showToast(error.message || 'Could not save notification preference.', 'error');
+          return;
+        }
+        if (data.user) currentUser = data.user;
+        localStorage.setItem(
+          loginEmailKey,
+          loginEmailCheckbox?.checked ? 'enabled' : 'disabled'
+        );
+        syncLoginEmailPreference();
+        toggleModal('loginEmailModal', false);
+        showToast('Login email preference saved.', 'success');
+      } catch (error) {
+        console.error('Could not save login email preference:', error);
+        showToast('Could not save notification preference. Please try again.', 'error');
+      } finally {
+        if (saveButton) {
+          saveButton.disabled = false;
+          saveButton.textContent = 'Save Preference';
+        }
+      }
+    });
+
+    // Account password
+    document.getElementById('btnChangePassword')?.addEventListener('click', () =>
+      toggleModal('changePasswordModal', true)
+    );
+    document.getElementById('closePasswordModal')?.addEventListener('click', () =>
+      toggleModal('changePasswordModal', false)
+    );
+    document.getElementById('cancelPasswordModal')?.addEventListener('click', () =>
+      toggleModal('changePasswordModal', false)
+    );
+    document.getElementById('changePasswordForm')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      if (newPassword.length < 8) {
+        showToast('Password must be at least 8 characters.', 'error');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast('Passwords do not match.', 'error');
+        return;
+      }
+
+      const saveButton = event.currentTarget.querySelector('button[type="submit"]');
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = 'Updating...';
+      }
+      try {
+        const { error } = await supabase.auth.updateUser({ password: newPassword });
+        if (error) {
+          showToast(error.message || 'Could not update password.', 'error');
+          return;
+        }
+        localStorage.setItem('lifeline_pwd_changed', 'Changed just now');
+        const passwordStatus = document.getElementById('subPassword');
+        if (passwordStatus) passwordStatus.textContent = 'Password changed successfully';
+        event.currentTarget.reset();
+        toggleModal('changePasswordModal', false);
+        showToast('Your account password has been updated.', 'success');
+      } catch (error) {
+        console.error('Could not update account password:', error);
+        showToast('Could not update password. Please try again.', 'error');
+      } finally {
+        if (saveButton) {
+          saveButton.disabled = false;
+          saveButton.textContent = 'Update Password';
+        }
+      }
+    });
+
     // Wire Logout
     document.getElementById('logoutBtn')?.addEventListener('click', async (e) => {
       e.preventDefault();
@@ -841,6 +1019,7 @@
     });
 
     await loadProfileData();
+    syncLoginEmailPreference();
   </script>
 </body>
 </html>

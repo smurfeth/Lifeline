@@ -31,8 +31,8 @@ h1, h2, .stat-value { font-family: Montserrat, sans-serif; }
 .search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-family: Inter, sans-serif; font-size: 14px; color: var(--ink); }
 .search input::placeholder { color: var(--muted); }
 .user-pill { display: flex; align-items: center; gap: 8px; padding: 4px 16px; background: #fff; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
-.user-avatar { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--red); border-radius: 50%; }
-.user-avatar img { width: 14px; height: 14px; max-width: none; }
+.user-avatar { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--red); border-radius: 50%; flex-shrink: 0; }
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; max-width: none; }
 .user-name { display: block; font-size: 12px; line-height: 16px; font-weight: 600; }
 .user-type { display: block; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--green); }
 
@@ -48,8 +48,8 @@ h1, h2, .stat-value { font-family: Montserrat, sans-serif; }
 /* ---------- Profile header ---------- */
 .profile-head { flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 .profile-id { display: flex; align-items: center; gap: 16px; }
-.photo { position: relative; }
-.photo img { width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--border); display: block; }
+.photo { position: relative; width: 80px; height: 80px; display: grid; place-items: center; background: var(--red); border-radius: 50%; }
+.photo img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; display: block; }
 .photo-check { position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; background: var(--green); color: #fff; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
 .photo-check .material-symbols-outlined { font-size: 14px; }
 .name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -135,6 +135,13 @@ div.toggle { cursor: default; }
 .ico { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; vertical-align: middle; }
 .stat-label .ico { width: 20px; height: 20px; }
 .with-ico { display: flex; align-items: center; gap: 8px; }
+.profile-photo-editor { display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 8px; background: var(--surface-2); }
+.profile-photo-preview { width: 72px; height: 72px; flex: 0 0 72px; border: 2px solid var(--border); border-radius: 50%; background: var(--red); object-fit: cover; }
+.profile-photo-controls { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.profile-photo-controls > strong { font-size: 14px; }
+.profile-photo-controls > small { font-size: 12px; color: var(--muted); }
+.profile-photo-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.profile-photo-actions label { cursor: pointer; }
 
 .donor-milestone-card {
   display: flex;
