@@ -136,6 +136,43 @@ div.toggle { cursor: default; }
 .stat-label .ico { width: 20px; height: 20px; }
 .with-ico { display: flex; align-items: center; gap: 8px; }
 
+.donor-milestone-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--milestone-border);
+  border-radius: 12px;
+  background: var(--milestone-bg);
+}
+.donor-milestone-icon {
+  flex-shrink: 0;
+  font-size: 28px;
+  color: var(--milestone-accent);
+}
+.donor-milestone-content { min-width: 0; }
+.donor-milestone-label {
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .35px;
+  color: var(--milestone-accent);
+}
+.donor-milestone-title {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--milestone-accent);
+}
+.donor-milestone-next {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--muted);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   .grid { grid-template-columns: 1fr; }
