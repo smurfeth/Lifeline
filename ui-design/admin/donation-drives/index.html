@@ -58,9 +58,13 @@
       <span>Admin Portal /</span>
       <strong>Donation Drives</strong>
     </div>
+    <label class="search top">
+      <span class="material-symbols-outlined">search</span>
+      <input type="search" placeholder="Search blood drives, venues, partner organizations...">
+    </label>
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
-      <span class="bell-dot" style="display:none"></span>
+      <span class="bell-dot"></span>
     </button>
     <a class="user-pill" href="#">
       <span class="user-avatar"><img src="../../assets/Icon%20Profile.png" alt=""></span>
@@ -76,10 +80,7 @@
 
       <div class="page-head">
         <div><h1 style="font-size:32px;line-height:40px;color:#181C1E">Donation Drives Directory &amp; Status Inspection</h1><p>Supervise, inspect operational details, and monitor the live lifecycle status of scheduled facility donation drives.</p></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-light" type="button" id="exportDrivesBtn"><span class="material-symbols-outlined">download</span> Export Drives Report (CSV / PDF)</button>
-          <button class="btn btn-red" type="button" id="openCreateDriveBtn" style="background:#B7131A;color:#fff;border:none;padding:0 16px;height:40px;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><span class="material-symbols-outlined">add</span> Add Donation Drive</button>
-        </div>
+        <button class="btn btn-light" type="button" id="exportDrivesBtn"><span class="material-symbols-outlined">download</span> Export Drives Report (CSV / PDF)</button>
       </div>
 
       <section class="stats">
@@ -121,12 +122,11 @@
       if (e.key === 'Escape') {
         setSidebar(false);
         closeAdminDriveModal();
-        closeCreateDriveModal();
       }
     });
 
     // =========================================================================
-    // ADMIN DONATION DRIVES SUPERVISION & CREATION (SUPABASE + LOCAL STORAGE)
+    // ADMIN DONATION DRIVES SUPERVISION (READ-ONLY + STATUS INSPECTION)
     // =========================================================================
     const DRIVES_KEY = 'lifeline_drives';
     let supabaseDrives = [];
@@ -181,183 +181,13 @@
     let inspectingDriveId = null;
 
     const drivesTbody = document.querySelector('.table.plain tbody');
+    const topSearch = document.querySelector('.topbar .search input');
     const filterSearch = document.querySelector('.d-filters .search input');
     const hostSelect = document.querySelector('select[aria-label="Host"]');
     const driveTabBtns = document.querySelectorAll('.d-tabs .tabs .tab');
     const exportBtn = document.getElementById('exportDrivesBtn');
 
-    // Create Donation Drive Modal
-    const createDriveModal = document.createElement('div');
-    createDriveModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:460;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;';
-    createDriveModal.innerHTML = `
-      <div style="background:#fff;border-radius:16px;max-width:540px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #EFE6E3;background:#FBF2EE;">
-          <div>
-            <h2 style="font-size:17px;font-weight:700;color:#1E1B19;">Schedule New Donation Drive</h2>
-            <small style="color:#5B403D;">Publish a blood donation campaign directly to Supabase</small>
-          </div>
-          <button type="button" id="closeCdModal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#5B403D;">&times;</button>
-        </div>
-        <form id="createDriveForm" style="padding:20px 22px;display:flex;flex-direction:column;gap:12px;font-size:13px;max-height:80vh;overflow-y:auto;">
-          <div>
-            <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Drive Title *</label>
-            <input type="text" id="cdTitle" placeholder="e.g. Cebu IT Park Blood Crusade" required style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Host Facility / Hospital *</label>
-              <input type="text" id="cdFacility" placeholder="e.g. St. Jude Regional Blood Bank" required style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-            </div>
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Coordinator Name</label>
-              <input type="text" id="cdCoordinator" placeholder="e.g. Dr. Maria Santos" style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Event Date *</label>
-              <input type="date" id="cdDate" required style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-            </div>
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Start Time</label>
-              <input type="text" id="cdStart" value="08:00 AM" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-            </div>
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">End Time</label>
-              <input type="text" id="cdEnd" value="04:00 PM" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Venue / Location *</label>
-              <input type="text" id="cdVenue" placeholder="e.g. Ayala Center Concourse" required style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-            </div>
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">City / Address</label>
-              <input type="text" id="cdAddress" placeholder="e.g. Cebu Business Park, Cebu City" style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Target Donors</label>
-              <input type="number" id="cdTarget" value="150" min="10" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-            </div>
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Max Capacity</label>
-              <input type="number" id="cdMax" value="200" min="10" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-            </div>
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Initial Status</label>
-              <select id="cdStatus" style="width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;">
-                <option value="Published">Published (Upcoming)</option>
-                <option value="Ongoing">Ongoing (Live Now)</option>
-                <option value="Draft">Draft</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label style="display:block;font-size:11px;font-weight:700;color:#546067;margin-bottom:4px;text-transform:uppercase;">Prioritized Blood Types (comma-separated)</label>
-            <input type="text" id="cdBloodTypes" value="All Blood Types" style="width:100%;padding:9px 12px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;">
-          </div>
-          <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid #EFE6E3;">
-            <button type="button" class="btn btn-light" id="cancelCdModal">Cancel</button>
-            <button type="submit" id="submitCdBtn" style="background:#B7131A;color:#fff;padding:9px 18px;border-radius:8px;border:none;font-weight:600;cursor:pointer;">Publish Drive</button>
-          </div>
-        </form>
-      </div>
-    `;
-    document.body.appendChild(createDriveModal);
-
-    function closeCreateDriveModal() { createDriveModal.style.display = 'none'; }
-    document.getElementById('openCreateDriveBtn')?.addEventListener('click', () => { createDriveModal.style.display = 'flex'; });
-    document.getElementById('closeCdModal').addEventListener('click', closeCreateDriveModal);
-    document.getElementById('cancelCdModal').addEventListener('click', closeCreateDriveModal);
-
-    document.getElementById('createDriveForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const submitBtn = document.getElementById('submitCdBtn');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Saving...';
-
-      const title = document.getElementById('cdTitle').value.trim();
-      const facility = document.getElementById('cdFacility').value.trim();
-      const contactPerson = document.getElementById('cdCoordinator').value.trim() || 'Clinical Staff';
-      const eventDate = document.getElementById('cdDate').value;
-      const startTime = document.getElementById('cdStart').value.trim() || '08:00 AM';
-      const endTime = document.getElementById('cdEnd').value.trim() || '04:00 PM';
-      const venue = document.getElementById('cdVenue').value.trim();
-      const address = document.getElementById('cdAddress').value.trim();
-      const targetDonors = Number(document.getElementById('cdTarget').value) || 100;
-      const maxCapacity = Number(document.getElementById('cdMax').value) || 120;
-      const status = document.getElementById('cdStatus').value;
-      const bloodTypes = document.getElementById('cdBloodTypes').value.split(',').map(s => s.trim()).filter(Boolean);
-
-      const dbPayload = {
-        title,
-        facility_name: facility,
-        contact_person: contactPerson,
-        drive_date: eventDate,
-        event_date: eventDate,
-        start_time: startTime,
-        end_time: endTime,
-        location: venue,
-        venue,
-        address,
-        target_donors: targetDonors,
-        max_capacity: maxCapacity,
-        blood_types: bloodTypes.length ? bloodTypes : ['All'],
-        status
-      };
-
-      let savedToDb = false;
-      if (typeof SUPABASE_URL !== 'undefined') {
-        const token = localStorage.getItem('lifeline_token');
-        try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives`, {
-            method: 'POST',
-            headers: Object.assign({}, getHeaders(token), { 'Prefer': 'return=representation' }),
-            body: JSON.stringify(dbPayload)
-          });
-          if (res.ok) {
-            savedToDb = true;
-          } else {
-            const errMsg = await res.text();
-            alert('Supabase error saving drive: ' + errMsg);
-          }
-        } catch (err) {
-          console.warn('Supabase drive insert error:', err);
-        }
-      }
-
-      if (!savedToDb) {
-        const localList = JSON.parse(localStorage.getItem(DRIVES_KEY) || '[]');
-        localList.unshift({
-          id: 'DRV-' + Date.now(),
-          title,
-          facility,
-          contactPerson,
-          eventDate,
-          startTime,
-          endTime,
-          venue,
-          address,
-          targetDonors,
-          maxCapacity,
-          bloodTypes,
-          status
-        });
-        saveAdminDrives(localList);
-      }
-
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Publish Drive';
-      e.target.reset();
-      closeCreateDriveModal();
-      await loadDrivesFromSupabase();
-      renderAdminDrives();
-    });
-
-    // Inspect Modal
+    // Inspect Modal (Admin supervises status only; Staff creates drives)
     const adminDriveModal = document.createElement('div');
     adminDriveModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:450;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;';
     adminDriveModal.innerHTML = `
@@ -470,7 +300,7 @@
         driveTabBtns[4].innerHTML = `<span class="material-symbols-outlined">cancel</span> Cancelled (${cancelled.length})`;
       }
 
-      const q = (filterSearch?.value || '').trim().toLowerCase();
+      const q = ((filterSearch?.value || '') + ' ' + (topSearch?.value || '')).trim().toLowerCase();
       const hostVal = hostSelect ? hostSelect.value : 'all';
 
       const filtered = list.filter(d => {
@@ -487,7 +317,7 @@
       if (footSpan) footSpan.innerHTML = `Showing <b>${filtered.length}</b> of <b>${list.length}</b> registered donation drives`;
 
       if (filtered.length === 0) {
-        drivesTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:#546067;">No donation drives found. Click <b>Add Donation Drive</b> to schedule one.</td></tr>`;
+        drivesTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:#546067;">No donation drives found in Supabase.</td></tr>`;
         return;
       }
 
@@ -519,7 +349,7 @@
       });
     });
 
-    filterSearch?.addEventListener('input', renderAdminDrives);
+    [topSearch, filterSearch].forEach(inp => inp?.addEventListener('input', renderAdminDrives));
     hostSelect?.addEventListener('change', renderAdminDrives);
 
     exportBtn?.addEventListener('click', () => {
