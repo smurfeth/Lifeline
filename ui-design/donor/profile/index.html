@@ -182,15 +182,6 @@
       <div class="col">
         <section class="card">
           <div class="card-head">
-            <h2><span class="material-symbols-outlined red">military_tech</span>Donor Milestone</h2>
-          </div>
-          <div id="donorMilestoneBadge">
-            <div style="padding:14px;border-radius:12px;background:#F8FAFC;color:#64748B;font-size:13px;">Loading milestone badge...</div>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
             <span class="eyebrow">DIGITAL DONOR CARD</span>
             <span class="pill pill-green">Active Pass</span>
           </div>
@@ -249,11 +240,7 @@
           </div>
           <div class="toggles">
             <div class="toggle">
-<<<<<<<<< Temporary merge branch 1
               <span><b>Two-Factor Authentication</b><small id="sub2FA">Email OTP verification enabled</small></span>
-=========
-              <span><b>Login Email Notifications</b><small id="sub2FA">Every login sends an email notification</small></span>
->>>>>>>>> Temporary merge branch 2
               <button class="btn-sm" type="button" id="btnManage2FA">Manage</button>
             </div>
             <div class="toggle">
@@ -329,49 +316,7 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="loginEmailModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
-    <div class="modal-card" style="background:#fff;border-radius:16px;max-width:420px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
-        <h2 style="font-size:18px;font-weight:700;color:#1E293B;">Login Email Notifications</h2>
-        <button type="button" id="closeLoginEmailModal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B;">&times;</button>
-      </div>
-      <form id="loginEmailForm" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
-        <label class="toggle" style="margin:0;">
-          <span><b>Email notification on every login</b><small>Receive a security email after a successful sign-in</small></span>
-          <input type="checkbox" id="loginEmailEnabled">
-        </label>
-        <div style="display:flex;justify-content:flex-end;gap:12px;">
-          <button type="button" id="cancelLoginEmailModal" class="btn btn-light">Cancel</button>
-          <button type="submit" class="btn btn-red">Save Preference</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="changePasswordModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
-    <div class="modal-card" style="background:#fff;border-radius:16px;max-width:420px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
-        <h2 style="font-size:18px;font-weight:700;color:#1E293B;">Change Account Password</h2>
-        <button type="button" id="closePasswordModal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B;">&times;</button>
-      </div>
-      <form id="changePasswordForm" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
-        <div>
-          <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">New Password</label>
-          <input type="password" id="newPassword" minlength="8" autocomplete="new-password" required style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Confirm New Password</label>
-          <input type="password" id="confirmPassword" minlength="8" autocomplete="new-password" required style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;">
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:12px;">
-          <button type="button" id="cancelPasswordModal" class="btn btn-light">Cancel</button>
-          <button type="submit" class="btn btn-red">Update Password</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
->>>>>>>>> Temporary merge branch 2
+  <!-- Edit Emergency Contact Modal -->
   <div class="modal-overlay" id="editEmergencyModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
     <div class="modal-card" style="background:#fff;border-radius:16px;max-width:480px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
