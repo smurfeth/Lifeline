@@ -105,31 +105,31 @@
         </div>
         <label class="field-search">
           <span class="material-symbols-outlined">search</span>
-          <input type="search" id="filterDriveSearch" placeholder="Search by campus, district, organizer, or landmark...">
+          <input type="search" id="filterDriveSearch" placeholder="Search by drive title, hospital, venue, or address...">
         </label>
         <div class="selects">
           <div class="select-wrap">
-            <select class="control" aria-label="Distance">
-              <option selected>Within 15 miles</option>
-              <option>Within 5 miles</option>
-              <option>Within 30 miles</option>
+            <select class="control" id="filterDistance" aria-label="Distance">
+              <option value="all" selected>All Locations</option>
+              <option value="15">Within 15 miles</option>
+              <option value="5">Within 5 miles</option>
             </select>
             <span class="material-symbols-outlined select-arrow">expand_more</span>
           </div>
           <div class="select-wrap">
-            <select class="control" aria-label="Blood need">
-              <option selected>All blood types</option>
-              <option>Urgent Need (O+, O-, B-)</option>
-              <option>Platelets only</option>
+            <select class="control" id="filterBloodNeed" aria-label="Blood need">
+              <option value="all" selected>All blood types</option>
+              <option value="my_type">Matches My Blood Type</option>
+              <option value="urgent">Urgent Need (O+, O-, B-)</option>
             </select>
             <span class="material-symbols-outlined select-arrow">expand_more</span>
           </div>
         </div>
         <div class="quick">
           <span class="quick-label">Quick dates:</span>
-          <button class="chip active" type="button">All Upcoming</button>
-          <button class="chip" type="button">Today &amp; Tomorrow</button>
-          <button class="chip" type="button">Upcoming Weekend</button>
+          <button class="chip active" type="button" data-date-filter="all">All Upcoming</button>
+          <button class="chip" type="button" data-date-filter="today_tomorrow">Today &amp; Tomorrow</button>
+          <button class="chip" type="button" data-date-filter="weekend">Upcoming Weekend</button>
         </div>
       </section>
 
@@ -163,7 +163,6 @@
 
   <script src="../../supabaseClient.js"></script>
   <script>
-    // Sidebar open / close & visual filter toggles
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
     function setSidebar(open) {
@@ -174,6 +173,12 @@
     document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
+
+    let allPublishedDrives = [];
+    let donorBloodType = 'O+';
+    let currentSearchQuery = '';
+    let currentBloodFilter = 'all';
+    let currentDateFilter = 'all';
 
     function escapeDriveValue(value) {
       return String(value === null || value === undefined ? '' : value)
@@ -195,11 +200,12 @@
       return match ? match[0] : '';
     }
 
-    function getTodayDateKey() {
-      const today = new Date();
-      const month = String(today.getMonth() + 1).padStart(2, '0');
-      const day = String(today.getDate()).padStart(2, '0');
-      return `${today.getFullYear()}-${month}-${day}`;
+    function getLocalDateOffsetKey(daysOffset = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${month}-${day}`;
     }
 
     function formatDriveDate(value) {
@@ -214,19 +220,35 @@
       });
     }
 
+    function formatTime12(time24) {
+      if (!time24) return '';
+      if (time24.includes('AM') || time24.includes('PM')) return time24;
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      if (isNaN(h)) return time24;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
     function renderDriveCard(drive) {
-      const title = drive.title || drive.name;
-      const host = drive.host_name || drive.facility_name || drive.facility || '';
+      const title = drive.title || drive.name || 'Community Blood Drive';
+      const host = drive.facility_name || drive.host_name || drive.facility || '';
       const venue = drive.venue_details || drive.venue || '';
-      const location = [venue, drive.location || drive.address].filter(Boolean).join(' • ');
+      const address = drive.address || drive.location || '';
+      const location = [venue, address && address !== venue ? address : ''].filter(Boolean).join(' • ');
       const dateValue = getDriveDateValue(drive);
-      const dateKey = getDriveDateKey(dateValue);
+      const startTime = formatTime12(drive.start_time || drive.startTime || '');
+      const endTime = formatTime12(drive.end_time || drive.endTime || '');
       const time = drive.operating_hours || drive.operatingHours || drive.event_time || drive.eventTime ||
-        drive.time_slots || drive.timeSlots ||
-        [drive.start_time || drive.startTime, drive.end_time || drive.endTime].filter(Boolean).join(' – ');
-      const status = String(drive.status || '').trim();
+        ([startTime, endTime].filter(Boolean).join(' – ')) || drive.time_slots || drive.timeSlots || '';
+      const status = String(drive.status || 'Published').trim();
       const bloodTypesValue = drive.blood_types || drive.bloodTypes || drive.blood_type || drive.bloodType;
-      const bloodTypes = Array.isArray(bloodTypesValue) ? bloodTypesValue.join(', ') : bloodTypesValue;
+      const bloodTypesArr = Array.isArray(bloodTypesValue)
+        ? bloodTypesValue
+        : (typeof bloodTypesValue === 'string' && bloodTypesValue ? bloodTypesValue.split(',').map(s => s.trim()) : ['All']);
+      const bloodTypes = bloodTypesArr.join(', ');
+
       const capacity = Number(drive.max_capacity || drive.maxCapacity || drive.target_units || drive.target_donors);
       const registered = Number(drive.registered_donors || drive.registeredDonors || 0);
       const hasCapacity = Number.isFinite(capacity) && capacity > 0;
@@ -234,12 +256,13 @@
       const reservedPercent = hasCapacity
         ? Math.min(100, Math.round(((Number.isFinite(registered) ? registered : 0) / capacity) * 100))
         : 0;
-      const imageUrl = [drive.poster_url, drive.image_url]
-        .find(value => typeof value === 'string' && /^https?:\/\//i.test(value));
+
+      const imageUrl = [drive.poster_data_url, drive.posterDataUrl, drive.poster_url, drive.image_url]
+        .find(value => typeof value === 'string' && (/^https?:\/\//i.test(value) || /^data:image\//i.test(value)));
 
       const params = new URLSearchParams();
       if (drive.id !== null && drive.id !== undefined) params.set('drive', drive.id);
-      const facilityId = drive.hospital_id || drive.facility_id || drive.facility || '';
+      const facilityId = drive.hospital_id || drive.facility_id || host || '';
       if (facilityId) params.set('facility', facilityId);
       params.set('name', title);
       if (host) params.set('host', host);
@@ -269,7 +292,7 @@
           </div>`
         : '';
       const imageMarkup = imageUrl
-        ? `<img src="${escapeDriveValue(imageUrl)}" alt="${escapeDriveValue(title)}">`
+        ? `<img src="${escapeDriveValue(imageUrl)}" alt="${escapeDriveValue(title)}" style="width:100%;height:100%;object-fit:cover;">`
         : '<span class="material-symbols-outlined drive-placeholder-icon" aria-hidden="true">bloodtype</span>';
 
       return `
@@ -299,24 +322,82 @@
       `;
     }
 
+    function applyDriveFilters() {
+      const container = document.getElementById('drivesList');
+      const driveCount = document.getElementById('liveDrivesCount');
+      const todayKey = getLocalDateOffsetKey(0);
+      const tomorrowKey = getLocalDateOffsetKey(1);
+
+      const q = currentSearchQuery.trim().toLowerCase();
+      const filtered = allPublishedDrives.filter(drive => {
+        // 1. Search query match
+        if (q) {
+          const haystack = [
+            drive.title,
+            drive.name,
+            drive.facility_name,
+            drive.host_name,
+            drive.facility,
+            drive.venue,
+            drive.venue_details,
+            drive.address,
+            drive.location,
+            drive.description
+          ].filter(Boolean).join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        // 2. Blood type filter match
+        const btsRaw = drive.blood_types || drive.bloodTypes || ['All'];
+        const btsList = Array.isArray(btsRaw)
+          ? btsRaw.map(s => String(s).toUpperCase())
+          : String(btsRaw).split(',').map(s => s.trim().toUpperCase());
+        const acceptsAll = btsList.includes('ALL') || btsList.includes('ALL BLOOD TYPES');
+
+        if (currentBloodFilter === 'my_type' && !acceptsAll) {
+          if (!btsList.includes(String(donorBloodType).toUpperCase())) return false;
+        } else if (currentBloodFilter === 'urgent' && !acceptsAll) {
+          const hasUrgent = btsList.some(bt => ['O+', 'O-', 'B-'].includes(bt));
+          if (!hasUrgent) return false;
+        }
+
+        // 3. Quick date filter match
+        const dateKey = getDriveDateKey(getDriveDateValue(drive));
+        if (currentDateFilter === 'today_tomorrow') {
+          if (dateKey !== todayKey && dateKey !== tomorrowKey) return false;
+        } else if (currentDateFilter === 'weekend') {
+          if (!dateKey) return false;
+          const [y, m, d] = dateKey.split('-').map(Number);
+          const dayOfWeek = new Date(y, m - 1, d).getDay();
+          if (dayOfWeek !== 0 && dayOfWeek !== 6) return false;
+        }
+
+        return true;
+      });
+
+      driveCount.textContent = String(filtered.length);
+
+      if (filtered.length === 0) {
+        container.innerHTML = allPublishedDrives.length === 0
+          ? '<p class="drive-state">No approved donation drives are available right now. Please check back soon.</p>'
+          : '<p class="drive-state">No donation drives match your current search or filters.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(renderDriveCard).join('');
+    }
+
     async function loadPublishedDrives() {
-      const container =
-        document.getElementById('drivesList') ||
-        document.getElementById('publishedDrivesContainer');
-      const driveCount =
-        document.getElementById('liveDrivesCount') ||
-        document.getElementById('availableDriveCount');
+      const container = document.getElementById('drivesList');
+      const driveCount = document.getElementById('liveDrivesCount');
 
       try {
         const drives = await getDonationDrives();
-        const today = getTodayDateKey();
-        const published = drives
+        allPublishedDrives = (Array.isArray(drives) ? drives : [])
           .filter(drive => {
             if (!drive || !(drive.title || drive.name)) return false;
             const status = String(drive.status || '').trim().toLowerCase();
-            const dateKey = getDriveDateKey(getDriveDateValue(drive));
-            return (status === 'published' || status === 'ongoing')
-              && (status === 'ongoing' || !dateKey || dateKey >= today);
+            return status === 'published' || status === 'ongoing';
           })
           .sort((a, b) => {
             const dateA = getDriveDateKey(getDriveDateValue(a)) || '9999-12-31';
@@ -324,13 +405,7 @@
             return dateA.localeCompare(dateB);
           });
 
-        driveCount.textContent = String(published.length);
-        if (published.length === 0) {
-          container.innerHTML = '<p class="drive-state">No published donation drives are available right now. Please check back soon.</p>';
-          return;
-        }
-
-        container.innerHTML = published.map(renderDriveCard).join('');
+        applyDriveFilters();
       } catch (error) {
         console.error('Unable to load donation drives:', error);
         driveCount.textContent = '—';
@@ -338,19 +413,48 @@
       }
     }
 
-    // Populate user profile from Supabase
     document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (typeof signOutUser === 'function') signOutUser();
+        else window.location.href = '../../login/index.html';
+      });
+
       try {
         const profile = await populateDonorUI();
-        const heroRed = document.querySelector('.hero-text p .red');
-        if (heroRed && profile) heroRed.textContent = profile.bloodType;
+        if (profile && profile.bloodType) {
+          donorBloodType = profile.bloodType;
+          const heroRed = document.getElementById('heroBloodType') || document.querySelector('.hero-text p .red');
+          if (heroRed) heroRed.textContent = profile.bloodType;
+        }
       } catch (error) {
         console.error('Unable to load donor profile:', error);
       }
 
+      await loadPublishedDrives();
     });
 
-    // List / Map toggle (visual only for now)
+    // Live Search & Filter Event Listeners
+    document.getElementById('filterDriveSearch')?.addEventListener('input', (e) => {
+      currentSearchQuery = e.target.value;
+      applyDriveFilters();
+    });
+
+    document.getElementById('filterBloodNeed')?.addEventListener('change', (e) => {
+      currentBloodFilter = e.target.value;
+      applyDriveFilters();
+    });
+
+    document.querySelectorAll('.chip[data-date-filter]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip[data-date-filter]').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentDateFilter = chip.dataset.dateFilter || 'all';
+        applyDriveFilters();
+      });
+    });
+
+    // List / Map toggle
     document.querySelectorAll('.toggle-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.toggle-btn').forEach((b) => {
@@ -361,16 +465,6 @@
         btn.setAttribute('aria-selected', 'true');
       });
     });
-
-    document.querySelectorAll('.chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-      });
-    });
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="../../../js/toast.js"></script>
-  <script type="module" src="../../../js/donorDrives.js"></script>
 </body>
 </html>

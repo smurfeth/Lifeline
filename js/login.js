@@ -1,63 +1,113 @@
-import { loginUser } from './auth.js';
+// js/login.js — Unified Donor, Staff & Admin Login + Password Eye Toggle
 import { supabase } from './supabaseClient.js';
+import { showToast } from './toast.js';
 
-const ADMIN_EMAIL = 'lifelinesystem001@gmail.com';
-const loginForm = document.getElementById('login-form');
+function wirePasswordVisibilityToggles() {
+  document.querySelectorAll('input[type="password"]').forEach((pwdInput) => {
+    const wrapper = pwdInput.parentElement;
+    if (!wrapper) return;
 
-if (loginForm) {
+    const toggleBtn =
+      wrapper.querySelector('button, .toggle-password, .eye-btn, [data-toggle-password]') ||
+      Array.from(wrapper.querySelectorAll('span, i, svg')).find((el) => {
+        const txt = el.textContent.trim().toLowerCase();
+        return (
+          txt === 'visibility' ||
+          txt === 'visibility_off' ||
+          el.className?.toString().includes('eye')
+        );
+      });
+
+    if (!toggleBtn) return;
+
+    toggleBtn.style.pointerEvents = 'auto';
+    toggleBtn.style.cursor = 'pointer';
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const isHidden = pwdInput.type === 'password';
+      pwdInput.type = isHidden ? 'text' : 'password';
+
+      const iconSpan = toggleBtn.classList?.contains('material-symbols-outlined')
+        ? toggleBtn
+        : toggleBtn.querySelector('.material-symbols-outlined');
+      if (iconSpan) {
+        iconSpan.textContent = isHidden ? 'visibility_off' : 'visibility';
+      }
+
+      const faIcon = toggleBtn.tagName === 'I' ? toggleBtn : toggleBtn.querySelector('i');
+      if (faIcon) {
+        faIcon.classList.toggle('fa-eye', !isHidden);
+        faIcon.classList.toggle('fa-eye-slash', isHidden);
+      }
+
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  wirePasswordVisibilityToggles();
+
+  const loginForm = document.getElementById('login-form') || document.querySelector('form');
+  if (!loginForm) return;
+
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const email = document.getElementById('email').value.trim().toLowerCase();
-    const password = document.getElementById('password').value;
+    const email = (
+      document.getElementById('email')?.value ||
+      loginForm.querySelector('input[type="email"]')?.value ||
+      ''
+    ).trim();
+    const password = (
+      document.getElementById('password')?.value ||
+      loginForm.querySelector('input[type="password"], input[name="password"]')?.value ||
+      ''
+    );
 
-    // Check if the user selected the Admin role tab/option on the login form
-    const selectedRoleEl =
-      document.querySelector('input[name="role"]:checked') ||
-      document.getElementById('role') ||
-      document.querySelector('.role.active, .role-tab.active, [data-role].active');
-
-    const selectedRole = selectedRoleEl
-      ? (selectedRoleEl.value || selectedRoleEl.dataset.role || selectedRoleEl.textContent).trim().toLowerCase()
-      : '';
-
-    // 1. Block non-admin emails from attempting to log in under the Admin role
-    if (selectedRole.includes('admin') && email !== ADMIN_EMAIL) {
-      alert('Access Denied: Only lifelinesystem001@gmail.com is authorized to sign in as Admin.');
+    if (!email || !password) {
+      showToast('Please enter both your email and password.', 'error');
       return;
     }
 
-    // 2. Authenticate via your existing loginUser helper
-    const { data, role, error } = await loginUser({ email, password });
-
-    if (error) {
-      alert('Login failed: ' + error.message);
-      return;
+    const submitBtn = loginForm.querySelector('button[type="submit"]');
+    const originalHtml = submitBtn?.innerHTML;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
     }
 
-    const signedInEmail = (data?.user?.email || email).toLowerCase();
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast(error.message, 'error');
+        return;
+      }
 
-    // 3. Dedicated Admin login check (exclusively lifelinesystem001@gmail.com)
-    if (signedInEmail === ADMIN_EMAIL) {
-      localStorage.setItem('lifeline_role', 'admin');
-      window.location.href = '../admin/dashboard/index.html';
-      return;
-    }
+      const user = data.user;
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single();
 
-    // 4. Prevent any other account from escalating to 'admin' even if tagged in DB
-    const userRole = (role || 'donor').toLowerCase();
-    if (userRole === 'admin') {
-      await supabase.auth.signOut();
-      alert('Access Denied: Unauthorized admin account.');
-      return;
-    }
+      const role = (profile?.role || user.user_metadata?.role || 'donor').toLowerCase();
+      showToast('Signed in successfully! Redirecting...', 'success');
 
-    // 5. Role-based redirection for Staff and Donor
-    localStorage.setItem('lifeline_role', userRole);
-    if (userRole === 'staff') {
-      window.location.href = '../staff/dashboard/index.html';
-    } else {
-      window.location.href = '../donor/dashboard/index.html';
+      setTimeout(() => {
+        if (role === 'admin') {
+          window.location.href = '../admin/dashboard/index.html';
+        } else if (role === 'staff') {
+          window.location.href = '../staff/dashboard/index.html';
+        } else {
+          window.location.href = '../donor/dashboard/index.html';
+        }
+      }, 600);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+      }
     }
   });
-}
+});
