@@ -1,4 +1,4 @@
-// js/register.js — Voluntary Donor Registration + Password Guidelines + EmailJS 6-Digit Verification
+// js/register.js — Voluntary Donor Registration + Password Guidelines + Eye Toggle + EmailJS Verification
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
@@ -18,7 +18,52 @@ function checkPasswordRules(pwd) {
   };
 }
 
+function wirePasswordVisibilityToggles() {
+  document.querySelectorAll('input[type="password"]').forEach((pwdInput) => {
+    const wrapper = pwdInput.parentElement;
+    if (!wrapper) return;
+
+    const toggleBtn =
+      wrapper.querySelector('button, .toggle-password, .eye-btn, [data-toggle-password]') ||
+      Array.from(wrapper.querySelectorAll('span, i, svg')).find((el) => {
+        const txt = el.textContent.trim().toLowerCase();
+        return (
+          txt === 'visibility' ||
+          txt === 'visibility_off' ||
+          el.className?.toString().includes('eye')
+        );
+      });
+
+    if (!toggleBtn) return;
+
+    toggleBtn.style.pointerEvents = 'auto';
+    toggleBtn.style.cursor = 'pointer';
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const isHidden = pwdInput.type === 'password';
+      pwdInput.type = isHidden ? 'text' : 'password';
+
+      const iconSpan = toggleBtn.classList?.contains('material-symbols-outlined')
+        ? toggleBtn
+        : toggleBtn.querySelector('.material-symbols-outlined');
+      if (iconSpan) {
+        iconSpan.textContent = isHidden ? 'visibility_off' : 'visibility';
+      }
+
+      const faIcon = toggleBtn.tagName === 'I' ? toggleBtn : toggleBtn.querySelector('i');
+      if (faIcon) {
+        faIcon.classList.toggle('fa-eye', !isHidden);
+        faIcon.classList.toggle('fa-eye-slash', isHidden);
+      }
+
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  wirePasswordVisibilityToggles();
+
   const form = document.getElementById('register-form') || document.querySelector('.form');
   const alertBox = document.getElementById('signUpAlert');
 
@@ -37,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Live visual feedback for the 3 password requirement pills
   const passwordInput = document.getElementById('password');
-  const securitySection = passwordInput?.closest('section, .form-section, div')?.parentElement;
+  const securitySection = passwordInput?.closest('section, .form-section, fieldset, div')?.parentElement;
   const rulePills = securitySection
     ? Array.from(securitySection.querySelectorAll('span, div, li')).filter((el) => {
         const txt = el.textContent.trim().toLowerCase();
@@ -87,6 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const email = document.getElementById('email')?.value.trim() || '';
     const mobile = document.getElementById('mobile')?.value.trim() || '';
     const city = document.getElementById('city')?.value || '';
+    const lastDonationDate = document.getElementById('lastDonationDate')?.value || null;
     const bloodTypeEl = document.querySelector('input[name="bloodType"]:checked');
     const bloodType = bloodTypeEl ? bloodTypeEl.value : 'unknown';
     const password = document.getElementById('password')?.value || '';
@@ -140,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
             address: city,
             dob: dob || null,
             sex: formattedSex,
+            last_donation_date: lastDonationDate,
             role: 'donor',
             blood_type: bloodType !== 'unknown' ? bloodType : null
           }
