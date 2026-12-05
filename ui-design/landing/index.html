@@ -253,6 +253,149 @@
   </footer>
 
   <script src="../supabaseClient.js"></script>
-  <script src="landing.js"></script>
+  <script>
+    let landingDrivesData = [];
+    let showAllLandingDrives = false;
+
+    function escapeHtml(val) {
+      return String(val === null || val === undefined ? '' : val)
+        .replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+    }
+
+    function formatLandingDate(val) {
+      const match = String(val || '').match(/^\d{4}-\d{2}-\d{2}/);
+      if (!match) return val ? String(val) : 'Upcoming';
+      const [y, m, d] = match[0].split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatTime12(time24) {
+      if (!time24) return '';
+      if (time24.includes('AM') || time24.includes('PM')) return time24;
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      if (isNaN(h)) return time24;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function renderLandingDriveCard(drive) {
+      const title = drive.title || 'Community Blood Drive';
+      const host = drive.facility_name || drive.host_name || drive.facility || 'Accredited Blood Bank';
+      const venue = drive.venue || drive.venue_details || '';
+      const address = drive.address || drive.location || '';
+      const locationText = [venue, address && address !== venue ? address : ''].filter(Boolean).join(' • ') || 'Location TBA';
+      const dateRaw = drive.event_date || drive.drive_date || '';
+      const timeText = drive.operating_hours ||
+        ([formatTime12(drive.start_time), formatTime12(drive.end_time)].filter(Boolean).join(' – ')) ||
+        '08:00 AM – 04:00 PM';
+      const bloodTypes = Array.isArray(drive.blood_types) ? drive.blood_types.join(', ') : (drive.blood_types || 'All Blood Types');
+      const capacity = Number(drive.max_capacity || drive.target_donors || drive.target_units || 100);
+      const registered = Number(drive.registered_donors || 0);
+      const pct = capacity > 0 ? Math.min(100, Math.round((registered / capacity) * 100)) : 0;
+
+      const posterSrc = [drive.poster_data_url, drive.posterDataUrl, drive.poster_url, drive.image_url]
+        .find(v => typeof v === 'string' && (/^https?:\/\//i.test(v) || /^data:image\//i.test(v)));
+
+      const imageMarkup = posterSrc
+        ? `<img src="${escapeHtml(posterSrc)}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;display:block;">`
+        : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#263238,#B7131A);color:#fff;">
+             <span class="material-symbols-outlined" style="font-size:48px;opacity:.9;">bloodtype</span>
+           </div>`;
+
+      return `
+        <article class="drive">
+          <div class="drive-img" style="position:relative;height:210px;overflow:hidden;background:#1E293B;">
+            ${imageMarkup}
+            <div class="shade"></div>
+            <div class="badges">
+              <span class="badge dist">${escapeHtml(drive.status || 'Published')}</span>
+              <span class="badge blue-soft">${escapeHtml(bloodTypes)}</span>
+            </div>
+            <div class="img-foot">
+              <h3>${escapeHtml(title)}</h3>
+              <span class="date-tag">${escapeHtml(formatLandingDate(dateRaw))}</span>
+            </div>
+          </div>
+          <div class="drive-body">
+            <div class="host">Host: ${escapeHtml(host)}</div>
+            ${drive.description ? `<p>${escapeHtml(drive.description)}</p>` : ''}
+            <ul class="drive-list">
+              <li><span class="material-symbols-outlined red">schedule</span>${escapeHtml(timeText)}</li>
+              <li><span class="material-symbols-outlined red">location_on</span>${escapeHtml(locationText)}</li>
+              <li><span class="material-symbols-outlined red">groups</span>Target: ${escapeHtml(String(drive.target_donors || capacity))} Donors</li>
+            </ul>
+            <div class="capacity">
+              <div class="cap-row"><span>Capacity Booked</span><b>${pct}% Reserved</b></div>
+              <div class="bar"><span style="width:${pct}%"></span></div>
+            </div>
+          </div>
+          <div class="drive-foot">
+            <a class="btn btn-primary" href="../login/index.html">Register / Book Slot</a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderLandingDrivesSection() {
+      const container = document.getElementById('landingDrives');
+      const stateEl = document.getElementById('landingDriveState');
+      const toggleBtn = document.getElementById('toggleLandingDrives');
+      const toggleLabel = document.getElementById('landingDriveToggleLabel');
+      const toggleIcon = document.getElementById('landingDriveToggleIcon');
+      const countEl = document.getElementById('landingDriveCount');
+
+      countEl.textContent = String(landingDrivesData.length);
+
+      if (landingDrivesData.length === 0) {
+        stateEl.textContent = 'No upcoming donation drives scheduled right now. Check back soon or register as a donor to get notified.';
+        stateEl.hidden = false;
+        toggleBtn.hidden = true;
+        container.innerHTML = '';
+        return;
+      }
+
+      stateEl.hidden = true;
+      const visibleList = showAllLandingDrives ? landingDrivesData : landingDrivesData.slice(0, 3);
+      container.innerHTML = visibleList.map(renderLandingDriveCard).join('');
+
+      if (landingDrivesData.length > 3) {
+        toggleBtn.hidden = false;
+        toggleBtn.setAttribute('aria-expanded', String(showAllLandingDrives));
+        toggleLabel.textContent = showAllLandingDrives ? 'Show Featured Drives' : 'Explore All Drives';
+        toggleIcon.textContent = showAllLandingDrives ? 'expand_less' : 'arrow_forward';
+      } else {
+        toggleBtn.hidden = true;
+      }
+    }
+
+    async function loadLandingDrives() {
+      const stateEl = document.getElementById('landingDriveState');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_drives?select=*&order=created_at.desc`, {
+          headers: getHeaders(null)
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const rows = await res.json();
+        landingDrivesData = (Array.isArray(rows) ? rows : []).filter(d => {
+          const st = String(d.status || '').trim().toLowerCase();
+          return st === 'published' || st === 'ongoing';
+        });
+        renderLandingDrivesSection();
+      } catch (err) {
+        console.error('Error loading landing page drives:', err);
+        stateEl.textContent = 'Unable to load upcoming donation drives right now.';
+      }
+    }
+
+    document.getElementById('toggleLandingDrives')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      showAllLandingDrives = !showAllLandingDrives;
+      renderLandingDrivesSection();
+    });
+
+    document.addEventListener('DOMContentLoaded', loadLandingDrives);
+  </script>
 </body>
 </html>
