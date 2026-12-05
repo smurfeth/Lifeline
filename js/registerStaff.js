@@ -19,44 +19,65 @@ document.addEventListener('DOMContentLoaded', async () => {
     emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
   }
 
-  // Locate the hospital <select>
+  // Locate the hospital <select> (matches ID, name, or "Loading available facilities..." text)
   const hospitalSelect =
     document.getElementById('hospitalSelect') ||
     document.getElementById('affiliatedHospital') ||
-    Array.from(document.querySelectorAll('select')).find(
-      (s) =>
-        s.innerHTML.toLowerCase().includes('healthcare institution') ||
-        s.name?.toLowerCase().includes('hospital')
-    );
+    Array.from(document.querySelectorAll('select')).find((s) => {
+      const html = s.innerHTML.toLowerCase();
+      const name = (s.name || s.id || '').toLowerCase();
+      return (
+        html.includes('available facilities') ||
+        html.includes('healthcare institution') ||
+        name.includes('hospital') ||
+        name.includes('facility')
+      );
+    });
 
   // 1. Load only hospitals that do not yet have an assigned staff account
   async function loadAvailableHospitals() {
-    if (!hospitalSelect) return;
+    if (!hospitalSelect) {
+      console.warn('Hospital <select> element not found in create-account-staff/index.html');
+      return;
+    }
 
-    const [{ data: hospitals, error }, { data: takenIds }] = await Promise.all([
-      supabase.from('hospitals').select('id, name, location').order('name'),
-      supabase.rpc('get_taken_hospital_ids')
-    ]);
+    const { data: hospitals, error } = await supabase
+      .from('hospitals')
+      .select('id, name, location')
+      .order('name');
 
     if (error) {
       console.error('Failed to load hospitals:', error);
+      hospitalSelect.innerHTML = `<option value="">Error loading hospitals (${error.message})</option>`;
       showToast('Could not load hospitals: ' + error.message, 'error');
       return;
     }
 
-    const takenSet = new Set(takenIds || []);
-    const available = (hospitals || []).filter((h) => !takenSet.has(h.id));
+    // Safely check taken hospital IDs without crashing if RPC isn't configured yet
+    let takenSet = new Set();
+    try {
+      const { data: takenIds } = await supabase.rpc('get_taken_hospital_ids');
+      if (Array.isArray(takenIds)) {
+        takenSet = new Set(takenIds);
+      }
+    } catch (rpcErr) {
+      console.warn('get_taken_hospital_ids RPC skipped:', rpcErr);
+    }
 
-    hospitalSelect.innerHTML =
-      `<option value="">Select affiliated healthcare institution</option>` +
-      available
-        .map((h) => `<option value="${h.id}">${h.name} (${h.location})</option>`)
-        .join('');
+    const available = (hospitals || []).filter((h) => !takenSet.has(h.id));
 
     if (available.length === 0) {
       hospitalSelect.innerHTML = `<option value="">All hospitals already have an assigned staff account</option>`;
       hospitalSelect.disabled = true;
+      return;
     }
+
+    hospitalSelect.disabled = false;
+    hospitalSelect.innerHTML =
+      `<option value="" disabled selected>Select affiliated blood bank or hospital</option>` +
+      available
+        .map((h) => `<option value="${h.id}">${h.name}${h.location ? ` (${h.location})` : ''}</option>`)
+        .join('');
   }
 
   await loadAvailableHospitals();
