@@ -1,4 +1,4 @@
-// js/registerStaff.js — Clinical Staff Registration (1 Staff Per Hospital + Password Guidelines + EmailJS Verification)
+// js/registerStaff.js — Clinical Staff Registration (1 Staff Per Hospital + Password Guidelines + Eye Toggle + EmailJS Verification)
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
@@ -14,7 +14,52 @@ function checkPasswordRules(pwd) {
   };
 }
 
+function wirePasswordVisibilityToggles() {
+  document.querySelectorAll('input[type="password"]').forEach((pwdInput) => {
+    const wrapper = pwdInput.parentElement;
+    if (!wrapper) return;
+
+    const toggleBtn =
+      wrapper.querySelector('button, .toggle-password, .eye-btn, [data-toggle-password]') ||
+      Array.from(wrapper.querySelectorAll('span, i, svg')).find((el) => {
+        const txt = el.textContent.trim().toLowerCase();
+        return (
+          txt === 'visibility' ||
+          txt === 'visibility_off' ||
+          el.className?.toString().includes('eye')
+        );
+      });
+
+    if (!toggleBtn) return;
+
+    toggleBtn.style.pointerEvents = 'auto';
+    toggleBtn.style.cursor = 'pointer';
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const isHidden = pwdInput.type === 'password';
+      pwdInput.type = isHidden ? 'text' : 'password';
+
+      const iconSpan = toggleBtn.classList?.contains('material-symbols-outlined')
+        ? toggleBtn
+        : toggleBtn.querySelector('.material-symbols-outlined');
+      if (iconSpan) {
+        iconSpan.textContent = isHidden ? 'visibility_off' : 'visibility';
+      }
+
+      const faIcon = toggleBtn.tagName === 'I' ? toggleBtn : toggleBtn.querySelector('i');
+      if (faIcon) {
+        faIcon.classList.toggle('fa-eye', !isHidden);
+        faIcon.classList.toggle('fa-eye-slash', isHidden);
+      }
+
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  wirePasswordVisibilityToggles();
+
   if (window.emailjs) {
     emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
   }
@@ -53,7 +98,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    // Safely check taken hospital IDs without crashing if RPC isn't configured yet
     let takenSet = new Set();
     try {
       const { data: takenIds } = await supabase.rpc('get_taken_hospital_ids');
@@ -88,7 +132,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const passwordInputs = form.querySelectorAll('input[type="password"]');
   const primaryPwdInput = passwordInputs[0];
-  const securitySection = primaryPwdInput?.closest('section, .form-section, div')?.parentElement;
+  const securitySection = primaryPwdInput?.closest('section, .form-section, fieldset, div')?.parentElement;
   const rulePills = securitySection
     ? Array.from(securitySection.querySelectorAll('span, div, li')).filter((el) => {
         const txt = el.textContent.trim().toLowerCase();
