@@ -3342,6 +3342,8 @@
   border-radius: 8px;
   position: relative;
   flex: 0 0 auto;
+  color: inherit;
+  text-decoration: none;
 }
 
 .html-body .text-65 {
@@ -3370,6 +3372,8 @@
   border-color: #ffffff66;
   position: relative;
   flex: 0 0 auto;
+  color: inherit;
+  text-decoration: none;
 }
 
 .html-body .icon-32 {

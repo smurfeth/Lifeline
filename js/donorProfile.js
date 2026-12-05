@@ -81,22 +81,134 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (badgeContainer) {
     badgeContainer.innerHTML = `
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:${milestone.bg || '#FFF1F2'};border:1px solid ${milestone.border || '#FECDD3'};">
-        <span class="material-symbols-outlined" style="font-size:28px;color:${milestone.color || '#BE123C'};">
+      <div class="donor-milestone-card" style="--milestone-accent:${milestone.accentColor || '#DC2626'};--milestone-bg:${milestone.bgColor || '#FEE2E2'};--milestone-border:${milestone.borderColor || '#FECACA'};">
+        <span class="donor-milestone-icon material-symbols-outlined">
           ${milestone.icon || 'military_tech'}
         </span>
-        <div>
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748B;">
+        <div class="donor-milestone-content">
+          <div class="donor-milestone-label">
             Donor Milestone Tier &bull; ${completedDonations.length} Completed
           </div>
-          <div style="font-size:15px;font-weight:700;color:${milestone.color || '#881337'};">
-            ${milestone.title || milestone.tier || 'First-Time Lifesaver'}
+          <div class="donor-milestone-title">
+            ${milestone.title || milestone.tier}
           </div>
-          ${milestone.nextText ? `<div style="font-size:12px;color:#475569;margin-top:2px;">${milestone.nextText}</div>` : ''}
         </div>
       </div>
     `;
   }
+
+  // Login email notification preference
+  const loginEmailKey = 'lifeline_login_email_notifications';
+  const loginEmailSub = document.getElementById('sub2FA');
+  const loginEmailManage = document.getElementById('btnManage2FA');
+  const loginEmailModal = document.getElementById('loginEmailModal');
+  const loginEmailCheckbox = document.getElementById('loginEmailEnabled');
+
+  const syncLoginEmailPreference = () => {
+    const metadataValue = user.user_metadata?.login_email_notifications;
+    const enabled = metadataValue === undefined
+      ? localStorage.getItem(loginEmailKey) !== 'disabled'
+      : metadataValue !== false;
+    if (loginEmailSub) {
+      loginEmailSub.textContent = enabled
+        ? 'Enabled · every login sends an email notification'
+        : 'Disabled · login emails are not sent';
+    }
+    if (loginEmailCheckbox) loginEmailCheckbox.checked = enabled;
+  };
+
+  syncLoginEmailPreference();
+  loginEmailManage?.addEventListener('click', () => {
+    if (loginEmailModal) loginEmailModal.style.display = 'flex';
+  });
+  document.getElementById('closeLoginEmailModal')?.addEventListener('click', () => {
+    if (loginEmailModal) loginEmailModal.style.display = 'none';
+  });
+  document.getElementById('cancelLoginEmailModal')?.addEventListener('click', () => {
+    if (loginEmailModal) loginEmailModal.style.display = 'none';
+  });
+  document.getElementById('loginEmailForm')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const enabled = Boolean(loginEmailCheckbox?.checked);
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Saving...';
+    }
+
+    const { data, error } = await supabase.auth.updateUser({
+      data: { login_email_notifications: enabled }
+    });
+
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Save Preference';
+    }
+
+    if (error) {
+      showToast(error.message || 'Could not save notification preference.', 'error');
+      return;
+    }
+
+    if (data?.user) user.user_metadata = data.user.user_metadata || user.user_metadata;
+    localStorage.setItem(loginEmailKey, enabled ? 'enabled' : 'disabled');
+    syncLoginEmailPreference();
+    if (loginEmailModal) loginEmailModal.style.display = 'none';
+    showToast(
+      enabled ? 'Login email notifications enabled.' : 'Login email notifications disabled.',
+      'success'
+    );
+  });
+
+  // Account password
+  const passwordModal = document.getElementById('changePasswordModal');
+  document.getElementById('btnChangePassword')?.addEventListener('click', () => {
+    if (passwordModal) passwordModal.style.display = 'flex';
+  });
+  const closePasswordModal = () => {
+    if (passwordModal) passwordModal.style.display = 'none';
+  };
+  document.getElementById('closePasswordModal')?.addEventListener('click', closePasswordModal);
+  document.getElementById('cancelPasswordModal')?.addEventListener('click', closePasswordModal);
+  document.getElementById('changePasswordForm')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const newPassword = document.getElementById('newPassword')?.value || '';
+    const confirmPassword = document.getElementById('confirmPassword')?.value || '';
+
+    if (newPassword.length < 8) {
+      showToast('Password must be at least 8 characters.', 'error');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showToast('Passwords do not match.', 'error');
+      return;
+    }
+
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Updating...';
+    }
+
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Update Password';
+    }
+
+    if (error) {
+      showToast(error.message || 'Could not update password.', 'error');
+      return;
+    }
+
+    localStorage.setItem('lifeline_pwd_changed', 'Changed just now');
+    const passwordSub = document.getElementById('subPassword');
+    if (passwordSub) passwordSub.textContent = 'Password changed successfully';
+    event.currentTarget.reset();
+    closePasswordModal();
+    showToast('Your account password has been updated.', 'success');
+  });
 
   // 5. Save Updated Details Back to public.profiles
   const profileForm = document.getElementById('editProfileModal')
