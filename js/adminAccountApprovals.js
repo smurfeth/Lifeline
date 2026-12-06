@@ -1,3 +1,4 @@
+import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
 const body = document.body;
@@ -136,47 +137,51 @@ function saveApprovals(list) {
 }
 
 async function loadStaffFromSupabase() {
-  if (typeof SUPABASE_URL === 'undefined') return;
-  const token = localStorage.getItem('lifeline_token');
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?role=eq.staff&select=*&order=created_at.desc`, {
-      headers: getHeaders(token)
-    });
-    if (res.ok) {
-      const rows = await res.json();
-      if (Array.isArray(rows)) {
-        supabaseStaffList = rows.map((r) => {
-          const status = normalizeStatus(r.status);
-          return {
-            id: r.id,
-            name: r.full_name || 'Staff Applicant',
-            email: r.email || r.contact_number || '-',
-            phone: r.contact_number || '-',
-            role: r.professional_role || r.role_title || 'Clinical Staff',
-            facility: r.facility_name || r.address || 'Registered Facility',
-            facilityCode: r.facility_code || '',
-            staffCode: r.staff_code || '',
-            docType: r.staff_code ? `Code: ${r.staff_code}` : 'PRC License / Staff ID',
-            ocrStatus: r.staff_code ? 'Code Issued & Active' : 'Awaiting Admin Code',
-            licenseNo: r.prc_number || r.prc_license || 'Pending Verification',
-            validUntil: r.prc_expiry || 'N/A',
-            submittedAt: r.created_at || new Date().toISOString(),
-            submittedLabel: r.created_at
-              ? new Date(r.created_at).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric'
-                })
-              : 'Recent',
-            submittedSub: 'Supabase Profiles',
-            status,
-            urgent: false,
-            flagged: status === 'Flagged',
-            docDataUrl: r.document_url || ''
-          };
-        });
-        saveApprovals(supabaseStaffList);
-      }
+    const { data: rows, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('role', 'staff')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Supabase staff approvals fetch error:', error);
+      showToast('Could not load staff accounts: ' + error.message, 'error', 'Supabase Error');
+      return;
+    }
+
+    if (Array.isArray(rows)) {
+      supabaseStaffList = rows.map((r) => {
+        const status = normalizeStatus(r.status);
+        return {
+          id: r.id,
+          name: r.full_name || 'Staff Applicant',
+          email: r.email || r.contact_number || '-',
+          phone: r.contact_number || '-',
+          role: r.professional_role || r.role_title || 'Clinical Staff',
+          facility: r.facility_name || r.address || 'Registered Facility',
+          facilityCode: r.facility_code || '',
+          staffCode: r.staff_code || '',
+          docType: r.staff_code ? `Code: ${r.staff_code}` : 'PRC License / Staff ID',
+          ocrStatus: r.staff_code ? 'Code Issued & Active' : 'Awaiting Admin Code',
+          licenseNo: r.prc_number || r.prc_license || 'Pending Verification',
+          validUntil: r.prc_expiry || 'N/A',
+          submittedAt: r.created_at || new Date().toISOString(),
+          submittedLabel: r.created_at
+            ? new Date(r.created_at).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+              })
+            : 'Recent',
+          submittedSub: 'Supabase Profiles',
+          status,
+          urgent: false,
+          flagged: status === 'Flagged',
+          docDataUrl: r.document_url || ''
+        };
+      });
+      saveApprovals(supabaseStaffList);
     }
   } catch (e) {
     console.warn('Supabase staff approvals fetch notice:', e);
@@ -184,31 +189,23 @@ async function loadStaffFromSupabase() {
 }
 
 async function persistApprovalToSupabase(id, newStatus, staffCode = null) {
-  if (typeof SUPABASE_URL === 'undefined') return true;
-  const token = localStorage.getItem('lifeline_token');
   const payload = {
     status: newStatus,
     approval_status: newStatus
   };
   if (staffCode) payload.staff_code = staffCode;
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      headers: getHeaders(token),
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) {
-      const errText = await res.text();
-      console.warn('Supabase profile PATCH failed:', res.status, errText);
-      showToast('Database update failed: ' + errText, 'error', 'Action Required');
-      return false;
-    }
-    return true;
-  } catch (e) {
-    console.warn('Supabase profile PATCH error:', e);
-    showToast('Network error updating staff account.', 'error', 'Action Required');
+
+  const { error } = await supabase
+    .from('profiles')
+    .update(payload)
+    .eq('id', id);
+
+  if (error) {
+    console.warn('Supabase profile update failed:', error);
+    showToast('Database update failed: ' + error.message, 'error', 'Action Required');
     return false;
   }
+  return true;
 }
 
 let currentTab = 'pending';
@@ -234,6 +231,9 @@ if (eligSelect) {
   `;
 }
 
+// =========================================================================
+// INSPECT CREDENTIALS MODAL
+// =========================================================================
 const inspectModal = document.createElement('div');
 inspectModal.id = 'inspectModal';
 inspectModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:450;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;';
@@ -390,9 +390,6 @@ document.getElementById('inspRejectBtn').addEventListener('click', async () => {
   }
 });
 
-// =========================================================================
-// RENDER TABLE & FILTERS
-// =========================================================================
 function renderApprovals() {
   const list = getApprovals();
   const pendingList = list.filter((a) => a.status === 'Pending' || a.status === 'Flagged');
@@ -578,9 +575,6 @@ function renderApprovals() {
   }
 }
 
-// =========================================================================
-// BULK SELECTION & EXPORT
-// =========================================================================
 function updateInlineBulkUI() {
   const bulkBar = document.getElementById('inlineBulkBar');
   const selectAll = document.getElementById('inlineSelectAll');
