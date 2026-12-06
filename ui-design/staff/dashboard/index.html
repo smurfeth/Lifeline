@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard – Lifeline Staff</title>
+  <title>Dashboard — Lifeline Staff</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
@@ -205,9 +205,10 @@
     menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
     document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setSidebar(false);
+    });
 
-    // Hide the red count badge on "Review Pending Queue" when there are no pending reviews
     (function () {
       const heroCount = document.getElementById('heroPendingCount');
       if (!heroCount) return;
@@ -220,13 +221,11 @@
       new MutationObserver(syncHeroCount).observe(heroCount, { childList: true, characterData: true, subtree: true });
     })();
   </script>
-
   <script src="../../supabaseClient.js"></script>
   <script>
-    // Show the staff member's hospital name in the hero pill
+    // Resolve and enforce the staff member's linked hospital scope
     (async function () {
       const pill = document.getElementById('heroFacilityName');
-      if (!pill) return;
       const token = localStorage.getItem('lifeline_token');
       let userId = '', facilityId = '', facilityName = '';
       try {
@@ -240,7 +239,9 @@
       if (token && typeof SUPABASE_URL !== 'undefined') {
         try {
           if (userId) {
-            const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*&id=eq.${encodeURIComponent(userId)}`, { headers: getHeaders(token) });
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*&id=eq.${encodeURIComponent(userId)}`, {
+              headers: getHeaders(token)
+            });
             if (r.ok) {
               const prof = (await r.json())?.[0];
               if (prof) {
@@ -250,17 +251,52 @@
             }
           }
           if (facilityId) {
-            const h = await fetch(`${SUPABASE_URL}/rest/v1/hospitals?select=*&id=eq.${encodeURIComponent(facilityId)}`, { headers: getHeaders(token) });
+            const h = await fetch(`${SUPABASE_URL}/rest/v1/hospitals?select=*&id=eq.${encodeURIComponent(facilityId)}`, {
+              headers: getHeaders(token)
+            });
             if (h.ok) {
               const hosp = (await h.json())?.[0];
               if (hosp) facilityName = hosp.name || hosp.hospital_name || facilityName;
             }
           }
         } catch (e) {
-          console.warn('Could not load hospital name:', e);
+          console.warn('Could not load hospital scope:', e);
         }
       }
-      pill.textContent = facilityName || 'No hospital assigned';
+
+      window.__STAFF_HOSPITAL__ = { id: facilityId, name: facilityName };
+      try {
+        localStorage.setItem('lifeline_staff_hospital_scope', JSON.stringify(window.__STAFF_HOSPITAL__));
+      } catch (e) {}
+
+      if (pill) pill.textContent = facilityName || 'No hospital assigned';
+
+      // UI guard: hide any row in verificationTableBody that belongs to a different hospital
+      const tbody = document.getElementById('verificationTableBody');
+      if (tbody && facilityName) {
+        const normHospital = facilityName.trim().toLowerCase();
+        const filterCrossHospitalRows = () => {
+          const rows = Array.from(tbody.querySelectorAll('tr'));
+          let visibleCount = 0;
+          rows.forEach((tr) => {
+            if (tr.querySelector('td[colspan]')) return;
+            const text = tr.textContent || '';
+            const hasHospitalTag = /hospital|medical center|blood bank|infirmary/i.test(text);
+            const matchesOwnHospital = text.toLowerCase().includes(normHospital);
+            if (hasHospitalTag && !matchesOwnHospital) {
+              tr.remove();
+            } else {
+              visibleCount++;
+            }
+          });
+          if (rows.length > 0 && !rows[0].querySelector('td[colspan]') && visibleCount === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 24px; color: #64748B;">No active clinical submissions for ${facilityName}.</td></tr>`;
+            const foot = document.getElementById('tableFootSummary');
+            if (foot) foot.textContent = 'Showing 0 of 0 active clinical submissions';
+          }
+        };
+        new MutationObserver(filterCrossHospitalRows).observe(tbody, { childList: true });
+      }
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
