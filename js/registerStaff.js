@@ -4,7 +4,8 @@ import { showToast } from './toast.js';
 
 const EMAILJS_PUBLIC_KEY = 'FIcsnHNaV5za5PTKt';
 const EMAILJS_SERVICE_ID = 'service_ptlq86i';
-const EMAILJS_TEMPLATE_ID = 'template_4dttrr4';
+// Replace with your dedicated Staff EmailJS template ID if created, otherwise keeps template_4dttrr4
+const EMAILJS_STAFF_TEMPLATE_ID = 'template_4dttrr4';
 
 function checkPasswordRules(pwd) {
   return {
@@ -34,6 +35,7 @@ function wirePasswordVisibilityToggles() {
 
     toggleBtn.style.pointerEvents = 'auto';
     toggleBtn.style.cursor = 'pointer';
+
     toggleBtn.addEventListener('click', (e) => {
       e.preventDefault();
       const isHidden = pwdInput.type === 'password';
@@ -42,6 +44,7 @@ function wirePasswordVisibilityToggles() {
       const iconSpan = toggleBtn.classList?.contains('material-symbols-outlined')
         ? toggleBtn
         : toggleBtn.querySelector('.material-symbols-outlined');
+
       if (iconSpan) {
         iconSpan.textContent = isHidden ? 'visibility_off' : 'visibility';
       }
@@ -57,6 +60,19 @@ function wirePasswordVisibilityToggles() {
   });
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve) => {
+    if (!file || !file.type.startsWith('image/')) {
+      resolve('');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(e.target?.result || '');
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   wirePasswordVisibilityToggles();
 
@@ -64,8 +80,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
   }
 
-  // Locate the hospital <select> (matches ID, name, or "Loading available facilities..." text)
+  // Locate the hospital <select>
   const hospitalSelect =
+    document.getElementById('facility') ||
     document.getElementById('hospitalSelect') ||
     document.getElementById('affiliatedHospital') ||
     Array.from(document.querySelectorAll('select')).find((s) => {
@@ -120,7 +137,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     hospitalSelect.innerHTML =
       `<option value="" disabled selected>Select affiliated blood bank or hospital</option>` +
       available
-        .map((h) => `<option value="${h.id}">${h.name}${h.location ? ` (${h.location})` : ''}</option>`)
+        .map(
+          (h) =>
+            `<option value="${h.id}" data-hospital-name="${h.name}">${h.name}${
+              h.location ? ` (${h.location})` : ''
+            }</option>`
+        )
         .join('');
   }
 
@@ -181,6 +203,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       ''
     ).trim();
 
+    const professionalRole = (document.getElementById('role')?.value || '').trim();
+    const facilityCode = (document.getElementById('facilityId')?.value || '').trim();
+    const prcNo = (document.getElementById('prcNo')?.value || '').trim();
+    const prcExpiry = (document.getElementById('prcExpiry')?.value || '').trim();
+    const docInput = document.getElementById('document');
+    const docFile = docInput?.files?.[0] || null;
+    const termsChecked = document.getElementById('termsCheckbox')?.checked ?? true;
+
     const email = (
       document.getElementById('email')?.value ||
       form.querySelector('input[type="email"]')?.value ||
@@ -189,44 +219,70 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const password = passwordInputs[0]?.value || '';
     const confirmPassword = passwordInputs[1]?.value ?? password;
+
     const selectedHospitalId = hospitalSelect?.value || '';
+    const selectedOption = hospitalSelect?.options[hospitalSelect.selectedIndex];
     const selectedHospitalName =
-      hospitalSelect?.options[hospitalSelect.selectedIndex]?.text || 'Affiliated Hospital';
+      selectedOption?.getAttribute('data-hospital-name') ||
+      selectedOption?.text ||
+      'Affiliated Hospital';
 
     if (!fullName) {
       showToast('Please enter your full legal name.', 'error');
       return;
     }
-
+    if (!professionalRole) {
+      showToast('Please select your professional role or position.', 'error');
+      return;
+    }
     if (!selectedHospitalId) {
       showToast('Please select an available hospital or blood bank.', 'error');
       return;
     }
-
+    if (!facilityCode) {
+      showToast('Please enter your Facility ID / DOH Accreditation No.', 'error');
+      return;
+    }
     if (!email) {
       showToast('Please enter your official institutional email.', 'error');
       return;
     }
-
+    if (!prcNo) {
+      showToast('Please enter your PRC License Number.', 'error');
+      return;
+    }
+    if (!prcExpiry) {
+      showToast('Please select your PRC ID Expiration Date.', 'error');
+      return;
+    }
+    if (!docFile) {
+      showToast('Please attach your PRC License or Hospital Employee ID.', 'error');
+      return;
+    }
+    if (docFile.size > 10 * 1024 * 1024) {
+      showToast('Uploaded document must be smaller than 10MB.', 'error');
+      return;
+    }
     if (password !== confirmPassword) {
       showToast('Passwords do not match.', 'error');
       return;
     }
 
     const { hasMinLength, hasUppercase, hasNumberAndSymbol } = checkPasswordRules(password);
-
     if (!hasMinLength) {
       showToast('Password must be at least 8 characters long.', 'error');
       return;
     }
-
     if (!hasUppercase) {
-      showToast('Password must include at least 1 uppercase letter (A–Z).', 'error');
+      showToast('Password must include at least 1 uppercase letter (A-Z).', 'error');
       return;
     }
-
     if (!hasNumberAndSymbol) {
-      showToast('Password must include at least 1 number (0–9) and 1 symbol (e.g., !@#$%).', 'error');
+      showToast('Password must include at least 1 number (0-9) and 1 symbol (e.g., !@#$%).', 'error');
+      return;
+    }
+    if (!termsChecked) {
+      showToast('Please agree to the Lifeline Staff Terms and Conditions.', 'error');
       return;
     }
 
@@ -238,7 +294,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     try {
-      // A. Create Supabase Auth user with role = 'staff' & hospital_id metadata
+      const credentialDataUrl =
+        window.uploadedStaffCredentialDataUrl || (await readFileAsDataUrl(docFile));
+
+      // A. Create Supabase Auth user with full staff metadata
       const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -246,7 +305,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           data: {
             full_name: fullName,
             role: 'staff',
-            hospital_id: selectedHospitalId
+            professional_role: professionalRole,
+            role_title: professionalRole,
+            hospital_id: selectedHospitalId,
+            facility_name: selectedHospitalName,
+            facility_code: facilityCode,
+            prc_number: prcNo,
+            prc_expiry: prcExpiry
           }
         }
       });
@@ -256,23 +321,32 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      // B. Upsert into public.profiles enforcing the 1-staff-per-hospital rule
+      // B. Upsert complete staff row into public.profiles with status = 'Pending'
       if (authData?.user) {
         const { error: profileError } = await supabase.from('profiles').upsert({
           id: authData.user.id,
           full_name: fullName,
+          email,
           role: 'staff',
-          hospital_id: selectedHospitalId
+          professional_role: professionalRole,
+          role_title: professionalRole,
+          hospital_id: selectedHospitalId,
+          facility_name: selectedHospitalName,
+          facility_code: facilityCode,
+          prc_number: prcNo,
+          prc_license: prcNo,
+          prc_expiry: prcExpiry,
+          document_url: credentialDataUrl || null,
+          status: 'Pending',
+          approval_status: 'Pending'
         });
 
         if (profileError) {
-          showToast(
-            profileError.code === '23505'
-              ? 'This hospital already has an assigned staff account.'
-              : profileError.message,
-            'error'
-          );
-          return;
+          console.warn('Profile upsert notice:', profileError);
+          if (profileError.code === '23505') {
+            showToast('This hospital already has an assigned staff account.', 'error');
+            return;
+          }
         }
       }
 
@@ -280,15 +354,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
       sessionStorage.setItem('pending_verification_email', email);
       sessionStorage.setItem('pending_verification_name', fullName);
-      sessionStorage.setItem('pending_verification_blood', `Staff (${selectedHospitalName})`);
+      sessionStorage.setItem('pending_verification_blood', `${professionalRole} — ${selectedHospitalName}`);
       sessionStorage.setItem('pending_verification_code', verificationCode);
 
       if (window.emailjs) {
         try {
-          await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_STAFF_TEMPLATE_ID, {
+            to_name: fullName,
+            to_email: email,
             donor_name: fullName,
             donor_email: email,
-            blood_type: `Clinical Staff – ${selectedHospitalName}`,
+            staff_role: professionalRole,
+            facility_name: selectedHospitalName,
+            prc_number: prcNo,
+            blood_type: `Clinical Staff (${professionalRole}) — ${selectedHospitalName} | PRC #${prcNo}`,
+            registration_summary: `Thank you for registering as Clinical Staff with Lifeline!\nPosition: ${professionalRole}\nAffiliated Facility: ${selectedHospitalName}\nPRC License No.: ${prcNo}\nStatus: Pending Administrator Credential Review`,
             verification_code: verificationCode
           });
         } catch (mailErr) {
