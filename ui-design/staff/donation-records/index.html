@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Donation Records – Lifeline Staff</title>
+  <title>Donation Records — Lifeline Staff</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <!-- ===== Sidebar (opens with the menu button) ===== -->
   <aside class="sidebar" id="sidebar" aria-label="Main menu">
     <div class="sidebar-top">
@@ -20,30 +19,41 @@
           <div class="sidebar-name">LIFE<span>LINE</span></div>
           <div class="sidebar-tag">— Your Blood. <span>Their Hope</span> —</div>
         </div>
-        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
       </div>
       <div class="sidebar-label">Staff Operations</div>
       <nav class="sidebar-nav">
         <a class="nav-item" href="../dashboard/index.html">
-          <span class="material-symbols-outlined">dashboard</span> Dashboard
+          <span class="material-symbols-outlined">dashboard</span>
+          Dashboard
         </a>
         <a class="nav-item active" href="../donation-records/index.html">
-          <span class="material-symbols-outlined">description</span> Donation Records
+          <span class="material-symbols-outlined">description</span>
+          Donation Records
         </a>
         <a class="nav-item" href="../pending-reviews/index.html">
-          <span class="material-symbols-outlined">pending_actions</span> Pending Reviews
+          <span class="material-symbols-outlined">pending_actions</span>
+          Pending Reviews
         </a>
         <a class="nav-item" href="../donation-drives/index.html">
-          <span class="material-symbols-outlined">event_available</span> Donation Drives
+          <span class="material-symbols-outlined">event_available</span>
+          Donation Drives
         </a>
         <a class="nav-item" href="../facility-profile/index.html">
-          <span class="material-symbols-outlined">apartment</span> Facility Profile
+          <span class="material-symbols-outlined">apartment</span>
+          Facility Profile
         </a>
       </nav>
     </div>
     <div class="sidebar-bottom">
       <a class="nav-item logout" href="../../login/index.html">
-        <span class="material-symbols-outlined">logout</span> Log Out
+        <span class="material-symbols-outlined">logout</span>
+        Log Out
       </a>
     </div>
   </aside>
@@ -51,7 +61,13 @@
 
   <!-- ===== Top bar ===== -->
   <header class="topbar">
-    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
     <div class="crumbs">
       <span class="crumb-bar"></span>
       <span>Staff Portal /</span>
@@ -64,36 +80,70 @@
     <a class="user-pill" href="../facility-profile/index.html">
       <span class="user-avatar"><img data-facility-logo data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt=""></span>
       <span>
-        <span class="user-name">Dr. Aris Catadman</span>
-        <span class="user-type">Chief Pathologist</span>
+        <span class="user-name">Loading...</span>
+        <span class="user-type">Clinical Staff</span>
       </span>
     </a>
   </header>
 
   <main class="page">
     <div class="container">
-
       <div class="page-head">
-        <div><div class="eyebrow">Phlebotomy &amp; Intake Registry <span class="muted">/ Live Records</span></div><h1>Donation Records Management</h1><p>Search and filter donor records, including completed donations and collected volumes.</p></div>
+        <div>
+          <div class="eyebrow">Phlebotomy &amp; Intake Registry <span class="muted" id="assignedFacilitySub">/ Live Records</span></div>
+          <h1>Donation Records Management</h1>
+          <p>Search and filter donor records, including completed donations and collected volumes.</p>
+        </div>
       </div>
 
       <section class="stats">
-        <button class="kpi kpi-filter brand" type="button" data-status-filter="pending" aria-pressed="false"><span class="label">Awaiting Review</span><strong id="recordsPending">—</strong></button>
-        <button class="kpi kpi-filter green" type="button" data-status-filter="approved" aria-pressed="false"><span class="label">Approved</span><strong id="recordsApproved">—</strong></button>
-        <article class="kpi red"><span class="label">Volume Collected</span><strong id="recordsVolume">—</strong></article>
-        <article class="kpi"><span class="label">Donors</span><strong id="recordsDonors">—</strong></article>
+        <button class="kpi kpi-filter brand" type="button" data-status-filter="pending" aria-pressed="false">
+          <span class="label">Awaiting Review</span>
+          <strong id="recordsPending">-</strong>
+        </button>
+        <button class="kpi kpi-filter green" type="button" data-status-filter="approved" aria-pressed="false">
+          <span class="label">Approved</span>
+          <strong id="recordsApproved">-</strong>
+        </button>
+        <article class="kpi red">
+          <span class="label">Volume Collected</span>
+          <strong id="recordsVolume">-</strong>
+        </article>
+        <article class="kpi">
+          <span class="label">Donors</span>
+          <strong id="recordsDonors">-</strong>
+        </article>
       </section>
 
       <section class="card filter-bar">
         <div class="filter-row">
-          <label class="search"><span class="material-symbols-outlined">search</span><input id="recordsSearch" type="search" placeholder="Search donor name, record ID, or contact..."></label>
-          <button class="btn btn-gray" id="printRosterBtn" type="button"><span class="material-symbols-outlined">print</span> Print Daily Roster</button>
-          <button class="btn btn-gray" id="exportRecordsBtn" type="button"><span class="material-symbols-outlined">download</span> Export CSV</button>
-          <button class="btn btn-primary" id="newManualEntryBtn" type="button"><span class="material-symbols-outlined">add</span> New Manual Entry</button>
+          <label class="search">
+            <span class="material-symbols-outlined">search</span>
+            <input id="recordsSearch" type="search" placeholder="Search donor name, record ID, or contact...">
+          </label>
+          <button class="btn btn-gray" id="printRosterBtn" type="button">
+            <span class="material-symbols-outlined">print</span> Print Daily Roster
+          </button>
+          <button class="btn btn-gray" id="exportRecordsBtn" type="button">
+            <span class="material-symbols-outlined">download</span> Export CSV
+          </button>
+          <button class="btn btn-primary" id="newManualEntryBtn" type="button">
+            <span class="material-symbols-outlined">add</span> New Manual Entry
+          </button>
         </div>
         <div class="filter-row">
           <span class="label">Filters:</span>
-          <div class="chips" id="bloodFilters"><button class="chip active" type="button" data-blood="all">All Types</button><button class="chip" type="button" data-blood="O+">O+</button><button class="chip" type="button" data-blood="O-">O-</button><button class="chip" type="button" data-blood="A+">A+</button><button class="chip" type="button" data-blood="A-">A-</button><button class="chip" type="button" data-blood="B+">B+</button><button class="chip" type="button" data-blood="B-">B-</button><button class="chip" type="button" data-blood="AB+">AB+</button><button class="chip" type="button" data-blood="AB-">AB-</button></div>
+          <div class="chips" id="bloodFilters">
+            <button class="chip active" type="button" data-blood="all">All Types</button>
+            <button class="chip" type="button" data-blood="O+">O+</button>
+            <button class="chip" type="button" data-blood="O-">O-</button>
+            <button class="chip" type="button" data-blood="A+">A+</button>
+            <button class="chip" type="button" data-blood="A-">A-</button>
+            <button class="chip" type="button" data-blood="B+">B+</button>
+            <button class="chip" type="button" data-blood="B-">B-</button>
+            <button class="chip" type="button" data-blood="AB+">AB+</button>
+            <button class="chip" type="button" data-blood="AB-">AB-</button>
+          </div>
           <select class="select" id="recordsStatus" aria-label="Status">
             <option value="all">Status: All Statuses</option>
             <option value="pending">Pending Review</option>
@@ -112,9 +162,27 @@
       </section>
 
       <section class="card flush">
-        <div class="table-wrap"><table class="table"><thead><tr><th>Record ID</th><th>Donor Name &amp; Contact</th><th>Blood Group</th><th>Donation Date / Schedule</th><th>Location / Ward</th><th>Status</th><th>Volume (mL)</th><th class="right">Actions</th></tr></thead><tbody id="donationRecordsBody">
-          <tr><td colspan="8" style="text-align:center;padding:32px;color:#64748B;">Loading donation records...</td></tr>
-        </tbody></table></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Donor Name &amp; Contact</th>
+                <th>Blood Group</th>
+                <th>Donation Date / Schedule</th>
+                <th>Location / Ward</th>
+                <th>Status</th>
+                <th>Volume (mL)</th>
+                <th class="right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="donationRecordsBody">
+              <tr>
+                <td colspan="8" style="text-align:center;padding:32px;color:#64748B;">Loading donation records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <div class="table-foot"><span id="recordsFooter">Loading records...</span></div>
       </section>
     </div>
@@ -127,7 +195,7 @@
           <h2 id="manualEntryTitle">New Manual Donation Record</h2>
           <p>Enter a record for a registered donor at your assigned facility.</p>
         </div>
-        <button class="icon-btn" id="closeManualEntryBtn" type="button" aria-label="Close manual entry">×</button>
+        <button class="icon-btn" id="closeManualEntryBtn" type="button" aria-label="Close manual entry">&times;</button>
       </div>
       <label for="manualDonor">Donor</label>
       <select class="select" id="manualDonor" required>
@@ -136,10 +204,14 @@
       <div class="manual-entry-grid">
         <label for="manualBloodType">Blood type
           <select class="select" id="manualBloodType" required>
-            <option value="O+">O+</option><option value="O-">O-</option>
-            <option value="A+">A+</option><option value="A-">A-</option>
-            <option value="B+">B+</option><option value="B-">B-</option>
-            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
           </select>
         </label>
         <label for="manualVolume">Collected volume
@@ -175,20 +247,86 @@
     // Sidebar open / close
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
-
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
     }
-
     menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
     document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setSidebar(false);
+    });
+
+    // Resolve and enforce the staff member's linked hospital scope
+    (async function () {
+      const token = localStorage.getItem('lifeline_token');
+      let userId = '', facilityId = '', facilityName = '';
+      try {
+        const user = JSON.parse(localStorage.getItem('lifeline_user') || '{}');
+        const meta = user.user_metadata || {};
+        userId = user.id || '';
+        facilityId = meta.hospital_id || meta.facility_id || '';
+        facilityName = meta.facility_name || meta.facility || meta.hospital_name || '';
+      } catch (e) {}
+
+      if (token && typeof SUPABASE_URL !== 'undefined') {
+        try {
+          if (userId) {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*&id=eq.${encodeURIComponent(userId)}`, {
+              headers: getHeaders(token)
+            });
+            if (r.ok) {
+              const prof = (await r.json())?.[0];
+              if (prof) {
+                facilityId = prof.hospital_id || prof.facility_id || facilityId;
+                facilityName = prof.facility_name || prof.facility || prof.hospital_name || facilityName;
+              }
+            }
+          }
+          if (facilityId) {
+            const h = await fetch(`${SUPABASE_URL}/rest/v1/hospitals?select=*&id=eq.${encodeURIComponent(facilityId)}`, {
+              headers: getHeaders(token)
+            });
+            if (h.ok) {
+              const hosp = (await h.json())?.[0];
+              if (hosp) facilityName = hosp.name || hosp.hospital_name || facilityName;
+            }
+          }
+        } catch (e) {}
+      }
+
+      window.__STAFF_HOSPITAL__ = { id: facilityId, name: facilityName };
+      const sub = document.getElementById('assignedFacilitySub');
+      if (sub && facilityName) sub.textContent = `/ ${facilityName}`;
+
+      const tbody = document.getElementById('donationRecordsBody');
+      if (tbody && facilityName) {
+        const normHospital = facilityName.trim().toLowerCase();
+        const filterRecordsRows = () => {
+          const rows = Array.from(tbody.querySelectorAll('tr'));
+          let visibleCount = 0;
+          rows.forEach((tr) => {
+            if (tr.querySelector('td[colspan]')) return;
+            const text = tr.textContent || '';
+            const hasHospitalTag = /hospital|medical center|blood bank|infirmary/i.test(text);
+            const matchesOwnHospital = text.toLowerCase().includes(normHospital);
+            if (hasHospitalTag && !matchesOwnHospital) {
+              tr.remove();
+            } else {
+              visibleCount++;
+            }
+          });
+          if (rows.length > 0 && !rows[0].querySelector('td[colspan]') && visibleCount === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:#64748B;">No donation records found for ${facilityName}.</td></tr>`;
+          }
+        };
+        new MutationObserver(filterRecordsRows).observe(tbody, { childList: true });
+      }
+    })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/facilityAvatar.js"></script>
   <script type="module" src="../../../js/staffDonationRecords.js"></script>
-
 </body>
 </html>

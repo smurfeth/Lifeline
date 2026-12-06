@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pending Reviews – Lifeline Staff</title>
+  <title>Pending Reviews — Lifeline Staff</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
@@ -72,7 +72,6 @@
           </svg>
         </button>
       </div>
-
       <div class="sidebar-label">Staff Operations</div>
       <nav class="sidebar-nav">
         <a class="nav-item" href="../dashboard/index.html">
@@ -97,7 +96,6 @@
         </a>
       </nav>
     </div>
-
     <div class="sidebar-bottom">
       <a class="nav-item logout" id="logoutBtn" href="../../login/index.html">
         <span class="material-symbols-outlined">logout</span>
@@ -116,18 +114,15 @@
         <line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
     </button>
-
     <div class="crumbs">
       <span class="crumb-bar"></span>
       <span>Staff Portal /</span>
       <strong>Pending Reviews</strong>
     </div>
-
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
       <span class="bell-dot" style="display:none"></span>
     </button>
-
     <a class="user-pill" href="../facility-profile/index.html">
       <span class="user-avatar"><img data-facility-logo data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt=""></span>
       <span>
@@ -141,7 +136,7 @@
     <div class="container">
       <div class="page-head">
         <div>
-          <div class="eyebrow">Staff Portal &bull; Verification Queue</div>
+          <div class="eyebrow">Staff Portal &bull; Verification Queue <span id="assignedFacilityTag"></span></div>
           <h1>Clinical Intake &amp; Reviews</h1>
         </div>
         <div class="actions">
@@ -265,7 +260,7 @@
             <select class="edit-select" id="editTattoo">
               <option value="Clear">Clear</option>
               <option value="Pending">Pre-check Pending</option>
-              <option value="Recent">Recent (&lt; 6 mos — Defer)</option>
+              <option value="Recent">Recent (&lt; 6 mos Defer)</option>
             </select>
           </div>
           <div class="box-row">
@@ -324,7 +319,6 @@
             Mark Donation Completed
           </button>
         </div>
-
         <div class="two" style="grid-template-columns: 1fr 1fr;">
           <button class="btn btn-gray" type="button" id="btnSaveClinical">
             <span class="material-symbols-outlined">save</span> Save Selected Status
@@ -341,12 +335,10 @@
   <script>
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
-
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
       menuBtn?.setAttribute('aria-expanded', String(open));
     }
-
     menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
     document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
@@ -354,7 +346,77 @@
       if (e.key === 'Escape') setSidebar(false);
     });
   </script>
+  <script src="../../supabaseClient.js"></script>
+  <script>
+    // Resolve and enforce the staff member's linked hospital scope
+    (async function () {
+      const token = localStorage.getItem('lifeline_token');
+      let userId = '', facilityId = '', facilityName = '';
+      try {
+        const user = JSON.parse(localStorage.getItem('lifeline_user') || '{}');
+        const meta = user.user_metadata || {};
+        userId = user.id || '';
+        facilityId = meta.hospital_id || meta.facility_id || '';
+        facilityName = meta.facility_name || meta.facility || meta.hospital_name || '';
+      } catch (e) {}
 
+      if (token && typeof SUPABASE_URL !== 'undefined') {
+        try {
+          if (userId) {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*&id=eq.${encodeURIComponent(userId)}`, {
+              headers: getHeaders(token)
+            });
+            if (r.ok) {
+              const prof = (await r.json())?.[0];
+              if (prof) {
+                facilityId = prof.hospital_id || prof.facility_id || facilityId;
+                facilityName = prof.facility_name || prof.facility || prof.hospital_name || facilityName;
+              }
+            }
+          }
+          if (facilityId) {
+            const h = await fetch(`${SUPABASE_URL}/rest/v1/hospitals?select=*&id=eq.${encodeURIComponent(facilityId)}`, {
+              headers: getHeaders(token)
+            });
+            if (h.ok) {
+              const hosp = (await h.json())?.[0];
+              if (hosp) facilityName = hosp.name || hosp.hospital_name || facilityName;
+            }
+          }
+        } catch (e) {}
+      }
+
+      window.__STAFF_HOSPITAL__ = { id: facilityId, name: facilityName };
+      const tag = document.getElementById('assignedFacilityTag');
+      if (tag && facilityName) tag.textContent = `• ${facilityName}`;
+
+      const listEl = document.getElementById('submissionsList');
+      if (listEl && facilityName) {
+        const normHospital = facilityName.trim().toLowerCase();
+        const filterQueueCards = () => {
+          const cards = Array.from(listEl.children);
+          if (!cards.length || cards[0].textContent.includes('Loading live submissions')) return;
+          let kept = 0;
+          cards.forEach((card) => {
+            const text = card.textContent || '';
+            const hasHospitalTag = /hospital|medical center|blood bank|infirmary/i.test(text);
+            const matchesOwnHospital = text.toLowerCase().includes(normHospital);
+            if (hasHospitalTag && !matchesOwnHospital) {
+              card.remove();
+            } else {
+              kept++;
+            }
+          });
+          const badge = document.getElementById('queueListBadge');
+          if (badge) badge.textContent = String(kept);
+          if (kept === 0 && listEl.children.length === 0) {
+            listEl.innerHTML = `<div class="card pad" style="text-align:center; color:#64748B;">No pending submissions for ${facilityName}.</div>`;
+          }
+        };
+        new MutationObserver(filterQueueCards).observe(listEl, { childList: true });
+      }
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script type="module" src="../../../js/toast.js"></script>
