@@ -20,11 +20,11 @@ h1, h2 { font-family: var(--font-head); }
 /* ===== Sidebar (opens with the menu button) ===== */
 .sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 300; width: 288px; display: flex; flex-direction: column; justify-content: space-between; background: var(--sidebar-bg); box-shadow: 0 1px 8px rgba(0, 0, 0, .04); transform: translateX(-100%); visibility: hidden; transition: transform .25s ease, visibility .25s; }
 .sidebar-top, .sidebar-bottom { padding: 24px; }
-.sidebar-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.sidebar-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .sidebar-logo { width: 40px; height: 40px; padding: 2px; background: var(--white); border-radius: 50%; object-fit: contain; }
 .sidebar-name { font-family: var(--font-head); font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: .5px; color: var(--white); }
 .sidebar-name span { color: var(--red-bright); }
-.sidebar-tag { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--chip); }
+.sidebar-tag { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--chip); white-space: nowrap; }
 .sidebar-tag span { color: var(--red-bright); }
 .sidebar-close { margin-left: auto; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 8px; color: var(--blue-soft); }
 .sidebar-close:hover { background: rgba(255, 255, 255, .1); }

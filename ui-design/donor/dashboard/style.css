@@ -77,7 +77,7 @@ h1, h2 { font-family: var(--font-head); }
   transition: transform .25s ease, visibility .25s;
 }
 .sidebar-top, .sidebar-bottom { padding: 24px; }
-.sidebar-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.sidebar-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
 .sidebar-logo {
   width: 40px; height: 40px;
   padding: 2px;
@@ -87,7 +87,7 @@ h1, h2 { font-family: var(--font-head); }
 }
 .sidebar-name { font-family: var(--font-head); font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: .5px; color: var(--white); }
 .sidebar-name span { color: var(--red-bright); }
-.sidebar-tag { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--chip); }
+.sidebar-tag { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--chip); white-space: nowrap; }
 .sidebar-tag span { color: var(--red-bright); }
 .sidebar-close {
   margin-left: auto;
