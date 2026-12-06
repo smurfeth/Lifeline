@@ -798,7 +798,7 @@ async function updateStaffApproval(staffId, approvalStatus, staffCode = null) {
   const token = localStorage.getItem('lifeline_token');
   if (!token) return { error: { message: 'Not authenticated' } };
 
-  const payload = { approval_status: approvalStatus };
+  const payload = { status: approvalStatus, approval_status: approvalStatus };
   if (staffCode) payload.staff_code = staffCode;
 
   try {
@@ -852,9 +852,9 @@ async function getAdminDashboardOverview() {
       icon: isStaff ? 'medical_services' : 'person_add',
       title: `${isStaff ? 'Staff' : 'Donor'} Registered: ${p.full_name || 'New User'}`,
       detail: isStaff
-        ? `${p.professional_role || 'Clinical Staff'} • Status: ${p.approval_status || 'Pending'}`
+        ? `${p.professional_role || 'Clinical Staff'} • Status: ${p.status || p.approval_status || 'Pending'}`
         : `Blood Group: ${p.blood_group || 'Unset'} • ${p.address || 'Registered Account'}`,
-      badge: isStaff ? (p.approval_status || 'Pending') : 'Donor',
+      badge: isStaff ? (p.status || p.approval_status || 'Pending') : 'Donor',
       created_at: p.created_at
     });
   });

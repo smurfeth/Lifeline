@@ -1,5 +1,9 @@
+import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
+// =========================================================================
+// SIDEBAR NAVIGATION
+// =========================================================================
 const body = document.body;
 const menuBtn = document.getElementById('menuBtn');
 
@@ -12,6 +16,9 @@ menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('si
 document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
 document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
 
+// =========================================================================
+// CUSTOM LIFELINE DIALOG HELPERS (replaces browser confirm & prompt)
+// =========================================================================
 function showConfirmDialog({ title, message, confirmText = 'Confirm' }) {
   return new Promise((resolve) => {
     const overlay = document.getElementById('lifelineDialogOverlay');
@@ -92,6 +99,9 @@ function showPromptDialog({ title, message, defaultValue = '', confirmText = 'Ap
   });
 }
 
+// =========================================================================
+// STAFF ACCOUNT APPROVALS & STAFF CODE ISSUANCE
+// =========================================================================
 const APPROVALS_KEY = 'lifeline_staff_approvals';
 let supabaseStaffList = [];
 
@@ -118,65 +128,103 @@ function generateStaffCode() {
 }
 
 function getApprovals() {
-  const rawLocal = JSON.parse(localStorage.getItem(APPROVALS_KEY) || '[]');
-  const cleanedLocal = rawLocal.filter((a) => !/STF-2024-00[1-5]$/.test(a.id));
-  if (cleanedLocal.length !== rawLocal.length) {
-    localStorage.setItem(APPROVALS_KEY, JSON.stringify(cleanedLocal));
-  }
-  const seen = new Set(supabaseStaffList.map((a) => String(a.id)));
-  const merged = [...supabaseStaffList];
-  cleanedLocal.forEach((l) => {
-    if (!seen.has(String(l.id))) merged.push(l);
-  });
-  return merged;
+  return [...supabaseStaffList];
 }
 
 function saveApprovals(list) {
   localStorage.setItem(APPROVALS_KEY, JSON.stringify(list));
 }
 
+function getStoredAccessToken() {
+  const direct = localStorage.getItem('lifeline_token');
+  if (direct) return direct;
+
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || '{}');
+        if (parsed?.access_token) return parsed.access_token;
+      } catch (_) {}
+    }
+  }
+  return null;
+}
+
+function attachStoredAuthHeader() {
+  const token = getStoredAccessToken();
+  if (token && supabase?.rest?.headers) {
+    supabase.rest.headers['Authorization'] = `Bearer ${token}`;
+  }
+  return Boolean(token);
+}
+
 async function loadStaffFromSupabase() {
-  if (typeof SUPABASE_URL === 'undefined') return;
-  const token = localStorage.getItem('lifeline_token');
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?role=eq.staff&select=*&order=created_at.desc`, {
-      headers: getHeaders(token)
-    });
-    if (res.ok) {
-      const rows = await res.json();
-      if (Array.isArray(rows)) {
-        supabaseStaffList = rows.map((r) => {
-          const status = normalizeStatus(r.status);
-          return {
-            id: r.id,
-            name: r.full_name || 'Staff Applicant',
-            email: r.email || r.contact_number || '-',
-            phone: r.contact_number || '-',
-            role: r.professional_role || r.role_title || 'Clinical Staff',
-            facility: r.facility_name || r.address || 'Registered Facility',
-            facilityCode: r.facility_code || '',
-            staffCode: r.staff_code || '',
-            docType: r.staff_code ? `Code: ${r.staff_code}` : 'PRC License / Staff ID',
-            ocrStatus: r.staff_code ? 'Code Issued & Active' : 'Awaiting Admin Code',
-            licenseNo: r.prc_number || r.prc_license || 'Pending Verification',
-            validUntil: r.prc_expiry || 'N/A',
-            submittedAt: r.created_at || new Date().toISOString(),
-            submittedLabel: r.created_at
-              ? new Date(r.created_at).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric'
-                })
-              : 'Recent',
-            submittedSub: 'Supabase Profiles',
-            status,
-            urgent: false,
-            flagged: status === 'Flagged',
-            docDataUrl: r.document_url || ''
-          };
-        });
-        saveApprovals(supabaseStaffList);
+    const hasToken = attachStoredAuthHeader();
+
+    let { data: rows, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('role', 'staff')
+      .order('created_at', { ascending: false });
+
+    if (error && (error.code === 'PGRST301' || /jwt|401|expired/i.test(error.message || ''))) {
+      localStorage.removeItem('lifeline_token');
+      if (supabase?.rest?.headers) {
+        delete supabase.rest.headers['Authorization'];
       }
+      ({ data: rows, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('role', 'staff')
+        .order('created_at', { ascending: false }));
+    }
+
+    console.log('Admin staff fetch result:', {
+      count: rows?.length ?? 0,
+      error,
+      hasToken
+    });
+
+    if (error) {
+      console.error('Supabase staff approvals fetch error:', error);
+      showToast('Could not load staff accounts: ' + error.message, 'error', 'Supabase Error');
+      return;
+    }
+
+    if (Array.isArray(rows)) {
+      supabaseStaffList = rows.map((r) => {
+        const status = normalizeStatus(r.status);
+        return {
+          id: r.id,
+          name: r.full_name || 'Staff Applicant',
+          email: r.email || r.contact_number || '-',
+          phone: r.contact_number || '-',
+          role: r.professional_role || r.role_title || 'Clinical Staff',
+          facility: r.facility_name || r.address || 'Registered Facility',
+          facilityCode: r.facility_code || '',
+          staffCode: r.staff_code || '',
+          docType: r.staff_code ? `Code: ${r.staff_code}` : 'PRC License / Staff ID',
+          ocrStatus: r.staff_code ? 'Code Issued & Active' : 'Awaiting Admin Code',
+          licenseNo: r.prc_number || r.prc_license || 'Pending Verification',
+          validUntil: r.prc_expiry || 'N/A',
+          submittedAt: r.created_at || new Date().toISOString(),
+          submittedLabel: r.created_at
+            ? new Date(r.created_at).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+              })
+            : 'Recent',
+          submittedSub: 'Supabase Profiles',
+          status,
+          urgent: false,
+          flagged: status === 'Flagged',
+          docDataUrl: r.document_url || ''
+        };
+      });
+      saveApprovals(supabaseStaffList);
     }
   } catch (e) {
     console.warn('Supabase staff approvals fetch notice:', e);
@@ -184,31 +232,24 @@ async function loadStaffFromSupabase() {
 }
 
 async function persistApprovalToSupabase(id, newStatus, staffCode = null) {
-  if (typeof SUPABASE_URL === 'undefined') return true;
-  const token = localStorage.getItem('lifeline_token');
+  attachStoredAuthHeader();
+
   const payload = {
-    status: newStatus,
-    approval_status: newStatus
+    status: newStatus
   };
   if (staffCode) payload.staff_code = staffCode;
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      headers: getHeaders(token),
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) {
-      const errText = await res.text();
-      console.warn('Supabase profile PATCH failed:', res.status, errText);
-      showToast('Database update failed: ' + errText, 'error', 'Action Required');
-      return false;
-    }
-    return true;
-  } catch (e) {
-    console.warn('Supabase profile PATCH error:', e);
-    showToast('Network error updating staff account.', 'error', 'Action Required');
+
+  const { error } = await supabase
+    .from('profiles')
+    .update(payload)
+    .eq('id', id);
+
+  if (error) {
+    console.warn('Supabase profile update failed:', error);
+    showToast('Database update failed: ' + error.message, 'error', 'Action Required');
     return false;
   }
+  return true;
 }
 
 let currentTab = 'pending';
@@ -234,6 +275,9 @@ if (eligSelect) {
   `;
 }
 
+// =========================================================================
+// INSPECT CREDENTIALS MODAL
+// =========================================================================
 const inspectModal = document.createElement('div');
 inspectModal.id = 'inspectModal';
 inspectModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:450;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;';
@@ -421,11 +465,15 @@ function renderApprovals() {
   const nowMs = Date.now();
 
   const filtered = list.filter((a) => {
-    if (currentTab === 'pending' && a.status !== 'Pending' && a.status !== 'Flagged') return false;
-    if (currentTab === 'urgent' && !(a.urgent && (a.status === 'Pending' || a.status === 'Flagged'))) return false;
-    if (currentTab === 'flagged' && a.status !== 'Flagged' && !a.flagged) return false;
-    if (currentTab === 'approved' && a.status !== 'Approved') return false;
-    if (eligVal !== 'all' && a.status !== eligVal) return false;
+    if (eligVal === 'all') {
+      if (currentTab === 'pending' && a.status !== 'Pending' && a.status !== 'Flagged') return false;
+      if (currentTab === 'urgent' && !(a.urgent && (a.status === 'Pending' || a.status === 'Flagged'))) return false;
+      if (currentTab === 'flagged' && a.status !== 'Flagged' && !a.flagged) return false;
+      if (currentTab === 'approved' && a.status !== 'Approved') return false;
+    } else if (a.status !== eligVal) {
+      return false;
+    }
+
     if (roleVal !== 'Professional Role: All' && a.role !== roleVal) return false;
 
     if (dateVal === '7' || dateVal === '30') {
@@ -598,17 +646,33 @@ function updateInlineBulkUI() {
 }
 
 const tabMap = ['pending', 'urgent', 'flagged', 'approved'];
+const tabIdxByName = { pending: 0, urgent: 1, flagged: 2, approved: 3 };
+
+function syncActiveTabUI() {
+  tabBtns.forEach((b) => b.classList.remove('active'));
+  const activeBtn = tabBtns[tabIdxByName[currentTab] ?? 0];
+  activeBtn?.classList.add('active');
+}
+
 tabBtns.forEach((btn, idx) => {
   btn.addEventListener('click', () => {
-    tabBtns.forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
     currentTab = tabMap[idx] || 'pending';
+    if (eligSelect) eligSelect.value = 'all';
+    syncActiveTabUI();
     renderApprovals();
   });
 });
 
+eligSelect?.addEventListener('change', () => {
+  if (eligSelect.value === 'Approved') currentTab = 'approved';
+  else if (eligSelect.value === 'Flagged') currentTab = 'flagged';
+  else if (eligSelect.value === 'Pending') currentTab = 'pending';
+  syncActiveTabUI();
+  renderApprovals();
+});
+
 filterSearch?.addEventListener('input', renderApprovals);
-[roleSelect, eligSelect, dateSelect].forEach((sel) => sel?.addEventListener('change', renderApprovals));
+[roleSelect, dateSelect].forEach((sel) => sel?.addEventListener('change', renderApprovals));
 
 document.getElementById('openBulkModalBtn')?.addEventListener('click', () => {
   isSelectMode = !isSelectMode;
@@ -705,13 +769,26 @@ exportBtn?.addEventListener('click', () => {
   showToast('Audit log CSV exported.', 'success', 'Export Complete');
 });
 
-document.addEventListener('DOMContentLoaded', async () => {
-  document.querySelector('.nav-item.logout')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (typeof signOutUser === 'function') signOutUser();
-    else window.location.href = '../../login/index.html';
-  });
+// =========================================================================
+// INITIALIZE ON LOAD
+// =========================================================================
+async function initAdminApprovals() {
+  const logoutLink = document.querySelector('.nav-item.logout');
+  if (logoutLink && !logoutLink.dataset.bound) {
+    logoutLink.dataset.bound = 'true';
+    logoutLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (typeof signOutUser === 'function') signOutUser();
+      else window.location.href = '../../login/index.html';
+    });
+  }
 
   await loadStaffFromSupabase();
   renderApprovals();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAdminApprovals);
+} else {
+  initAdminApprovals();
+}
