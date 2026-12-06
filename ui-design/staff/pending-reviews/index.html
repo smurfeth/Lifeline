@@ -36,7 +36,8 @@
       color: var(--slate);
       cursor: pointer;
     }
-    .vol-chip.active, .vol-chip:hover {
+    .vol-chip.active,
+    .vol-chip:hover {
       background: var(--red-soft);
       border-color: var(--red);
       color: var(--red);
@@ -71,6 +72,7 @@
           </svg>
         </button>
       </div>
+
       <div class="sidebar-label">Staff Operations</div>
       <nav class="sidebar-nav">
         <a class="nav-item" href="../dashboard/index.html">
@@ -95,6 +97,7 @@
         </a>
       </nav>
     </div>
+
     <div class="sidebar-bottom">
       <a class="nav-item logout" id="logoutBtn" href="../../login/index.html">
         <span class="material-symbols-outlined">logout</span>
@@ -113,15 +116,18 @@
         <line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
     </button>
+
     <div class="crumbs">
       <span class="crumb-bar"></span>
       <span>Staff Portal /</span>
       <strong>Pending Reviews</strong>
     </div>
+
     <button class="icon-btn bell" type="button" aria-label="Notifications">
       <span class="material-symbols-outlined">notifications</span>
       <span class="bell-dot" style="display:none"></span>
     </button>
+
     <a class="user-pill" href="../facility-profile/index.html">
       <span class="user-avatar"><img data-facility-logo data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt=""></span>
       <span>
@@ -310,36 +316,43 @@
 
         <div class="two" style="grid-template-columns: 1fr 1fr;">
           <button class="btn btn-light" type="button" id="btnApproveSubmission">
-            <span class="material-symbols-outlined">verified</span> Approve for Collection
+            <span class="material-symbols-outlined">verified</span>
+            Approve for Collection
           </button>
           <button class="btn btn-primary" type="button" id="btnMarkDone">
-            <span class="material-symbols-outlined">check_circle</span> Mark Donation Completed
+            <span class="material-symbols-outlined">check_circle</span>
+            Mark Donation Completed
           </button>
         </div>
+
         <div class="two" style="grid-template-columns: 1fr 1fr;">
           <button class="btn btn-gray" type="button" id="btnSaveClinical">
             <span class="material-symbols-outlined">save</span> Save Selected Status
           </button>
           <button class="btn btn-danger" type="button" id="btnDefer">
-            <span class="material-symbols-outlined">block</span> Decline / Reject
+            <span class="material-symbols-outlined">block</span>
+            Decline / Reject
           </button>
         </div>
       </section>
     </div>
   </main>
 
-  <script src="../../supabaseClient.js"></script>
   <script>
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
+
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
-      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn?.setAttribute('aria-expanded', String(open));
     }
-    menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
-    document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
-    document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
+
+    menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
+    document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
+    document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setSidebar(false);
+    });
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
