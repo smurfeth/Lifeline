@@ -1,4 +1,4 @@
-// js/staffPendingReview.js — Live Staff Clinical Intake, Status Verification & EmailJS Alerts
+// js/staffPendingReviews.js - Live Staff Clinical Intake, Status Verification & EmailJS Alerts
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
@@ -63,10 +63,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     allRecords = recordsRes.data || [];
 
     profileMap = {};
-    (profilesRes.data || []).forEach((p) => { profileMap[p.id] = p; });
+    (profilesRes.data || []).forEach((p) => {
+      profileMap[p.id] = p;
+    });
 
     hospitalMap = {};
-    (hospitalsRes.data || []).forEach((h) => { hospitalMap[h.id] = h; });
+    (hospitalsRes.data || []).forEach((h) => {
+      hospitalMap[h.id] = h;
+    });
 
     updateKPIs();
     renderQueue();
@@ -83,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const completed = allRecords.filter(
       (r) => (r.status || '').trim().toLowerCase() === 'completed'
     );
-    const urgent = [...pending, ...approved].filter((r) => {
+    const urgent = [...pending, approved].filter((r) => {
       const donor = profileMap[r.donor_id] || {};
       const bt = (r.blood_type || donor.blood_type || '').toUpperCase();
       return bt === 'O-' || bt === 'AB-';
@@ -94,16 +98,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       return total + (Number.isFinite(volume) && volume > 0 ? volume : 450);
     }, 0);
 
-    document.getElementById('kpiPendingCount').innerHTML =
-      `${pending.length} <small>donors</small>`;
-    document.getElementById('kpiUrgentCount').innerHTML =
-      `${urgent.length} <span class="pill pill-red">Urgent / O-</span>`;
-    document.getElementById('kpiApprovedCount').innerHTML =
-      `${approved.length} <small>cleared</small>`;
-    document.getElementById('kpiDoneCount').innerHTML =
-      `${completed.length} <small>donations</small>`;
-    document.getElementById('kpiDoneVol').textContent =
-      `${totalMl.toLocaleString()} mL collected`;
+    document.getElementById('kpiPendingCount').innerHTML = `${pending.length} <small>donors</small>`;
+    document.getElementById('kpiUrgentCount').innerHTML = `${urgent.length} <span class="pill pill-red">Urgent / O-</span>`;
+    document.getElementById('kpiApprovedCount').innerHTML = `${approved.length} <small>cleared</small>`;
+    document.getElementById('kpiDoneCount').innerHTML = `${completed.length} <small>donations</small>`;
+    document.getElementById('kpiDoneVol').textContent = `${totalMl.toLocaleString()} mL collected`;
   }
 
   // Helper: map DB status to readable label & badge class
@@ -184,7 +183,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       .map((rec) => {
         const donor = profileMap[rec.donor_id] || {};
         const donorName = donor.full_name || 'Registered Donor';
-        const bt = (rec.blood_type || donor.blood_type || '—').toUpperCase();
+        const bt = (rec.blood_type || donor.blood_type || '-').toUpperCase();
         const recCode = `#LL-${rec.id.slice(0, 4).toUpperCase()}`;
         const hospName = hospitalMap[rec.hospital_id]?.name || 'Accredited Blood Bank';
         const isSelected = rec.id === selectedRecordId;
@@ -244,28 +243,33 @@ document.addEventListener('DOMContentLoaded', async () => {
   function populateDetail(rec) {
     const detail = document.getElementById('detail');
     if (detail) detail.hidden = false;
+
     const donor = profileMap[rec.donor_id] || {};
     const donorName = donor.full_name || 'Registered Donor';
     const initials = donorName
       .split(' ')
+      .filter(Boolean)
       .map((p) => p[0])
       .join('')
       .slice(0, 2)
       .toUpperCase();
-    const bt = (rec.blood_type || donor.blood_type || '—').toUpperCase();
+
+    const bt = (rec.blood_type || donor.blood_type || '-').toUpperCase();
     const recCode = `#LL-${rec.id.slice(0, 4).toUpperCase()}`;
     const hospName = hospitalMap[rec.hospital_id]?.name || 'Accredited Blood Bank';
     const rawStatus = (rec.status || 'pending').trim().toLowerCase();
 
-    document.getElementById('detInitials').textContent = initials;
+    document.getElementById('detInitials').textContent = initials || '--';
     document.getElementById('detName').textContent = donorName;
     document.getElementById('detBlood').textContent = bt;
+
     const appointmentDetails = [
       `Scheduled: ${rec.preferred_date || 'N/A'}`,
       rec.slot_time ? `Time slot: ${rec.slot_time}` : '',
       Number(rec.volume_ml) > 0 ? `Requested amount: ${Number(rec.volume_ml)} mL` : '',
       `Facility: ${hospName}`
     ].filter(Boolean);
+
     document.getElementById('detSubMeta').textContent = appointmentDetails.join(' • ');
     document.getElementById('detIdBadge').textContent = `Record ${recCode}`;
 
@@ -288,7 +292,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('detEmerName').textContent =
       donor.emergency_contact || donor.emergency_contact_name || 'Not on file';
     document.getElementById('detEmerPhone').textContent =
-      donor.address || donor.emergency_contact_phone || '—';
+      donor.address || donor.emergency_contact_phone || '-';
 
     if (rec.donor_id) {
       supabase.rpc('get_donor_email', { target_user_id: rec.donor_id }).then(({ data }) => {
@@ -306,10 +310,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? rawStatus
         : 'pending';
     }
+
     const volumeInput = document.getElementById('editBloodVolume');
     if (volumeInput) {
       const requestedVolume = Number(rec.volume_ml);
-      volumeInput.value = [350, 450, 500].includes(requestedVolume) ? String(requestedVolume) : '450';
+      volumeInput.value = [350, 450, 500].includes(requestedVolume)
+        ? String(requestedVolume)
+        : '450';
     }
 
     const stInfo = formatStatusBadge(rawStatus);
@@ -365,7 +372,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // 7. Persist Status Update to public.donation_records in Supabase
+  // 7. Persist Status Update to public.donation_records & Return to Queue View
   async function updateRecordStatus(newStatus) {
     if (!selectedRecordId) {
       showToast('Please select a donor submission first.', 'error');
@@ -375,10 +382,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     const rec = allRecords.find((r) => r.id === selectedRecordId);
     const donor = profileMap[rec?.donor_id] || {};
     const donorName = donor.full_name || 'Donor';
+    const selectedVolume = Number(document.getElementById('editBloodVolume')?.value);
+
+    const updatePayload = {
+      status: newStatus,
+      ...(Number.isFinite(selectedVolume) && selectedVolume > 0 ? { volume_ml: selectedVolume } : {})
+    };
 
     const { error } = await supabase
       .from('donation_records')
-      .update({ status: newStatus })
+      .update(updatePayload)
       .eq('id', selectedRecordId);
 
     if (error) {
@@ -403,12 +416,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       await sendDonorStatusEmail(rec, donor, newStatus);
     }
 
-    if (newStatus === 'completed') {
-      window.location.href = `../donation-records/index.html?completed=${encodeURIComponent(selectedRecordId)}`;
-      return;
-    }
-
-    await loadQueueData();
+    // Redirect back to the Submissions Queue list view (index.html without ?id=...)
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 1100);
   }
 
   // Wire Action Buttons
