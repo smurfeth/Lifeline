@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Submit Donation – Lifeline</title>
+  <title>Submit Donation — Lifeline</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <!-- ===== Sidebar (kept in the page; the menu button was replaced by the back link) ===== -->
   <aside class="sidebar" id="sidebar" aria-label="Main menu">
     <div class="sidebar-top">
@@ -18,7 +17,7 @@
         <img class="sidebar-logo" src="../../assets/Lifeline%20Logo.png" alt="Lifeline logo">
         <div>
           <div class="sidebar-name">LIFE<span>LINE</span></div>
-          <div class="sidebar-tag">— Your Blood. <span>Their Hope</span> —</div>
+          <div class="sidebar-tag">· Your Blood. <span>Their Hope</span></div>
         </div>
         <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -29,17 +28,21 @@
       </div>
       <nav class="sidebar-nav">
         <a class="nav-item" href="../dashboard/index.html">
-          <span class="material-symbols-outlined">dashboard</span> Dashboard
+          <span class="material-symbols-outlined">dashboard</span>
+          Dashboard
         </a>
         <a class="nav-item" href="../donation-history/index.html">
-          <span class="material-symbols-outlined">history</span> Donation History
+          <span class="material-symbols-outlined">history</span>
+          Donation History
         </a>
         <!-- Donors reach this page from Donation Drives, so that link stays highlighted -->
         <a class="nav-item active" href="../donation-drives/index.html">
-          <span class="material-symbols-outlined">event_available</span> Donation Drives
+          <span class="material-symbols-outlined">event_available</span>
+          Donation Drives
         </a>
         <a class="nav-item" href="../profile/index.html">
-          <span class="material-symbols-outlined">person</span> Profile
+          <span class="material-symbols-outlined">person</span>
+          Profile
         </a>
       </nav>
     </div>
@@ -66,7 +69,9 @@
       <span class="bell-dot" style="display:none"></span>
     </button>
     <a class="user-pill" href="../profile/index.html">
-      <span class="user-avatar"><img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt=""></span>
+      <span class="user-avatar">
+        <img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt="">
+      </span>
       <span>
         <span class="user-name" id="nav-donor-name">Loading...</span>
         <span class="user-type" id="nav-blood-type">Blood Type —</span>
@@ -136,9 +141,9 @@
             <div class="info info-row">
               <div>
                 <small>Registered Blood Type</small>
-                <strong class="plain" id="summary-rh-label">Rh Positive</strong>
+                <strong class="plain" id="summary-rh-label">No results yet</strong>
               </div>
-              <span class="type-badge" id="summary-blood-type">O+</span>
+              <span class="type-badge" id="summary-blood-type">—</span>
             </div>
             <div class="info">
               <small>Contact Number</small>
@@ -164,9 +169,7 @@
               <p class="muted">Confirm your blood group, appointment time, and whole blood amount</p>
             </div>
           </header>
-
           <div class="stack">
-
             <!-- Shown when the donor did NOT come from a drive -->
             <div class="drive-empty" id="drive-empty" hidden>
               <span class="material-symbols-outlined">event_busy</span>
@@ -209,19 +212,20 @@
               <label for="bloodGroup">Confirm Donation Blood Group <span class="req">*</span></label>
               <div class="select-wrap">
                 <select class="control" id="bloodGroup" name="bloodGroup" required>
-                  <option value="O+" selected>O+</option>
-                  <option value="O-">O-</option>
+                  <option value="" disabled selected>Select your blood group...</option>
                   <option value="A+">A+</option>
                   <option value="A-">A-</option>
                   <option value="B+">B+</option>
                   <option value="B-">B-</option>
                   <option value="AB+">AB+</option>
                   <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
                   <option value="Unknown">Unsure / Don't know yet</option>
                 </select>
                 <span class="material-symbols-outlined select-arrow">expand_more</span>
               </div>
-              <p class="hint">Crossmatched automatically against verified donor record.</p>
+              <p class="hint" id="bloodGroupHint">Crossmatched automatically against verified donor record, or recorded by clinical staff if unsure.</p>
             </div>
 
             <fieldset class="field">
@@ -276,7 +280,6 @@
               <p class="muted">Mandatory legal safety self-assessment required by clinical oversight</p>
             </div>
           </header>
-
           <div class="checklist">
             <label class="check">
               <input type="checkbox" id="check-weight" name="weight" required>
@@ -300,7 +303,6 @@
               </span>
             </label>
           </div>
-
           <div class="field">
             <label for="notes">Additional Notes / Special Clinical Instructions</label>
             <textarea class="control area" id="notes" name="notes" rows="3" placeholder="Specify if you require low arm elevation, have sensitive veins, or have dietary/fluid accommodations before draw..."></textarea>
@@ -312,10 +314,12 @@
           <span class="secure"><span class="material-symbols-outlined">lock</span> Submissions protected by HIPAA &amp; Lifeline Cryptographic Trust Registry</span>
           <div class="action-btns">
             <a class="btn btn-ghost" href="../donation-drives/index.html">
-              <span class="material-symbols-outlined">arrow_back</span> Back to Donation Drives
+              <span class="material-symbols-outlined">arrow_back</span>
+              Back to Donation Drives
             </a>
             <button class="btn btn-primary" id="submit-donation-btn" type="submit">
-              <span class="material-symbols-outlined">send</span> Submit Donation Record
+              <span class="material-symbols-outlined">send</span>
+              Submit Donation Record
             </button>
           </div>
         </div>
@@ -335,131 +339,12 @@
     </div>
   </main>
 
-  <!-- Sidebar script (null-safe now that the menu button is gone) -->
-  <script>
-    const body = document.body;
-    const menuBtn = document.getElementById('menuBtn');
-    function setSidebar(open) {
-      body.classList.toggle('sidebar-open', open);
-      if (menuBtn) menuBtn.setAttribute('aria-expanded', String(open));
-    }
-    if (menuBtn) menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
-    document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
-    document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
-  </script>
-
-  <!-- Fill the selected drive and its available slots from the Donation Drives page. -->
-  <script>
-    (function () {
-      const q = new URLSearchParams(location.search);
-      const el = (id) => document.getElementById(id);
-      const submitBtn = el('submit-donation-btn');
-      const driveId = q.get('drive');
-      const date = q.get('date') || '';
-      const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
-      const driveHours = q.get('time') || '';
-      const slotSelect = el('slotTime');
-      const slotHint = el('driveHoursHint');
-      const configuredSlots = (q.get('slots') || '')
-        .split(',')
-        .map(slot => slot.trim())
-        .filter(Boolean);
-      function parseTimeMinutes(value) {
-        const match = String(value || '').trim().match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(AM|PM)?$/i);
-        if (!match) return null;
-        let hour = Number(match[1]);
-        const minute = Number(match[2] || 0);
-        const meridiem = (match[3] || '').toUpperCase();
-        if (minute > 59) return null;
-        if (meridiem) {
-          if (hour < 1 || hour > 12) return null;
-          hour = (hour % 12) + (meridiem === 'PM' ? 12 : 0);
-        } else if (hour > 23) {
-          return null;
-        }
-        return hour * 60 + minute;
-      }
-
-      let driveStart = parseTimeMinutes(q.get('start'));
-      let driveEnd = parseTimeMinutes(q.get('end'));
-      if (driveStart === null || driveEnd === null) {
-        const hoursRange = driveHours.match(/^\s*(.+?)\s*(?:-|–|to)\s*(.+?)\s*$/i);
-        if (hoursRange) {
-          if (driveStart === null) driveStart = parseTimeMinutes(hoursRange[1]);
-          if (driveEnd === null) driveEnd = parseTimeMinutes(hoursRange[2]);
-        }
-      }
-      const hasDriveHours = driveStart !== null && driveEnd !== null && driveEnd > driveStart;
-      const availableSlots = configuredSlots.length
-        ? configuredSlots.filter(slot => {
-            const slotRange = slot.match(/^\s*(.+?)\s*(?:-|–|to)\s*(.+?)\s*$/i);
-            if (!hasDriveHours || !slotRange) return true;
-            const slotStart = parseTimeMinutes(slotRange[1]);
-            const slotEnd = parseTimeMinutes(slotRange[2]);
-            return slotStart === null || slotEnd === null ||
-              (slotStart >= driveStart && slotEnd <= driveEnd && slotEnd > slotStart);
-          })
-        : (driveHours ? [driveHours] : []);
-
-      if (slotSelect) {
-        slotSelect.innerHTML = '<option value="">Select an available slot...</option>';
-        availableSlots.forEach(slot => {
-          const option = document.createElement('option');
-          option.value = slot;
-          option.textContent = slot;
-          slotSelect.appendChild(option);
-        });
-        slotSelect.disabled = availableSlots.length === 0;
-      }
-      if (slotHint) {
-        slotHint.textContent = configuredSlots.length && !availableSlots.length
-          ? 'No configured slots fit within the drive hours. Please contact the facility.'
-          : configuredSlots.length
-          ? `Drive hours: ${driveHours || 'Set by the selected drive'}. Choose an available slot.`
-          : driveHours
-          ? `No specific slots were set. Select the drive window: ${driveHours}.`
-          : 'No appointment time is available for this drive.';
-      }
-
-      function showEmpty(title, text) {
-        el('drive-empty').hidden = false;
-        el('drive-picked').hidden = true;
-        if (title) el('drive-empty-title').textContent = title;
-        if (text) el('drive-empty-text').textContent = text;
-        submitBtn.disabled = true;
-      }
-
-      if (!driveId) { showEmpty(); return; }
-
-      // Drives that already happened can't be booked
-      const d = new Date();
-      const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      if (validDate && date < today) {
-        showEmpty('This donation drive has already passed', 'Please go back and choose a drive that is still open.');
-        return;
-      }
-
-      el('drive').value = driveId;
-      el('facility').value = q.get('facility') || '';
-      el('facility-preview-name').textContent = q.get('name') || 'Donation Drive';
-      el('facility-preview-address').textContent = q.get('venue') || '';
-      el('drive-host-label').textContent = q.get('host') || '';
-      if (validDate) {
-        el('prefDate').value = date;
-        el('drive-date-label').textContent = new Date(date + 'T00:00:00')
-          .toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) + (q.get('time') ? ' • ' + q.get('time') : '');
-      }
-      el('drive-picked').hidden = false;
-      el('drive-empty').hidden = true;
-    })();
-  </script>
-
   <!-- Supabase SDK & Donor Booking Logic -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../supabaseClient.js"></script>
+  <script type="module" src="../../../js/submitDonationPage.js"></script>
   <script type="module" src="../../../js/toast.js"></script>
   <script type="module" src="../../../js/donorBooking.js"></script>
   <script type="module" src="../../../js/donorAvatar.js"></script>
-  <script src="../../supabaseClient.js"></script>
 </body>
 </html>
