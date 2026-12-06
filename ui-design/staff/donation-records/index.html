@@ -74,45 +74,101 @@
     <div class="container">
 
       <div class="page-head">
-        <div><div class="eyebrow">Phlebotomy &amp; Intake Registry <span class="muted">/ Active Session: Bay A-4</span></div><h1>Donation Records Management</h1><p>Search, filter, verify donor intake details, approve schedules, record collected volume, and mark records as Completed.</p></div>
+        <div><div class="eyebrow">Phlebotomy &amp; Intake Registry <span class="muted">/ Live Records</span></div><h1>Donation Records Management</h1><p>Search and filter donor records, including completed donations and collected volumes.</p></div>
       </div>
 
       <section class="stats">
-        <article class="kpi brand"><span class="label">Awaiting Review</span><strong>14 <small class="red">+3 today</small></strong></article>
-        <article class="kpi green"><span class="label">Approved Today</span><strong>29</strong></article>
-        <article class="kpi red"><span class="label">Volume Drawn</span><strong>18.4 <small>L</small></strong></article>
-        <article class="kpi"><span class="label">Active Donors</span><strong>48</strong></article>
+        <button class="kpi kpi-filter brand" type="button" data-status-filter="pending" aria-pressed="false"><span class="label">Awaiting Review</span><strong id="recordsPending">—</strong></button>
+        <button class="kpi kpi-filter green" type="button" data-status-filter="approved" aria-pressed="false"><span class="label">Approved</span><strong id="recordsApproved">—</strong></button>
+        <article class="kpi red"><span class="label">Volume Collected</span><strong id="recordsVolume">—</strong></article>
+        <article class="kpi"><span class="label">Donors</span><strong id="recordsDonors">—</strong></article>
       </section>
 
       <section class="card filter-bar">
         <div class="filter-row">
-          <label class="search"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search by Donor Name, Record ID (#LL-), or National Health ID..."></label>
-          <button class="btn btn-gray" type="button"><span class="material-symbols-outlined">print</span> Print Daily Roster</button>
-          <button class="btn btn-gray" type="button"><span class="material-symbols-outlined">download</span> Export CSV</button>
-          <button class="btn btn-primary" type="button"><span class="material-symbols-outlined">add</span> New Manual Entry</button>
+          <label class="search"><span class="material-symbols-outlined">search</span><input id="recordsSearch" type="search" placeholder="Search donor name, record ID, or contact..."></label>
+          <button class="btn btn-gray" id="printRosterBtn" type="button"><span class="material-symbols-outlined">print</span> Print Daily Roster</button>
+          <button class="btn btn-gray" id="exportRecordsBtn" type="button"><span class="material-symbols-outlined">download</span> Export CSV</button>
+          <button class="btn btn-primary" id="newManualEntryBtn" type="button"><span class="material-symbols-outlined">add</span> New Manual Entry</button>
         </div>
         <div class="filter-row">
           <span class="label">Filters:</span>
-          <div class="chips"><button class="chip active" type="button">All Types</button><button class="chip" type="button">O+</button><button class="chip" type="button">O-</button><button class="chip" type="button">A+</button><button class="chip" type="button">A-</button><button class="chip" type="button">B+</button><button class="chip" type="button">B-</button><button class="chip" type="button">AB+</button><button class="chip" type="button">AB-</button></div>
-          <select class="select" aria-label="Status"><option>Status: All Statuses</option><option>Pending Review</option><option>Approved</option><option>Completed</option></select>
-          <select class="select" aria-label="Range"><option>Range: This Week (Nov 24 - 30)</option><option>This Month</option><option>All Time</option></select>
-          <span class="small muted" style="margin-left:auto">Showing 5 of 142 records</span>
+          <div class="chips" id="bloodFilters"><button class="chip active" type="button" data-blood="all">All Types</button><button class="chip" type="button" data-blood="O+">O+</button><button class="chip" type="button" data-blood="O-">O-</button><button class="chip" type="button" data-blood="A+">A+</button><button class="chip" type="button" data-blood="A-">A-</button><button class="chip" type="button" data-blood="B+">B+</button><button class="chip" type="button" data-blood="B-">B-</button><button class="chip" type="button" data-blood="AB+">AB+</button><button class="chip" type="button" data-blood="AB-">AB-</button></div>
+          <select class="select" id="recordsStatus" aria-label="Status">
+            <option value="all">Status: All Statuses</option>
+            <option value="pending">Pending Review</option>
+            <option value="approved">Approved</option>
+            <option value="completed">Completed</option>
+            <option value="rejected">Rejected / Deferred</option>
+          </select>
+          <select class="select" id="recordsRange" aria-label="Date range">
+            <option value="all">Range: All Time</option>
+            <option value="today">Today</option>
+            <option value="7">Past 7 Days</option>
+            <option value="30">Past 30 Days</option>
+          </select>
+          <span class="small muted" id="recordsCount" style="margin-left:auto">Loading records...</span>
         </div>
       </section>
 
       <section class="card flush">
-        <div class="table-wrap"><table class="table"><thead><tr><th>Record ID</th><th>Donor Name &amp; Contact</th><th>Blood Group</th><th>Donation Date / Schedule</th><th>Location / Ward</th><th>Status</th><th>Volume (mL)</th><th class=right>Operational Actions</th></tr></thead><tbody>
-<tr class="hl"><td><b class="red">#LL-8821</b></td><td><div class="person"><span class="ini red">MV</span><div><b>Marcus Vance</b><small>+1 (555) 382-9012</small></div></div></td><td><span class="bloodtype ">O+</span></td><td><b>Nov 30, 2024</b><small>10:00 AM (Scheduled)</small></td><td>Central Bay 3</td><td><span class="pill pill-amber">PENDING REVIEW</span></td><td><small><i>-- mL</i></small></td><td><div class="btn-row"><button class="btn btn-primary btn-sm" type="button">Verify &amp; Review</button><button class="btn btn-gray btn-sm" type="button" aria-label="More"><span class="material-symbols-outlined">more_horiz</span></button></div></td></tr>
-<tr class=""><td><b class="">#LL-8805</b></td><td><div class="person"><span class="ini ">RJ</span><div><b>Rachel Jenkins</b><small>+1 (555) 492-1188</small></div></div></td><td><span class="bloodtype ">AB+</span></td><td><b>Nov 28, 2024</b><small>02:30 PM</small></td><td>Mobile Drive A</td><td><span class="pill pill-gray">APPROVED</span></td><td><small><i>-- mL</i></small></td><td><div class="btn-row"><button class="btn btn-gray btn-sm red" type="button">Record Volume</button><button class="btn btn-gray btn-sm" type="button" aria-label="More"><span class="material-symbols-outlined">more_horiz</span></button></div></td></tr>
-<tr class=""><td><b class="">#LL-7940</b></td><td><div class="person"><span class="ini ">MV</span><div><b>Marcus Vance</b><small>Donor ID: D-44021</small></div></div></td><td><span class="bloodtype ">O+</span></td><td><b>Oct 14, 2024</b><small>Completed at 11:15 AM</small></td><td>Central Bay 1</td><td><span class="pill pill-green">COMPLETED</span></td><td>450 mL</td><td><div class="btn-row"><button class="btn btn-gray btn-sm" type="button">Certificate</button><button class="btn btn-gray btn-sm" type="button" aria-label="More"><span class="material-symbols-outlined">more_horiz</span></button></div></td></tr>
-<tr class=""><td><b class="">#LL-7892</b></td><td><div class="person"><span class="ini ">KP</span><div><b>Kevin Patel</b><small>+1 (555) 774-2901</small></div></div></td><td><span class="bloodtype ">B+</span></td><td><b>Oct 12, 2024</b><small>Completed at 09:40 AM</small></td><td>Transfusion Rm 2</td><td><span class="pill pill-green">COMPLETED</span></td><td>450 mL</td><td><div class="btn-row"><button class="btn btn-gray btn-sm" type="button">Certificate</button><button class="btn btn-gray btn-sm" type="button" aria-label="More"><span class="material-symbols-outlined">more_horiz</span></button></div></td></tr>
-<tr class=""><td><b class="">#LL-7880</b></td><td><div class="person"><span class="ini ">SC</span><div><b>Sarah Connor</b><small>Rare Negative Reserve</small></div></div></td><td><span class="bloodtype ">O-</span></td><td><b>Oct 10, 2024</b><small>Urgent Call Response</small></td><td>Emergency Phlebotomy</td><td><span class="pill pill-green">COMPLETED</span></td><td>500 mL</td><td><div class="btn-row"><button class="btn btn-gray btn-sm" type="button">Certificate</button><button class="btn btn-gray btn-sm" type="button" aria-label="More"><span class="material-symbols-outlined">more_horiz</span></button></div></td></tr>
-</tbody></table></div>
-        <div class="table-foot"><span>Showing records 1 - 5 of 142 total entries</span>
-          <div class="pager"><a class="page-btn" href="#">Previous</a><a class="page-btn active" href="#">1</a><a class="page-btn" href="#">2</a><a class="page-btn" href="#">3</a><span class="page-btn">...</span><a class="page-btn" href="#">29</a><a class="page-btn" href="#">Next</a></div></div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Record ID</th><th>Donor Name &amp; Contact</th><th>Blood Group</th><th>Donation Date / Schedule</th><th>Location / Ward</th><th>Status</th><th>Volume (mL)</th><th class="right">Actions</th></tr></thead><tbody id="donationRecordsBody">
+          <tr><td colspan="8" style="text-align:center;padding:32px;color:#64748B;">Loading donation records...</td></tr>
+        </tbody></table></div>
+        <div class="table-foot"><span id="recordsFooter">Loading records...</span></div>
       </section>
     </div>
   </main>
+
+  <dialog class="manual-entry-dialog" id="manualEntryDialog" aria-labelledby="manualEntryTitle">
+    <form id="manualEntryForm">
+      <div class="manual-entry-head">
+        <div>
+          <h2 id="manualEntryTitle">New Manual Donation Record</h2>
+          <p>Enter a record for a registered donor at your assigned facility.</p>
+        </div>
+        <button class="icon-btn" id="closeManualEntryBtn" type="button" aria-label="Close manual entry">×</button>
+      </div>
+      <label for="manualDonor">Donor</label>
+      <select class="select" id="manualDonor" required>
+        <option value="">Select a donor</option>
+      </select>
+      <div class="manual-entry-grid">
+        <label for="manualBloodType">Blood type
+          <select class="select" id="manualBloodType" required>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+        </label>
+        <label for="manualVolume">Collected volume
+          <select class="select" id="manualVolume" required>
+            <option value="350">350 mL</option>
+            <option value="450" selected>450 mL</option>
+            <option value="500">500 mL</option>
+          </select>
+        </label>
+        <label for="manualDate">Donation date
+          <input class="select" id="manualDate" type="date" required>
+        </label>
+        <label for="manualTime">Time
+          <input class="select" id="manualTime" type="time" required>
+        </label>
+        <label for="manualStatus">Status
+          <select class="select" id="manualStatus" required>
+            <option value="pending">Pending Review</option>
+            <option value="approved">Approved</option>
+            <option value="completed">Completed</option>
+          </select>
+        </label>
+      </div>
+      <div class="manual-entry-actions">
+        <button class="btn btn-gray" id="cancelManualEntryBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="saveManualEntryBtn" type="submit">Save Record</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="../../supabaseClient.js"></script>
   <script>
@@ -132,6 +188,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/facilityAvatar.js"></script>
+  <script type="module" src="../../../js/staffDonationRecords.js"></script>
 
 </body>
 </html>

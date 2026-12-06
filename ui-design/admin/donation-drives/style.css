@@ -504,10 +504,11 @@ h2 { font-size: 18px; line-height: 28px; font-weight: 700; color: var(--slate); 
 .dcard .cap { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 11px; line-height: 14px; font-weight: 500; color: #546E7A; }
 .dcard .cap .material-symbols-outlined { font-size: 14px; color: #46606B; }
 .dcard .cap i { width: 8px; height: 8px; border-radius: 50%; background: #E53935; }
-.dcard .ico { width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #ECEFF1; color: #263238; }
-.dcard .ico.red { background: #FFEBEE; color: #E53935; }
-.dcard .ico.sand { background: #FFF6F2; }
-.dcard .ico.gray { background: #F5F7F8; }
+/* Icon boxes: light red background, darker red icon (all four cards) */
+.dcard .ico,
+.dcard .ico.red,
+.dcard .ico.sand,
+.dcard .ico.gray { width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--red-soft); color: var(--red); }
 .d-tabs { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; background: var(--white); border-radius: 12px; box-shadow: var(--shadow-sm); }
 .d-tabs .tabs { background: none; padding: 0; }
 .d-tabs .tab { padding: 8px 16px; border-radius: 8px; font-weight: 500; color: #546E7A; display: inline-flex; align-items: center; gap: 6px; }

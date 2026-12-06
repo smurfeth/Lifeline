@@ -133,19 +133,6 @@
 
   <main class="page">
     <div class="container">
-      <section class="alert">
-        <div class="alert-left">
-          <span class="alert-icon"><span class="material-symbols-outlined">emergency</span></span>
-          <div>
-            <b>Universal Donor Priority Filter</b> <span class="pill pill-red">O- RESERVE</span>
-            <p>Quickly filter incoming submissions to prioritize O- Negative universal donors.</p>
-          </div>
-        </div>
-        <button class="btn btn-alert" type="button" id="btnFastTrackO">
-          <span class="material-symbols-outlined">bolt</span> Filter O- Queue
-        </button>
-      </section>
-
       <div class="page-head">
         <div>
           <div class="eyebrow">Staff Portal &bull; Verification Queue</div>
@@ -204,14 +191,12 @@
             <option value="all">Status: All</option>
             <option value="pending">Pending</option>
             <option value="approved">Approved</option>
-            <option value="completed">Completed</option>
             <option value="rejected">Rejected</option>
           </select>
           <div class="tabs" id="donorTypeTabs">
             <button class="tab active" type="button" data-tab="all">All Active</button>
             <button class="tab" type="button" data-tab="pending">Pending</button>
             <button class="tab" type="button" data-tab="approved">Approved</button>
-            <button class="tab" type="button" data-tab="done">Completed</button>
           </div>
         </div>
       </section>
@@ -228,7 +213,7 @@
       </div>
 
       <!-- Selected Donor Detail -->
-      <section class="card detail" id="detail">
+      <section class="card detail" id="detail" hidden>
         <div class="detail-head">
           <div class="person">
             <span class="ini red" id="detInitials">--</span>

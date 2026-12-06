@@ -440,6 +440,11 @@ h2 { font-size: 18px; line-height: 28px; font-weight: 700; color: var(--slate); 
 .mini .num small { font: 600 11px var(--font-body); color: #546E7A; }
 .mini .num small.red { color: #E53935; }
 .fac-name { display: flex; align-items: flex-start; gap: 8px; }
+.fac-name-copy { min-width: 0; }
+.fac-name-copy b { display: block; }
+.fac-name-copy small { display: block; font-size: 11px; line-height: 15px; overflow-wrap: anywhere; }
+.fac-name-copy .fac-admin-name { color: #546067; }
+.fac-name-copy .fac-admin-role { color: #78909C; }
 .fac-name .item-icon { width: 36px; height: 36px; background: #FFEBEE; color: #E53935; }
 .fac-name .item-icon.sand { background: #FCEEE8; color: #B7131A; }
 .fac-name .item-icon .material-symbols-outlined { font-size: 20px; }
