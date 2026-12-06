@@ -1,6 +1,9 @@
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
+// =========================================================================
+// SIDEBAR NAVIGATION
+// =========================================================================
 const body = document.body;
 const menuBtn = document.getElementById('menuBtn');
 
@@ -13,6 +16,9 @@ menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('si
 document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
 document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
 
+// =========================================================================
+// CUSTOM LIFELINE DIALOG HELPERS (replaces browser confirm & prompt)
+// =========================================================================
 function showConfirmDialog({ title, message, confirmText = 'Confirm' }) {
   return new Promise((resolve) => {
     const overlay = document.getElementById('lifelineDialogOverlay');
@@ -93,6 +99,9 @@ function showPromptDialog({ title, message, defaultValue = '', confirmText = 'Ap
   });
 }
 
+// =========================================================================
+// STAFF ACCOUNT APPROVALS & STAFF CODE ISSUANCE
+// =========================================================================
 const APPROVALS_KEY = 'lifeline_staff_approvals';
 let supabaseStaffList = [];
 
@@ -119,30 +128,64 @@ function generateStaffCode() {
 }
 
 function getApprovals() {
-  const rawLocal = JSON.parse(localStorage.getItem(APPROVALS_KEY) || '[]');
-  const cleanedLocal = rawLocal.filter((a) => !/STF-2024-00[1-5]$/.test(a.id));
-  if (cleanedLocal.length !== rawLocal.length) {
-    localStorage.setItem(APPROVALS_KEY, JSON.stringify(cleanedLocal));
-  }
-  const seen = new Set(supabaseStaffList.map((a) => String(a.id)));
-  const merged = [...supabaseStaffList];
-  cleanedLocal.forEach((l) => {
-    if (!seen.has(String(l.id))) merged.push(l);
-  });
-  return merged;
+  return [...supabaseStaffList];
 }
 
 function saveApprovals(list) {
   localStorage.setItem(APPROVALS_KEY, JSON.stringify(list));
 }
 
+function getStoredAccessToken() {
+  const direct = localStorage.getItem('lifeline_token');
+  if (direct) return direct;
+
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || '{}');
+        if (parsed?.access_token) return parsed.access_token;
+      } catch (_) {}
+    }
+  }
+  return null;
+}
+
+function attachStoredAuthHeader() {
+  const token = getStoredAccessToken();
+  if (token && supabase?.rest?.headers) {
+    supabase.rest.headers['Authorization'] = `Bearer ${token}`;
+  }
+  return Boolean(token);
+}
+
 async function loadStaffFromSupabase() {
   try {
-    const { data: rows, error } = await supabase
+    const hasToken = attachStoredAuthHeader();
+
+    let { data: rows, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('role', 'staff')
       .order('created_at', { ascending: false });
+
+    if (error && (error.code === 'PGRST301' || /jwt|401|expired/i.test(error.message || ''))) {
+      localStorage.removeItem('lifeline_token');
+      if (supabase?.rest?.headers) {
+        delete supabase.rest.headers['Authorization'];
+      }
+      ({ data: rows, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('role', 'staff')
+        .order('created_at', { ascending: false }));
+    }
+
+    console.log('Admin staff fetch result:', {
+      count: rows?.length ?? 0,
+      error,
+      hasToken
+    });
 
     if (error) {
       console.error('Supabase staff approvals fetch error:', error);
@@ -189,9 +232,10 @@ async function loadStaffFromSupabase() {
 }
 
 async function persistApprovalToSupabase(id, newStatus, staffCode = null) {
+  attachStoredAuthHeader();
+
   const payload = {
-    status: newStatus,
-    approval_status: newStatus
+    status: newStatus
   };
   if (staffCode) payload.staff_code = staffCode;
 
@@ -390,6 +434,9 @@ document.getElementById('inspRejectBtn').addEventListener('click', async () => {
   }
 });
 
+// =========================================================================
+// RENDER TABLE & FILTERS
+// =========================================================================
 function renderApprovals() {
   const list = getApprovals();
   const pendingList = list.filter((a) => a.status === 'Pending' || a.status === 'Flagged');
@@ -418,11 +465,15 @@ function renderApprovals() {
   const nowMs = Date.now();
 
   const filtered = list.filter((a) => {
-    if (currentTab === 'pending' && a.status !== 'Pending' && a.status !== 'Flagged') return false;
-    if (currentTab === 'urgent' && !(a.urgent && (a.status === 'Pending' || a.status === 'Flagged'))) return false;
-    if (currentTab === 'flagged' && a.status !== 'Flagged' && !a.flagged) return false;
-    if (currentTab === 'approved' && a.status !== 'Approved') return false;
-    if (eligVal !== 'all' && a.status !== eligVal) return false;
+    if (eligVal === 'all') {
+      if (currentTab === 'pending' && a.status !== 'Pending' && a.status !== 'Flagged') return false;
+      if (currentTab === 'urgent' && !(a.urgent && (a.status === 'Pending' || a.status === 'Flagged'))) return false;
+      if (currentTab === 'flagged' && a.status !== 'Flagged' && !a.flagged) return false;
+      if (currentTab === 'approved' && a.status !== 'Approved') return false;
+    } else if (a.status !== eligVal) {
+      return false;
+    }
+
     if (roleVal !== 'Professional Role: All' && a.role !== roleVal) return false;
 
     if (dateVal === '7' || dateVal === '30') {
@@ -575,6 +626,9 @@ function renderApprovals() {
   }
 }
 
+// =========================================================================
+// BULK SELECTION & EXPORT
+// =========================================================================
 function updateInlineBulkUI() {
   const bulkBar = document.getElementById('inlineBulkBar');
   const selectAll = document.getElementById('inlineSelectAll');
@@ -592,17 +646,33 @@ function updateInlineBulkUI() {
 }
 
 const tabMap = ['pending', 'urgent', 'flagged', 'approved'];
+const tabIdxByName = { pending: 0, urgent: 1, flagged: 2, approved: 3 };
+
+function syncActiveTabUI() {
+  tabBtns.forEach((b) => b.classList.remove('active'));
+  const activeBtn = tabBtns[tabIdxByName[currentTab] ?? 0];
+  activeBtn?.classList.add('active');
+}
+
 tabBtns.forEach((btn, idx) => {
   btn.addEventListener('click', () => {
-    tabBtns.forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
     currentTab = tabMap[idx] || 'pending';
+    if (eligSelect) eligSelect.value = 'all';
+    syncActiveTabUI();
     renderApprovals();
   });
 });
 
+eligSelect?.addEventListener('change', () => {
+  if (eligSelect.value === 'Approved') currentTab = 'approved';
+  else if (eligSelect.value === 'Flagged') currentTab = 'flagged';
+  else if (eligSelect.value === 'Pending') currentTab = 'pending';
+  syncActiveTabUI();
+  renderApprovals();
+});
+
 filterSearch?.addEventListener('input', renderApprovals);
-[roleSelect, eligSelect, dateSelect].forEach((sel) => sel?.addEventListener('change', renderApprovals));
+[roleSelect, dateSelect].forEach((sel) => sel?.addEventListener('change', renderApprovals));
 
 document.getElementById('openBulkModalBtn')?.addEventListener('click', () => {
   isSelectMode = !isSelectMode;
@@ -699,13 +769,26 @@ exportBtn?.addEventListener('click', () => {
   showToast('Audit log CSV exported.', 'success', 'Export Complete');
 });
 
-document.addEventListener('DOMContentLoaded', async () => {
-  document.querySelector('.nav-item.logout')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (typeof signOutUser === 'function') signOutUser();
-    else window.location.href = '../../login/index.html';
-  });
+// =========================================================================
+// INITIALIZE ON LOAD
+// =========================================================================
+async function initAdminApprovals() {
+  const logoutLink = document.querySelector('.nav-item.logout');
+  if (logoutLink && !logoutLink.dataset.bound) {
+    logoutLink.dataset.bound = 'true';
+    logoutLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (typeof signOutUser === 'function') signOutUser();
+      else window.location.href = '../../login/index.html';
+    });
+  }
 
   await loadStaffFromSupabase();
   renderApprovals();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAdminApprovals);
+} else {
+  initAdminApprovals();
+}
