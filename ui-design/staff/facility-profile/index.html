@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Facility Profile – Lifeline Staff</title>
+  <title>Facility Profile — Lifeline Staff</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
@@ -20,7 +20,10 @@
           <div class="sidebar-tag">— Your Blood. <span>Their Hope</span> —</div>
         </div>
         <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
         </button>
       </div>
       <div class="sidebar-label">Staff Operations</div>
@@ -41,13 +44,27 @@
   <!-- ===== Top bar ===== -->
   <header class="topbar">
     <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
     </button>
-    <div class="crumbs"><span class="crumb-bar"></span><span>Staff Portal /</span><strong>Facility Profile</strong></div>
-    <button class="icon-btn bell" type="button" aria-label="Notifications"><span class="material-symbols-outlined">notifications</span><span class="bell-dot" style="display:none"></span></button>
+    <div class="crumbs">
+      <span class="crumb-bar"></span>
+      <span>Staff Portal /</span>
+      <strong>Facility Profile</strong>
+    </div>
+    <button class="icon-btn bell" type="button" aria-label="Notifications">
+      <span class="material-symbols-outlined">notifications</span>
+      <span class="bell-dot" style="display:none"></span>
+    </button>
     <a class="user-pill" href="../facility-profile/index.html">
       <span class="user-avatar"><img data-facility-logo data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt=""></span>
-      <span><span class="user-name" id="navStaffName">Dr. Aris Catadman</span><span class="user-type" id="navStaffTitle">Chief Pathologist</span></span>
+      <span>
+        <span class="user-name" id="navStaffName">Loading...</span>
+        <span class="user-type" id="navStaffTitle">Clinical Staff</span>
+      </span>
     </a>
   </header>
 
@@ -59,7 +76,9 @@
           <p>Authorized phlebotomy stations, cold-chain telemetry reserves, active regulatory credentials, and clinical staff directorship.</p>
         </div>
         <div class="actions">
-          <button class="btn btn-light" type="button"><span class="material-symbols-outlined">download</span>Export Clinic Report</button>
+          <button class="btn btn-light" id="exportClinicReportBtn" type="button">
+            <span class="material-symbols-outlined">download</span>Export Clinic Report
+          </button>
         </div>
       </section>
 
@@ -69,15 +88,22 @@
           <div class="fp-top">
             <div class="fp-id">
               <div class="lead-admin-photo" style="width:56px;height:56px;flex:0 0 56px;border-radius:16px;">
-                <span class="fp-ico" style="width:56px;height:56px;border-radius:16px;"><img id="facilityLogoImg" data-facility-logo data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt="Facility logo" style="object-fit:cover;"></span>
+                <span class="fp-ico" style="width:56px;height:56px;border-radius:16px;">
+                  <img id="facilityLogoImg" data-facility-logo data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt="Facility logo" style="object-fit:cover;">
+                </span>
               </div>
               <div>
-                <div class="fp-status"><span class="pill pill-green"><span class="dot"></span>Active Center</span><span class="fp-code" id="facCodeDisplay">CDUH</span></div>
-                <h2 id="facilityName">Cebu Doctors' University Hospital</h2>
-                <p class="fp-type" id="facTypeDisplay">University teaching hospital</p>
+                <div class="fp-status">
+                  <span class="pill pill-green"><span class="dot"></span>Active Center</span>
+                  <span class="fp-code" id="facCodeDisplay"></span>
+                </div>
+                <h2 id="facilityName">Loading Facility...</h2>
+                <p class="fp-type" id="facTypeDisplay">Accredited Blood Center</p>
               </div>
             </div>
-            <button class="fp-edit" id="editFacilityBtn" type="button" aria-label="Edit facility and lead admin profile" title="Edit facility &amp; lead admin"><span class="material-symbols-outlined">edit</span></button>
+            <button class="fp-edit" id="editFacilityBtn" type="button" aria-label="Edit facility and lead admin profile" title="Edit facility &amp; lead admin">
+              <span class="material-symbols-outlined">edit</span>
+            </button>
           </div>
 
           <div id="facilityProfileDisplay" class="fp-profile-display">
@@ -85,20 +111,35 @@
               <span><span class="material-symbols-outlined">info</span><b id="facLicenseDisplay">Not provided</b> Accreditation ID</span>
               <span>Valid thru <b id="facValidDisplay">Not provided</b></span>
             </div>
-            <div class="fp-info"><span class="material-symbols-outlined">location_on</span><div><b>Facility Location</b><p id="facLocationDisplay">Osmeña Boulevard, Capitol Site, Cebu City, 6000, Philippines</p></div></div>
-            <div class="fp-info"><span class="material-symbols-outlined">call</span><div><b>Hotline</b><p id="facHotlineDisplay">+63 (032) 255-5555</p></div></div>
-            <div class="fp-info"><span class="material-symbols-outlined">mail</span><div><b>Intake Email</b><p id="facEmailDisplay">Not provided</p></div></div>
-            <div class="fp-info" id="facCapabilitiesRow" hidden><span class="material-symbols-outlined">medical_services</span><div><b>On-Site Capabilities &amp; Storage</b><p id="facCapabilitiesDisplay">Not provided</p></div></div>
-            <div class="fp-info"><span class="material-symbols-outlined green">schedule</span><div><b>Operating Hours</b><p id="facHoursDisplay">Not provided</p></div></div>
+            <div class="fp-info">
+              <span class="material-symbols-outlined">location_on</span>
+              <div><b>Facility Location</b><p id="facLocationDisplay">Not provided</p></div>
+            </div>
+            <div class="fp-info">
+              <span class="material-symbols-outlined">call</span>
+              <div><b>Hotline</b><p id="facHotlineDisplay">Not provided</p></div>
+            </div>
+            <div class="fp-info">
+              <span class="material-symbols-outlined">mail</span>
+              <div><b>Intake Email</b><p id="facEmailDisplay">Not provided</p></div>
+            </div>
+            <div class="fp-info" id="facCapabilitiesRow" hidden>
+              <span class="material-symbols-outlined">medical_services</span>
+              <div><b>On-Site Capabilities &amp; Storage</b><p id="facCapabilitiesDisplay">Not provided</p></div>
+            </div>
+            <div class="fp-info">
+              <span class="material-symbols-outlined green">schedule</span>
+              <div><b>Operating Hours</b><p id="facHoursDisplay">Not provided</p></div>
+            </div>
             <div class="fp-director" id="leadAdminCard">
               <div class="lead-admin-photo">
-                <span class="ini red" id="leadAdminInitials">AC</span>
+                <span class="ini red" id="leadAdminInitials">--</span>
                 <img id="leadAdminPhoto" alt="" hidden>
               </div>
               <div class="lead-admin-body">
                 <div id="leadAdminDetails">
-                  <b id="leadAdminName">Dr. Aris Catadman</b>
-                  <small id="leadAdminTitle">Chief Pathologist</small>
+                  <b id="leadAdminName">Loading...</b>
+                  <small id="leadAdminTitle">Clinical Staff</small>
                 </div>
                 <span class="fp-lead" id="leadAdminBadge">Lead Admin</span>
               </div>
@@ -114,7 +155,7 @@
               <p>Enter the units on hand for each blood type. Safe, Low, and Critical status is calculated automatically.</p>
             </div>
             <div class="fp-inv-side">
-              <span class="live"><span class="dot"></span><span id="invUpdated">Default values</span></span>
+              <span class="live"><span class="dot"></span><span id="invUpdated">Synced with Supabase</span></span>
               <div class="fp-inv-actions">
                 <button class="btn btn-light btn-sm" id="invEditBtn" type="button"><span class="material-symbols-outlined">edit</span>Edit Inventory</button>
                 <button class="btn btn-light btn-sm" id="invCancelBtn" type="button" hidden>Cancel</button>
@@ -122,7 +163,10 @@
               </div>
             </div>
           </div>
-          <div class="fp-edit-note" id="invNote" hidden><span class="material-symbols-outlined">edit_note</span><span id="invNoteText">Editing: change the units on hand and the target for each blood type. The status updates as you type.</span></div>
+          <div class="fp-edit-note" id="invNote" hidden>
+            <span class="material-symbols-outlined">edit_note</span>
+            <span id="invNoteText">Editing: change the units on hand and the target for each blood type. The status updates as you type.</span>
+          </div>
           <div class="fp-inv-grid" id="invGrid"></div>
         </article>
       </section>
@@ -136,8 +180,9 @@
           <h2 id="facilityEditTitle">Edit Facility Profile</h2>
           <p>Update facility details and Lead Admin information.</p>
         </div>
-        <button class="fp-modal-close" id="closeFacilityEditBtn" type="button" aria-label="Close editor">×</button>
+        <button class="fp-modal-close" id="closeFacilityEditBtn" type="button" aria-label="Close editor">&times;</button>
       </div>
+
       <div class="fp-photo-section">
         <img class="fp-photo-preview" id="facilityPhotoPreview" data-fallback-src="../../assets/facility-logo.svg" src="../../assets/facility-logo.svg" alt="Facility photo preview">
         <div class="fp-photo-content">
@@ -148,6 +193,7 @@
           </div>
         </div>
       </div>
+
       <div class="fp-form-grid">
         <label>Facility name<input id="facNameIn" type="text" required></label>
         <label>Facility type<input id="facTypeIn" type="text"></label>
@@ -158,6 +204,7 @@
         <label>Intake email<input id="facEmailIn" type="email"></label>
         <label class="fp-form-wide">Operating hours<input id="facHoursIn" type="text"></label>
       </div>
+
       <div class="fp-photo-section">
         <div class="fp-photo-preview fp-photo-preview-admin">
           <span class="ini red" id="leadAdminPhotoPreviewInitials">LA</span>
@@ -171,10 +218,12 @@
           </div>
         </div>
       </div>
+
       <div class="fp-form-grid">
         <label>Lead Admin name<input id="leadAdminNameIn" type="text" required></label>
         <label>Career / role title<input id="leadAdminTitleIn" type="text" required></label>
       </div>
+
       <p class="fp-form-message" id="facilityEditError" role="alert" hidden></p>
       <div class="fp-form-actions">
         <button class="btn btn-light" id="cancelFacilityBtn" type="button">Cancel</button>
@@ -183,179 +232,246 @@
     </form>
   </dialog>
 
-  <script src="../../supabaseClient.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/facilityAvatar.js"></script>
-  <script>
+  <script type="module">
+    import { supabase } from '../../../js/supabaseClient.js';
+    import { showToast } from '../../../js/toast.js';
+
     // Sidebar open / close
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
+
     function setSidebar(open) {
       body.classList.toggle('sidebar-open', open);
-      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn?.setAttribute('aria-expanded', String(open));
     }
-    menuBtn.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
-    document.getElementById('sidebarClose').addEventListener('click', () => setSidebar(false));
-    document.getElementById('overlay').addEventListener('click', () => setSidebar(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
+
+    menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
+    document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
+    document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setSidebar(false);
+    });
 
     // =========================================================================
-    // 1. FACILITY PROFILE & PHOTO EDITING (Connected to Supabase + localStorage)
+    // 1. LIVE SUPABASE FACILITY & STAFF PROFILE STATE
     // =========================================================================
     const FAC_PROFILE_KEY = 'lifeline_facility_profile';
-    const DEFAULT_FACILITY = {
-      name: "Cebu Doctors' University Hospital",
-      type: 'University teaching hospital',
+    const LEAD_ADMIN_KEY = 'lifeline_lead_admin';
+
+    let currentUser = null;
+    let currentProfileRow = null;
+    let currentHospitalRow = null;
+    let currentFacilityState = {
+      id: null,
+      name: 'Accredited Blood Center',
+      type: 'Hospital Blood Bank',
       license: 'Not provided',
       validThru: 'Not provided',
-      location: 'Osmeña Boulevard, Capitol Site, Cebu City, 6000, Philippines',
-      hotline: '+63 (032) 255-5555',
+      location: 'Not provided',
+      hotline: 'Not provided',
       email: 'Not provided',
       hours: 'Not provided',
-      code: 'CDUH',
-      hasBloodBank: null,
-      hasCryoVault: null,
-      photoDataUrl: ''
+      code: '',
+      photoDataUrl: '',
+      capabilities: []
     };
 
-    const ADMIN_FACILITIES_KEY = 'lifeline_admin_facilities';
-
-    function normalizeFacilityValue(value) {
-      return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    function cleanDisplayValue(val, fallback = 'Not provided') {
+      const s = String(val || '').trim();
+      return s || fallback;
     }
 
-    function findAdminFacility(savedProfile) {
-      let facilities;
-      try {
-        facilities = JSON.parse(localStorage.getItem(ADMIN_FACILITIES_KEY) || '[]');
-      } catch (error) {
-        console.error('Could not read the registered facility list:', error);
-        return null;
-      }
-      if (!Array.isArray(facilities)) return null;
-
-      const activeFacilities = facilities.filter((facility) =>
-        facility && String(facility.status || 'Active').toLowerCase() !== 'inactive'
-      );
-      if (activeFacilities.length === 0) return null;
-
-      const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-      const metadata = user?.user_metadata || {};
-      const identifiers = [
-        metadata.hospital_id,
-        metadata.facility_id,
-        savedProfile.facility_id,
-        savedProfile.hospital_id
-      ].filter(Boolean).map(normalizeFacilityValue);
-      for (const identifier of identifiers) {
-        const match = activeFacilities.find((facility) =>
-          ['id', 'facility_id', 'hospital_id'].some((key) => normalizeFacilityValue(facility[key]) === identifier)
-        );
-        if (match) return match;
-      }
-
-      const namesAndCodes = [
-        metadata.facility_name,
-        metadata.hospital_name,
-        metadata.facility_code,
-        savedProfile.name,
-        savedProfile.code,
-        savedProfile.license,
-        metadata.facility
-      ].filter(Boolean).map(normalizeFacilityValue);
-      for (const value of namesAndCodes) {
-        const matches = activeFacilities.filter((facility) =>
-          ['name', 'license', 'facility_code', 'hospital_code', 'code'].some((key) =>
-            normalizeFacilityValue(facility[key]) === value
-          )
-        );
-        if (matches.length === 1) return matches[0];
-      }
-      return activeFacilities.length === 1 ? activeFacilities[0] : null;
+    function normalizeInputValue(val) {
+      const s = String(val || '').trim();
+      return s === 'Not provided' ? '' : s;
     }
 
-    function applyAdminFacilityData(profile, facility) {
-      const street = facility.street || facility.address || '';
-      const city = facility.city || '';
-      const hasBloodBank = typeof facility.hasBloodBank === 'boolean'
-        ? facility.hasBloodBank
-        : typeof facility.has_blood_bank === 'boolean'
-          ? facility.has_blood_bank
-          : facility.kind === 'hospital'
-            ? true
-            : facility.kind === 'blood_bank'
-              ? false
-              : null;
-      const hasCryoVault = typeof facility.hasCryoVault === 'boolean'
-        ? facility.hasCryoVault
-        : typeof facility.has_cryo_vault === 'boolean'
-          ? facility.has_cryo_vault
-          : null;
-      const capabilities = [
-        hasBloodBank !== null
-          ? `Blood Bank Unit: ${hasBloodBank ? 'On-site' : 'Not on-site'}`
-          : null,
-        hasCryoVault !== null
-          ? `Cryo Storage: ${hasCryoVault ? 'Available' : 'Not available'}`
-          : null
-      ].filter(Boolean);
+    function mapHospitalRowToState(h, fallbackMeta = {}) {
+      const capabilities = [];
+      if (typeof h?.has_blood_bank === 'boolean') {
+        capabilities.push(`Blood Bank Unit: ${h.has_blood_bank ? 'On-site' : 'Not on-site'}`);
+      }
+      if (typeof h?.has_cryo_vault === 'boolean') {
+        capabilities.push(`Cryo Storage: ${h.has_cryo_vault ? 'Available' : 'Not available'}`);
+      }
 
-      const isCebuDoctors = normalizeFacilityValue(facility.name) === normalizeFacilityValue(DEFAULT_FACILITY.name);
-      return Object.assign({}, profile, {
-        name: facility.name || profile.name,
-        type: facility.level || facility.type || profile.type,
-        license: facility.license || facility.license_number || facility.accreditation_id || profile.license,
-        validThru: facility.validThru || facility.valid_thru || facility.expiry_date || 'Not provided',
-        location: facility.location || [street, city].filter(Boolean).join(', ') || profile.location,
-        hotline: facility.hotline || facility.phone || profile.hotline,
-        email: facility.email || facility.intake_email || profile.email,
-        hours: facility.hours || facility.operating_hours || 'Not provided',
-        code: facility.code || facility.facility_code || facility.hospital_code || (isCebuDoctors ? profile.code : ''),
-        hasBloodBank,
-        hasCryoVault,
+      const locationParts = [h?.street || h?.address, h?.city].filter(Boolean);
+      const locationStr = h?.location || locationParts.join(', ') || fallbackMeta.location || 'Not provided';
+
+      return {
+        id: h?.id || fallbackMeta.id || null,
+        name: h?.name || fallbackMeta.name || 'Accredited Blood Center',
+        type: h?.level || h?.type || fallbackMeta.type || 'Hospital Blood Bank',
+        license: h?.accreditation_id || h?.license_number || h?.license || fallbackMeta.license || 'Not provided',
+        validThru: h?.valid_thru || h?.expiry_date || fallbackMeta.validThru || 'Not provided',
+        location: locationStr,
+        hotline: h?.hotline || h?.phone || fallbackMeta.hotline || 'Not provided',
+        email: h?.intake_email || h?.email || fallbackMeta.email || 'Not provided',
+        hours: h?.operating_hours || h?.hours || fallbackMeta.hours || 'Not provided',
+        code: h?.hospital_code || h?.facility_code || h?.code || fallbackMeta.code || '',
+        photoDataUrl: h?.logo_url || fallbackMeta.photoDataUrl || '',
         capabilities
-      });
+      };
     }
 
-    function getFacilityProfile() {
-      try {
-        let saved = JSON.parse(localStorage.getItem(FAC_PROFILE_KEY) || '{}');
-        if (/^st\.?\s*jude\b/i.test(String(saved.name || ''))) {
-          saved = Object.assign({}, DEFAULT_FACILITY, {
-            photoDataUrl: saved.photoDataUrl || ''
-          });
-          localStorage.setItem(FAC_PROFILE_KEY, JSON.stringify(saved));
-        }
-        const profile = Object.assign({}, DEFAULT_FACILITY, saved);
-        const registeredFacility = findAdminFacility(saved);
-        return registeredFacility ? applyAdminFacilityData(profile, registeredFacility) : profile;
-      } catch (error) {
-        console.error('Could not load facility profile:', error);
-        return Object.assign({}, DEFAULT_FACILITY);
+    async function loadFacilityAndStaffFromSupabase() {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        window.location.href = '../../login/index.html';
+        return;
       }
+      currentUser = user;
+      const meta = user.user_metadata || {};
+
+      const { data: profileRow } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      currentProfileRow = profileRow || {};
+
+      const staffName =
+        profileRow?.full_name ||
+        meta.lead_admin_name ||
+        meta.full_name ||
+        user.email.split('@')[0];
+
+      const staffTitle = getCareerTitle(
+        profileRow?.role_title || meta.lead_admin_title || meta.role_title || 'Chief Pathologist'
+      );
+
+      const staffPhoto =
+        meta.lead_admin_photo_data_url ||
+        meta.avatar_url ||
+        '';
+
+      applyLeadAdminUI(staffName, staffTitle, staffPhoto);
+      localStorage.setItem(LEAD_ADMIN_KEY, JSON.stringify({
+        name: staffName,
+        title: staffTitle,
+        photoUrl: staffPhoto
+      }));
+
+      // Resolve the staff member's assigned hospital from public.hospitals
+      let hospitalRow = null;
+      const targetHospitalId = profileRow?.hospital_id || meta.hospital_id || null;
+
+      if (targetHospitalId) {
+        const { data: byId } = await supabase
+          .from('hospitals')
+          .select('*')
+          .eq('id', targetHospitalId)
+          .maybeSingle();
+        hospitalRow = byId;
+      }
+
+      if (!hospitalRow) {
+        const targetName = profileRow?.facility_name || meta.facility_name || meta.facility || '';
+        if (targetName) {
+          const { data: byName } = await supabase
+            .from('hospitals')
+            .select('*')
+            .ilike('name', targetName)
+            .limit(1)
+            .maybeSingle();
+          hospitalRow = byName;
+        }
+      }
+
+      if (!hospitalRow) {
+        const { data: firstHosp } = await supabase
+          .from('hospitals')
+          .select('*')
+          .limit(1)
+          .maybeSingle();
+        hospitalRow = firstHosp;
+      }
+
+      currentHospitalRow = hospitalRow;
+      const cachedFp = (() => {
+        try {
+          return JSON.parse(localStorage.getItem(FAC_PROFILE_KEY) || '{}');
+        } catch {
+          return {};
+        }
+      })();
+
+      currentFacilityState = mapHospitalRowToState(hospitalRow, {
+        ...cachedFp,
+        ...(meta.facility_profile || {}),
+        photoDataUrl: hospitalRow?.logo_url || meta.facility_logo_data_url || cachedFp.photoDataUrl || ''
+      });
+
+      localStorage.setItem(FAC_PROFILE_KEY, JSON.stringify(currentFacilityState));
+      applyFacilityProfileUI(currentFacilityState);
     }
 
     function applyFacilityProfileUI(fp) {
       document.getElementById('facilityName').textContent = fp.name;
       document.getElementById('facTypeDisplay').textContent = fp.type;
+
       const facilityCode = document.getElementById('facCodeDisplay');
       facilityCode.textContent = fp.code || '';
       facilityCode.hidden = !fp.code;
-      document.getElementById('facLicenseDisplay').textContent = fp.license;
-      document.getElementById('facValidDisplay').textContent = fp.validThru;
-      document.getElementById('facLocationDisplay').textContent = fp.location;
-      document.getElementById('facHotlineDisplay').textContent = fp.hotline;
-      document.getElementById('facEmailDisplay').textContent = fp.email;
-      document.getElementById('facHoursDisplay').textContent = fp.hours;
+
+      document.getElementById('facLicenseDisplay').textContent = cleanDisplayValue(fp.license);
+      document.getElementById('facValidDisplay').textContent = cleanDisplayValue(fp.validThru);
+      document.getElementById('facLocationDisplay').textContent = cleanDisplayValue(fp.location);
+      document.getElementById('facHotlineDisplay').textContent = cleanDisplayValue(fp.hotline);
+      document.getElementById('facEmailDisplay').textContent = cleanDisplayValue(fp.email);
+      document.getElementById('facHoursDisplay').textContent = cleanDisplayValue(fp.hours);
+
       const capabilitiesRow = document.getElementById('facCapabilitiesRow');
       const capabilities = fp.capabilities || [];
-      document.getElementById('facCapabilitiesDisplay').textContent = capabilities.join(' · ') || 'Not provided';
+      document.getElementById('facCapabilitiesDisplay').textContent = capabilities.join(' • ') || 'Not provided';
       capabilitiesRow.hidden = capabilities.length === 0;
-      document.querySelectorAll('[data-facility-logo]').forEach(img => {
+
+      document.querySelectorAll('[data-facility-logo]').forEach((img) => {
         img.src = fp.photoDataUrl || img.dataset.fallbackSrc;
       });
     }
 
+    function applyLeadAdminUI(name, title, photoUrl) {
+      const ini = (name || 'LA')
+        .trim()
+        .split(/\s+/)
+        .map((p) => p[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+
+      document.getElementById('leadAdminName').textContent = name;
+      document.getElementById('leadAdminTitle').textContent = title;
+      document.getElementById('leadAdminInitials').textContent = ini;
+      document.getElementById('navStaffName').textContent = name;
+      document.getElementById('navStaffTitle').textContent = title;
+
+      const img = document.getElementById('leadAdminPhoto');
+      const iniEl = document.getElementById('leadAdminInitials');
+      if (photoUrl) {
+        img.src = photoUrl;
+        img.hidden = false;
+        iniEl.hidden = true;
+      } else {
+        img.hidden = true;
+        iniEl.hidden = false;
+      }
+    }
+
+    function getCareerTitle(title) {
+      const careerTitle = String(title || '')
+        .replace(/\s*(?:[,&/-]\s*)?(?:registered\s+)?lead administrator\b/i, '')
+        .replace(/^[\s,&/-]+|[\s,&/-]+$/g, '')
+        .trim();
+      return careerTitle || 'Chief Pathologist';
+    }
+
+    // =========================================================================
+    // 2. EDIT MODAL CONTROLS & PHOTO UPLOAD
+    // =========================================================================
     const facEditBox = document.getElementById('facilityEditFields');
     const facilityEditDialog = document.getElementById('facilityEditDialog');
     const editFacilityButton = document.getElementById('editFacilityBtn');
@@ -379,7 +495,14 @@
 
       const adminPreview = document.getElementById('leadAdminPhotoPreview');
       const adminInitials = document.getElementById('leadAdminPhotoPreviewInitials');
-      adminInitials.textContent = (name || 'LA').trim().split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+      adminInitials.textContent = (name || 'LA')
+        .trim()
+        .split(/\s+/)
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+
       adminPreview.hidden = !draftLeadAdminPhoto;
       adminInitials.hidden = Boolean(draftLeadAdminPhoto);
       if (draftLeadAdminPhoto) adminPreview.src = draftLeadAdminPhoto;
@@ -388,39 +511,48 @@
     facilityEditDialog.addEventListener('close', () => {
       editFacilityButton.hidden = false;
     });
+
     facilityEditDialog.addEventListener('click', (event) => {
       if (event.target === facilityEditDialog) setFacilityEditing(false);
     });
 
     editFacilityButton.addEventListener('click', () => {
-      const fp = getFacilityProfile();
-      const savedLead = JSON.parse(localStorage.getItem(LEAD_ADMIN_KEY) || '{}');
-      document.getElementById('facNameIn').value = fp.name;
-      document.getElementById('facTypeIn').value = fp.type;
-      document.getElementById('facLicenseIn').value = fp.license;
-      document.getElementById('facValidIn').value = fp.validThru;
-      document.getElementById('facLocationIn').value = fp.location;
-      document.getElementById('facHotlineIn').value = fp.hotline;
-      document.getElementById('facEmailIn').value = fp.email;
-      document.getElementById('facHoursIn').value = fp.hours;
+      const fp = currentFacilityState;
+      const savedLead = (() => {
+        try {
+          return JSON.parse(localStorage.getItem(LEAD_ADMIN_KEY) || '{}');
+        } catch {
+          return {};
+        }
+      })();
+
+      document.getElementById('facNameIn').value = normalizeInputValue(fp.name);
+      document.getElementById('facTypeIn').value = normalizeInputValue(fp.type);
+      document.getElementById('facLicenseIn').value = normalizeInputValue(fp.license);
+      document.getElementById('facValidIn').value = normalizeInputValue(fp.validThru);
+      document.getElementById('facLocationIn').value = normalizeInputValue(fp.location);
+      document.getElementById('facHotlineIn').value = normalizeInputValue(fp.hotline);
+      document.getElementById('facEmailIn').value = normalizeInputValue(fp.email);
+      document.getElementById('facHoursIn').value = normalizeInputValue(fp.hours);
+
       const leadAdminName = savedLead.name || document.getElementById('leadAdminName').textContent;
       document.getElementById('leadAdminNameIn').value = leadAdminName;
-      document.getElementById('leadAdminTitleIn').value = savedLead.title || document.getElementById('leadAdminTitle').textContent;
+      document.getElementById('leadAdminTitleIn').value =
+        savedLead.title || document.getElementById('leadAdminTitle').textContent;
+
       const currentPhoto = document.getElementById('leadAdminPhoto');
       draftFacilityPhoto = fp.photoDataUrl || '';
-      draftLeadAdminPhoto = savedLead.photoUrl || (currentPhoto && !currentPhoto.hidden ? currentPhoto.src : '');
+      draftLeadAdminPhoto =
+        savedLead.photoUrl || (currentPhoto && !currentPhoto.hidden ? currentPhoto.src : '');
+
       facilityPhotoInput.value = '';
       leadAdminPhotoInput.value = '';
       updatePhotoPreviews(leadAdminName);
       setFacilityEditing(true);
     });
 
-    document.getElementById('cancelFacilityBtn')?.addEventListener('click', () => {
-      setFacilityEditing(false);
-    });
-    document.getElementById('closeFacilityEditBtn')?.addEventListener('click', () => {
-      setFacilityEditing(false);
-    });
+    document.getElementById('cancelFacilityBtn')?.addEventListener('click', () => setFacilityEditing(false));
+    document.getElementById('closeFacilityEditBtn')?.addEventListener('click', () => setFacilityEditing(false));
 
     function optimizeProfilePhoto(file) {
       return new Promise((resolve, reject) => {
@@ -468,109 +600,112 @@
         updatePhotoPreviews(document.getElementById('leadAdminNameIn').value);
       });
     });
+
     leadAdminPhotoInput.addEventListener('change', () => {
       readPhotoInput(leadAdminPhotoInput, (photo) => {
         draftLeadAdminPhoto = photo;
         updatePhotoPreviews(document.getElementById('leadAdminNameIn').value);
       });
     });
+
     document.getElementById('removeFacilityPhotoBtn')?.addEventListener('click', () => {
       draftFacilityPhoto = '';
       facilityPhotoInput.value = '';
       updatePhotoPreviews(document.getElementById('leadAdminNameIn').value);
     });
+
     document.getElementById('removeLeadAdminPhotoBtn')?.addEventListener('click', () => {
       draftLeadAdminPhoto = '';
       leadAdminPhotoInput.value = '';
       updatePhotoPreviews(document.getElementById('leadAdminNameIn').value);
     });
+
     document.getElementById('leadAdminNameIn')?.addEventListener('input', (event) => {
       updatePhotoPreviews(event.target.value);
     });
 
-    const LEAD_ADMIN_KEY = 'lifeline_lead_admin';
-
-    function applyLeadAdminUI(name, title, photoUrl) {
-      const ini = (name || 'LA').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
-      document.getElementById('leadAdminName').textContent = name;
-      document.getElementById('leadAdminTitle').textContent = title;
-      document.getElementById('leadAdminInitials').textContent = ini;
-      document.getElementById('navStaffName').textContent = name;
-      document.getElementById('navStaffTitle').textContent = title;
-
-      const img = document.getElementById('leadAdminPhoto');
-      const iniEl = document.getElementById('leadAdminInitials');
-      if (photoUrl) {
-        img.src = photoUrl;
-        img.hidden = false;
-        iniEl.hidden = true;
-      } else {
-        img.hidden = true;
-        iniEl.hidden = false;
-      }
-    }
-
-    function getCareerTitle(title) {
-      const careerTitle = String(title || '')
-        .replace(/\s*(?:[,&/-]\s*)?(?:registered\s+)?lead administrator\b/i, '')
-        .replace(/^[\s,&/-]+|[\s,&/-]+$/g, '')
-        .trim();
-      return careerTitle || 'Chief Pathologist';
-    }
-
     async function saveProfileChanges(fp, leadAdmin) {
-      const token = localStorage.getItem('lifeline_token');
-      const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-      if (token && typeof SUPABASE_URL !== 'undefined') {
-        const metadata = {
-          facility: fp.name,
-          facility_profile: fp,
-          facility_logo_data_url: fp.photoDataUrl || null,
-          full_name: leadAdmin.name,
-          role_title: leadAdmin.title,
-          lead_admin_name: leadAdmin.name,
-          lead_admin_title: leadAdmin.title,
-          lead_admin_photo_data_url: leadAdmin.photoUrl || null,
-          avatar_url: leadAdmin.photoUrl || null
+      // 1. Update public.hospitals row in Supabase if linked
+      if (fp.id) {
+        const hospitalPayload = {
+          name: fp.name,
+          address: fp.location !== 'Not provided' ? fp.location : null
         };
-        const authResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-            method: 'PUT',
-            headers: getHeaders(token),
-            body: JSON.stringify({ data: metadata })
-        });
-        if (!authResponse.ok) throw new Error('Your profile could not be saved to your account.');
-        if (user?.id) {
-          const profileResponse = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${user.id}`, {
-            method: 'PATCH',
-            headers: getHeaders(token),
-            body: JSON.stringify({ full_name: leadAdmin.name, role_title: leadAdmin.title })
-          });
-          if (!profileResponse.ok) throw new Error('The administrator name and occupation could not be saved to the staff profile.');
+
+        // Include optional columns if present on the hospital row
+        if (currentHospitalRow) {
+          if ('type' in currentHospitalRow) hospitalPayload.type = fp.type;
+          if ('level' in currentHospitalRow) hospitalPayload.level = fp.type;
+          if ('accreditation_id' in currentHospitalRow) hospitalPayload.accreditation_id = fp.license;
+          if ('license_number' in currentHospitalRow) hospitalPayload.license_number = fp.license;
+          if ('valid_thru' in currentHospitalRow) hospitalPayload.valid_thru = fp.validThru;
+          if ('location' in currentHospitalRow) hospitalPayload.location = fp.location;
+          if ('hotline' in currentHospitalRow) hospitalPayload.hotline = fp.hotline;
+          if ('phone' in currentHospitalRow) hospitalPayload.phone = fp.hotline;
+          if ('intake_email' in currentHospitalRow) hospitalPayload.intake_email = fp.email;
+          if ('email' in currentHospitalRow) hospitalPayload.email = fp.email;
+          if ('operating_hours' in currentHospitalRow) hospitalPayload.operating_hours = fp.hours;
+          if ('logo_url' in currentHospitalRow) hospitalPayload.logo_url = fp.photoDataUrl || null;
+        }
+
+        const { error: hospError } = await supabase
+          .from('hospitals')
+          .update(hospitalPayload)
+          .eq('id', fp.id);
+
+        if (hospError) {
+          console.warn('Supabase hospitals update notice:', hospError.message);
         }
       }
 
+      // 2. Update public.profiles & Auth user_metadata
+      if (currentUser?.id) {
+        const profilePayload = {
+          full_name: leadAdmin.name
+        };
+        if (currentProfileRow && 'role_title' in currentProfileRow) {
+          profilePayload.role_title = leadAdmin.title;
+        }
+        if (currentProfileRow && 'facility_name' in currentProfileRow) {
+          profilePayload.facility_name = fp.name;
+        }
+
+        const { error: profError } = await supabase
+          .from('profiles')
+          .update(profilePayload)
+          .eq('id', currentUser.id);
+
+        if (profError) throw new Error(profError.message);
+
+        const { error: authErr } = await supabase.auth.updateUser({
+          data: {
+            facility: fp.name,
+            facility_name: fp.name,
+            facility_profile: fp,
+            facility_logo_data_url: fp.photoDataUrl || null,
+            full_name: leadAdmin.name,
+            role_title: leadAdmin.title,
+            lead_admin_name: leadAdmin.name,
+            lead_admin_title: leadAdmin.title,
+            lead_admin_photo_data_url: leadAdmin.photoUrl || null,
+            avatar_url: leadAdmin.photoUrl || null
+          }
+        });
+
+        if (authErr) throw new Error(authErr.message);
+      }
+
+      currentFacilityState = fp;
       localStorage.setItem(FAC_PROFILE_KEY, JSON.stringify(fp));
       localStorage.setItem(LEAD_ADMIN_KEY, JSON.stringify(leadAdmin));
-      if (user) {
-        user.user_metadata = Object.assign({}, user.user_metadata || {}, {
-          full_name: leadAdmin.name,
-          role_title: leadAdmin.title,
-          lead_admin_name: leadAdmin.name,
-          lead_admin_title: leadAdmin.title,
-          lead_admin_photo_data_url: leadAdmin.photoUrl || null,
-          avatar_url: leadAdmin.photoUrl || null,
-          facility_logo_data_url: fp.photoDataUrl || null
-        });
-        localStorage.setItem('lifeline_user', JSON.stringify(user));
-      }
     }
 
     facEditBox.addEventListener('submit', async (event) => {
       event.preventDefault();
       const saveButton = document.getElementById('saveFacilityBtn');
       const fp = {
-        ...getFacilityProfile(),
-        name: document.getElementById('facNameIn').value.trim(),
+        ...currentFacilityState,
+        name: document.getElementById('facNameIn').value.trim() || currentFacilityState.name,
         type: document.getElementById('facTypeIn').value.trim() || 'Not provided',
         license: document.getElementById('facLicenseIn').value.trim() || 'Not provided',
         validThru: document.getElementById('facValidIn').value.trim() || 'Not provided',
@@ -580,18 +715,22 @@
         hours: document.getElementById('facHoursIn').value.trim() || 'Not provided',
         photoDataUrl: draftFacilityPhoto
       };
+
       const leadAdmin = {
         name: document.getElementById('leadAdminNameIn').value.trim(),
         title: getCareerTitle(document.getElementById('leadAdminTitleIn').value),
         photoUrl: draftLeadAdminPhoto
       };
+
       saveButton.disabled = true;
       facilityEditError.hidden = true;
+
       try {
         await saveProfileChanges(fp, leadAdmin);
         applyFacilityProfileUI(fp);
         applyLeadAdminUI(leadAdmin.name, leadAdmin.title, leadAdmin.photoUrl);
         setFacilityEditing(false);
+        showToast('Facility profile and lead administrator details saved.', 'success', 'Profile Updated');
       } catch (saveError) {
         console.error('Facility profile update failed:', saveError);
         facilityEditError.textContent = saveError.message || 'Could not save the profile changes.';
@@ -607,16 +746,17 @@
     const STORE_KEY = 'lifeline_blood_inventory';
     const ML_PER_UNIT = 450;
     const DEFAULTS = [
-      { type: 'O-',  name: 'O Negative',  note: '(Universal)',  units: 0, target: 60, buffer: 35 },
-      { type: 'O+',  name: 'O Positive',  note: '(Common)',     units: 0, target: 60, buffer: 40 },
-      { type: 'A-',  name: 'A Negative',  note: '',             units: 0, target: 50, buffer: 30 },
-      { type: 'A+',  name: 'A Positive',  note: '',             units: 0, target: 50, buffer: 30 },
-      { type: 'B-',  name: 'B Negative',  note: '',             units: 0, target: 40, buffer: 20 },
-      { type: 'B+',  name: 'B Positive',  note: '',             units: 0, target: 45, buffer: 25 },
-      { type: 'AB-', name: 'AB Negative', note: '(Rare)',       units: 0, target: 25, buffer: 15 },
-      { type: 'AB+', name: 'AB Positive', note: '(Recipient)',  units: 0, target: 25, buffer: 15 }
+      { type: 'O-', name: 'O Negative', note: '(Universal)', units: 0, target: 60, buffer: 35 },
+      { type: 'O+', name: 'O Positive', note: '(Common)', units: 0, target: 60, buffer: 40 },
+      { type: 'A-', name: 'A Negative', note: '', units: 0, target: 50, buffer: 30 },
+      { type: 'A+', name: 'A Positive', note: '', units: 0, target: 50, buffer: 30 },
+      { type: 'B-', name: 'B Negative', note: '', units: 0, target: 40, buffer: 20 },
+      { type: 'B+', name: 'B Positive', note: '', units: 0, target: 45, buffer: 25 },
+      { type: 'AB-', name: 'AB Negative', note: '(Rare)', units: 0, target: 25, buffer: 15 },
+      { type: 'AB+', name: 'AB Positive', note: '(Recipient)', units: 0, target: 25, buffer: 15 }
     ];
-    const ICONS  = { crit: 'warning', low: 'trending_down', safe: 'check_circle' };
+
+    const ICONS = { crit: 'warning', low: 'trending_down', safe: 'check_circle' };
     const LABELS = { crit: 'Critical Shortage', low: 'Low Reserve', safe: 'Safe Reserve' };
 
     const grid = document.getElementById('invGrid');
@@ -635,127 +775,120 @@
 
     async function loadInventory() {
       let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { saved = {}; }
+      try {
+        saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      } catch {
+        saved = {};
+      }
       const localItems = saved.items || {};
       updatedAt = saved.updatedAt || null;
 
       let dbItems = null;
-      let completedCounts = {};
-      const token = localStorage.getItem('lifeline_token');
+      const completedCounts = {};
 
-      if (typeof SUPABASE_URL !== 'undefined') {
-        try {
-          // 1. Try reading blood_inventory table from Supabase
-          const invRes = await fetch(`${SUPABASE_URL}/rest/v1/blood_inventory?select=*`, {
-            headers: getHeaders(token)
-          });
-          if (invRes.ok) {
-            const rows = await invRes.json();
-            if (Array.isArray(rows) && rows.length > 0) {
-              dbItems = {};
-              rows.forEach(r => {
-                const key = r.blood_type || r.type;
-                if (key) {
-                  dbItems[key] = {
-                    units: Number(r.units_on_hand ?? r.units ?? 0),
-                    target: Number(r.target_units ?? r.target ?? 50)
-                  };
-                  if (r.updated_at) updatedAt = new Date(r.updated_at).getTime();
-                }
-              });
+      try {
+        const { data: rows } = await supabase.from('blood_inventory').select('*');
+        if (Array.isArray(rows) && rows.length > 0) {
+          dbItems = {};
+          rows.forEach((r) => {
+            const key = r.blood_type || r.type;
+            if (key) {
+              dbItems[key] = {
+                units: Number(r.units_on_hand ?? r.units ?? 0),
+                target: Number(r.target_units ?? r.target ?? 50)
+              };
+              if (r.updated_at) updatedAt = new Date(r.updated_at).getTime();
             }
-          }
-        } catch (e) {
-          console.warn('Supabase blood_inventory notice:', e);
-        }
-
-        // 2. Count actual completed donation_records in Supabase for accurate baseline
-        try {
-          const recRes = await fetch(`${SUPABASE_URL}/rest/v1/donation_records?status=eq.Completed&select=blood_type`, {
-            headers: getHeaders(token)
           });
-          if (recRes.ok) {
-            const recs = await recRes.json();
-            if (Array.isArray(recs)) {
-              recs.forEach(r => {
-                const bt = (r.blood_type || '').toUpperCase().trim();
-                if (bt) completedCounts[bt] = (completedCounts[bt] || 0) + 1;
-              });
-            }
-          }
-        } catch (e) {
-          console.warn('Supabase donation_records count notice:', e);
         }
+      } catch (e) {
+        console.warn('Supabase blood_inventory notice:', e);
       }
 
-      inventory = DEFAULTS.map(b => {
+      try {
+        const { data: recs } = await supabase
+          .from('donation_records')
+          .select('blood_type')
+          .eq('status', 'completed');
+        if (Array.isArray(recs)) {
+          recs.forEach((r) => {
+            const bt = (r.blood_type || '').toUpperCase().trim();
+            if (bt) completedCounts[bt] = (completedCounts[bt] || 0) + 1;
+          });
+        }
+      } catch (e) {
+        console.warn('Supabase donation_records count notice:', e);
+      }
+
+      inventory = DEFAULTS.map((b) => {
         const fromDb = dbItems && dbItems[b.type];
         const fromLocal = localItems[b.type];
         const fromCompleted = completedCounts[b.type];
         return {
           ...b,
-          units: fromDb ? fromDb.units : (Number.isFinite(fromLocal?.units) ? fromLocal.units : (fromCompleted || 0)),
-          target: fromDb ? fromDb.target : (Number.isFinite(fromLocal?.target) ? fromLocal.target : b.target)
+          units: fromDb
+            ? fromDb.units
+            : Number.isFinite(fromLocal?.units)
+            ? fromLocal.units
+            : fromCompleted || 0,
+          target: fromDb
+            ? fromDb.target
+            : Number.isFinite(fromLocal?.target)
+            ? fromLocal.target
+            : b.target
         };
       });
     }
 
     async function saveInventory() {
       const items = {};
-      inventory.forEach(b => { items[b.type] = { units: b.units, target: b.target }; });
-      try { localStorage.setItem(STORE_KEY, JSON.stringify({ items, updatedAt })); } catch (e) {}
+      inventory.forEach((b) => {
+        items[b.type] = { units: b.units, target: b.target };
+      });
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ items, updatedAt }));
+      } catch {}
 
-      const token = localStorage.getItem('lifeline_token');
-      if (token && typeof SUPABASE_URL !== 'undefined') {
-        try {
-          const payload = inventory.map(b => ({
-            blood_type: b.type,
-            units_on_hand: b.units,
-            target_units: b.target,
-            updated_at: new Date(updatedAt || Date.now()).toISOString()
-          }));
-          await fetch(`${SUPABASE_URL}/rest/v1/blood_inventory`, {
-            method: 'POST',
-            headers: Object.assign({}, getHeaders(token), { 'Prefer': 'resolution=merge-duplicates' }),
-            body: JSON.stringify(payload)
-          });
-          // Also persist in Auth metadata as backup
-          await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-            method: 'PUT',
-            headers: getHeaders(token),
-            body: JSON.stringify({ data: { blood_inventory: items } })
-          });
-        } catch (e) {
-          console.warn('Supabase blood_inventory save notice:', e);
-        }
+      try {
+        const payload = inventory.map((b) => ({
+          blood_type: b.type,
+          units_on_hand: b.units,
+          target_units: b.target,
+          updated_at: new Date(updatedAt || Date.now()).toISOString()
+        }));
+        await supabase.from('blood_inventory').upsert(payload, { onConflict: 'blood_type' });
+      } catch (e) {
+        console.warn('Supabase blood_inventory save notice:', e);
       }
     }
 
     function statusOf(units, target) {
-      const pct = target > 0 ? Math.round(units / target * 100) : 0;
+      const pct = target > 0 ? Math.round((units / target) * 100) : 0;
       const s = pct < 30 ? 'crit' : pct <= 50 ? 'low' : 'safe';
       return { pct, s };
     }
 
     function qtyHTML(b) {
       if (!editing) {
-        return `<strong>${b.units}</strong><span> / ${b.target} U</span><small class="fp-ml-val">${(b.units * ML_PER_UNIT).toLocaleString()} mL</small>`;
+        return `<strong>${b.units}</strong><span> / ${b.target} U</span><small class="fp-ml-val">${(
+          b.units * ML_PER_UNIT
+        ).toLocaleString()} mL</small>`;
       }
       return `<div class="fp-qty-edit">
-          <input class="fp-in" type="number" min="0" step="1" inputmode="numeric" data-f="units" value="${b.units}" aria-label="${b.name} units on hand">
-          <span>/</span>
-          <input class="fp-in" type="number" min="1" step="1" inputmode="numeric" data-f="target" value="${b.target}" aria-label="${b.name} target units">
-          <span>U</span>
-        </div>
-        <small class="fp-ml-val">${(b.units * ML_PER_UNIT).toLocaleString()} mL</small>`;
+        <input class="fp-in" type="number" min="0" step="1" inputmode="numeric" data-f="units" value="${b.units}" aria-label="${b.name} units on hand">
+        <span>/</span>
+        <input class="fp-in" type="number" min="1" step="1" inputmode="numeric" data-f="target" value="${b.target}" aria-label="${b.name} target units">
+        <span>U</span>
+      </div>
+      <small class="fp-ml-val">${(b.units * ML_PER_UNIT).toLocaleString()} mL</small>`;
     }
 
     function render() {
       const list = editing ? draft : inventory;
-      grid.innerHTML = list.map(b => {
-        const { pct, s } = statusOf(b.units, b.target);
-        return `
-          <div class="fp-blood ${s}" data-type="${b.type}">
+      grid.innerHTML = list
+        .map((b) => {
+          const { pct, s } = statusOf(b.units, b.target);
+          return `<div class="fp-blood ${s}" data-type="${b.type}">
             <div class="fp-blood-top">
               <div class="fp-blood-id">
                 <span class="fp-type-badge">${b.type}</span>
@@ -766,7 +899,8 @@
             <div class="fp-bar"><span style="width:${Math.min(pct, 100)}%"></span></div>
             <div class="fp-blood-foot"><span>Safe buffer: ${b.buffer} Units</span><b class="fp-pct">${pct}% of target</b></div>
           </div>`;
-      }).join('');
+        })
+        .join('');
     }
 
     function refreshCard(card, b) {
@@ -781,12 +915,16 @@
     grid.addEventListener('input', (e) => {
       if (!editing || !e.target.classList.contains('fp-in')) return;
       const card = e.target.closest('.fp-blood');
-      const b = draft.find(x => x.type === card.dataset.type);
+      const b = draft.find((x) => x.type === card.dataset.type);
       const val = e.target.value.trim();
       const num = val === '' ? NaN : Number(val);
       e.target.classList.remove('bad');
       if (Number.isFinite(num)) b[e.target.dataset.f] = num;
-      refreshCard(card, { ...b, units: Number(card.querySelector('[data-f="units"]').value) || 0, target: Number(card.querySelector('[data-f="target"]').value) || 0 });
+      refreshCard(card, {
+        ...b,
+        units: Number(card.querySelector('[data-f="units"]').value) || 0,
+        target: Number(card.querySelector('[data-f="target"]').value) || 0
+      });
     });
 
     function setEditing(on) {
@@ -801,51 +939,69 @@
     }
 
     editBtn.addEventListener('click', () => {
-      draft = inventory.map(b => ({ ...b }));
+      draft = inventory.map((b) => ({ ...b }));
       setEditing(true);
     });
-    cancelBtn.addEventListener('click', () => { draft = null; setEditing(false); });
+
+    cancelBtn.addEventListener('click', () => {
+      draft = null;
+      setEditing(false);
+    });
 
     saveBtn.addEventListener('click', async () => {
       let ok = true;
-      const next = draft.map(b => ({ ...b }));
-      grid.querySelectorAll('.fp-blood').forEach(card => {
-        const b = next.find(x => x.type === card.dataset.type);
-        ['units', 'target'].forEach(f => {
+      const next = draft.map((b) => ({ ...b }));
+      grid.querySelectorAll('.fp-blood').forEach((card) => {
+        const b = next.find((x) => x.type === card.dataset.type);
+        ['units', 'target'].forEach((f) => {
           const input = card.querySelector(`[data-f="${f}"]`);
           const raw = input.value.trim();
           const n = Number(raw);
           const min = f === 'units' ? 0 : 1;
-          if (raw === '' || !Number.isInteger(n) || n < min) { input.classList.add('bad'); ok = false; }
-          else { b[f] = n; input.classList.remove('bad'); }
+          if (raw === '' || !Number.isInteger(n) || n < min) {
+            input.classList.add('bad');
+            ok = false;
+          } else {
+            b[f] = n;
+            input.classList.remove('bad');
+          }
         });
       });
+
       if (!ok) {
         noteText.textContent = 'Fix the highlighted fields: units must be a whole number (0 or more) and the target at least 1.';
         return;
       }
+
       inventory = next;
       updatedAt = Date.now();
       await saveInventory();
       draft = null;
       setEditing(false);
       showUpdated();
+      showToast('Blood reserve inventory updated.', 'success', 'Inventory Saved');
     });
 
     function showUpdated() {
       const el = document.getElementById('invUpdated');
-      if (!updatedAt) { el.textContent = 'Synced with Supabase'; return; }
+      if (!updatedAt) {
+        el.textContent = 'Synced with Supabase';
+        return;
+      }
       const mins = Math.floor((Date.now() - updatedAt) / 60000);
       if (mins < 1) el.textContent = 'Updated just now';
       else if (mins < 60) el.textContent = `Updated ${mins}m ago`;
       else if (mins < 1440) el.textContent = `Updated ${Math.floor(mins / 60)}h ago`;
-      else el.textContent = 'Updated ' + new Date(updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      else {
+        el.textContent =
+          'Updated ' + new Date(updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }
     }
 
     // Export Clinic Report CSV
-    document.querySelector('.page-head .btn-light')?.addEventListener('click', () => {
+    document.getElementById('exportClinicReportBtn')?.addEventListener('click', () => {
       const headers = ['BloodType', 'Name', 'UnitsOnHand', 'VolumeML', 'TargetUnits', 'Status'];
-      const rows = inventory.map(b => {
+      const rows = inventory.map((b) => {
         const { s } = statusOf(b.units, b.target);
         return [b.type, b.name, b.units, b.units * ML_PER_UNIT, b.target, LABELS[s]].join(',');
       });
@@ -857,28 +1013,18 @@
       a.download = `lifeline-clinic-inventory-${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast('Clinic inventory report exported.', 'success', 'Report Downloaded');
     });
 
     // Init
     document.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+      document.getElementById('logoutBtn')?.addEventListener('click', async (e) => {
         e.preventDefault();
-        if (typeof signOutUser === 'function') signOutUser();
-        else window.location.href = '../../login/index.html';
+        await supabase.auth.signOut();
+        window.location.href = '../../login/index.html';
       });
 
-      applyFacilityProfileUI(getFacilityProfile());
-
-      if (typeof populateStaffUI === 'function') {
-        const staff = await populateStaffUI();
-        const savedLead = JSON.parse(localStorage.getItem(LEAD_ADMIN_KEY) || '{}');
-        const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-        const name = savedLead.name || staff?.fullName || 'Clinical Staff';
-        const title = savedLead.title || staff?.roleTitle || 'Chief Pathologist';
-        const photo = savedLead.photoUrl || user?.user_metadata?.avatar_url || '';
-        applyLeadAdminUI(name, title, photo);
-      }
-
+      await loadFacilityAndStaffFromSupabase();
       await loadInventory();
       render();
       showUpdated();
