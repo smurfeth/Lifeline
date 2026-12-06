@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create Your Account – Lifeline Staff</title>
+  <title>Create Your Account — Lifeline Staff</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;900&family=Material+Symbols+Outlined" rel="stylesheet">
@@ -127,7 +127,7 @@
                   <span class="material-symbols-outlined">delete</span>
                 </button>
               </div>
-              <input type="file" id="document" name="document" accept=".pdf,.png,.jpg,.jpeg" required hidden>
+              <input type="file" id="document" name="document" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required hidden>
             </label>
           </div>
         </fieldset>
@@ -240,5 +240,113 @@
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script type="module" src="../../js/toast.js"></script>
   <script type="module" src="../../js/registerStaff.js"></script>
+  <script type="module">
+    import { showToast } from '../../js/toast.js';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const fileInput = document.getElementById('document');
+      const dropzone = document.getElementById('dropzoneLabel');
+      const promptBox = document.getElementById('dropzonePrompt');
+      const previewCard = document.getElementById('filePreview');
+      const previewMedia = document.getElementById('previewMedia');
+      const previewName = document.getElementById('previewName');
+      const previewSize = document.getElementById('previewSize');
+      const removeBtn = document.getElementById('btnRemoveFile');
+
+      if (!fileInput || !dropzone || !promptBox || !previewCard) return;
+
+      function formatBytes(bytes) {
+        if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      }
+
+      function clearAttachment(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        fileInput.value = '';
+        window.uploadedStaffCredentialDataUrl = '';
+        previewMedia.innerHTML = '';
+        previewCard.style.display = 'none';
+        promptBox.style.display = '';
+      }
+
+      function showAttachment(file) {
+        if (!file) return;
+
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('Please select a file smaller than 10MB.', 'error', 'File Too Large');
+          clearAttachment();
+          return;
+        }
+
+        const isImage = file.type.startsWith('image/') || /\.(png|jpe?g)$/i.test(file.name);
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+
+        if (!isImage && !isPdf) {
+          showToast('Accepted formats: PDF, PNG, or JPG only.', 'error', 'Unsupported File');
+          clearAttachment();
+          return;
+        }
+
+        previewName.textContent = file.name;
+        previewSize.textContent = formatBytes(file.size);
+        previewMedia.innerHTML = '';
+
+        if (isImage) {
+          const img = document.createElement('img');
+          img.alt = 'Credential preview';
+          img.style.cssText = 'width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #E2E8F0;display:block;';
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            img.src = ev.target.result;
+            window.uploadedStaffCredentialDataUrl = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+          previewMedia.appendChild(img);
+        } else {
+          window.uploadedStaffCredentialDataUrl = '';
+          previewMedia.innerHTML = `
+            <div style="width:56px;height:56px;border-radius:8px;background:#FFF5F5;border:1px solid #FECACA;display:flex;align-items:center;justify-content:center;color:#B7131A;">
+              <span class="material-symbols-outlined" style="font-size:28px;">picture_as_pdf</span>
+            </div>
+          `;
+        }
+
+        promptBox.style.display = 'none';
+        previewCard.style.display = 'flex';
+      }
+
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files[0]) {
+          showAttachment(fileInput.files[0]);
+        }
+      });
+
+      removeBtn?.addEventListener('click', clearAttachment);
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        const dropped = e.dataTransfer?.files?.[0];
+        if (dropped) {
+          const dt = new DataTransfer();
+          dt.items.add(dropped);
+          fileInput.files = dt.files;
+          showAttachment(dropped);
+        }
+      });
+    });
+  </script>
 </body>
 </html>
