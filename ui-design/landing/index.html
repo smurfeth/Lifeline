@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lifeline – Your Blood. Their Hope</title>
+  <title>Lifeline — Your Blood. Their Hope</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <!-- NAVBAR -->
   <header class="navbar">
     <div class="navbar-inner">
@@ -40,31 +39,27 @@
   </header>
 
   <main>
-
     <!-- HERO -->
     <section class="hero">
       <img class="hero-orbs" src="../assets/Ambient%20glowing%20orbs.png" alt="">
-
       <div class="container">
         <div class="hero-content">
           <h1>Your Blood. <span class="red underline">Their Hope</span> — Every Drop Connects a Life</h1>
-
           <p class="hero-text">
             A centralized, transparent blood donation records management system
             connecting compassionate donors, accredited hospitals, and active
             donation drives across the region.
           </p>
-
           <div class="hero-actions">
             <a href="../login/index.html" class="btn btn-dark">
               <img src="../assets/Icon%20LogIn.png" alt=""> Log in
             </a>
             <a href="../create-account-donor/index.html" class="btn btn-primary">
-              <span class="material-symbols-outlined">person_add</span> Register Account
+              <span class="material-symbols-outlined">person_add</span>
+              Register Account
             </a>
           </div>
         </div>
-
       </div>
     </section>
 
@@ -72,7 +67,7 @@
     <section class="section section-alt" id="how-it-works">
       <div class="container">
         <div class="section-center">
-          <span class="eyebrow">Transparent • Clinical • Effortless</span>
+          <span class="eyebrow">Transparent &bull; Clinical &bull; Effortless</span>
           <h2 class="section-title">How Lifeline Works</h2>
           <p class="section-sub">
             From voluntary registration to certified hospital transfusion, our end-to-end
@@ -125,7 +120,6 @@
             <span class="material-symbols-outlined" id="landingDriveToggleIcon" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
-
         <p class="drive-load-state" id="landingDriveState" role="status" aria-live="polite">Loading donation drives...</p>
         <div class="drives" id="landingDrives" tabindex="0" aria-label="Upcoming donation drives"></div>
       </div>
@@ -216,7 +210,6 @@
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- FOOTER -->
@@ -246,9 +239,8 @@
         <a href="#about">Clinical Standards</a>
       </div>
     </div>
-
     <div class="footer-bottom">
-      © 2026 Lifeline Healthcare System. All rights reserved.
+      &copy; 2026 Lifeline Healthcare System. All rights reserved.
     </div>
   </footer>
 
@@ -259,14 +251,24 @@
 
     function escapeHtml(val) {
       return String(val === null || val === undefined ? '' : val)
-        .replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+        .replace(/[&<>'"]/g, ch => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[ch]);
     }
 
     function formatLandingDate(val) {
       const match = String(val || '').match(/^\d{4}-\d{2}-\d{2}/);
       if (!match) return val ? String(val) : 'Upcoming';
       const [y, m, d] = match[0].split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
     }
 
     function formatTime12(time24) {
@@ -287,12 +289,16 @@
       const address = drive.address || drive.location || '';
       const locationText = [venue, address && address !== venue ? address : ''].filter(Boolean).join(' • ') || 'Location TBA';
       const dateRaw = drive.event_date || drive.drive_date || '';
-      const timeText = drive.operating_hours ||
+      const timeText =
+        drive.operating_hours ||
         ([formatTime12(drive.start_time), formatTime12(drive.end_time)].filter(Boolean).join(' – ')) ||
         '08:00 AM – 04:00 PM';
-      const bloodTypes = Array.isArray(drive.blood_types) ? drive.blood_types.join(', ') : (drive.blood_types || 'All Blood Types');
+      const bloodTypes = Array.isArray(drive.blood_types)
+        ? drive.blood_types.join(', ')
+        : (drive.blood_types || 'All Blood Types');
+
       const capacity = Number(drive.max_capacity || drive.target_donors || drive.target_units || 100);
-      const registered = Number(drive.registered_donors || 0);
+      const registered = Number(drive.booked_count ?? drive.registered_donors ?? 0);
       const pct = capacity > 0 ? Math.min(100, Math.round((registered / capacity) * 100)) : 0;
 
       const posterSrc = [drive.poster_data_url, drive.posterDataUrl, drive.poster_url, drive.image_url]
@@ -301,13 +307,14 @@
       const imageMarkup = posterSrc
         ? `<img src="${escapeHtml(posterSrc)}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;display:block;">`
         : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#263238,#B7131A);color:#fff;">
-             <span class="material-symbols-outlined" style="font-size:48px;opacity:.9;">bloodtype</span>
-           </div>`;
+            <span class="material-symbols-outlined" style="font-size:48px;opacity:.9;">bloodtype</span>
+          </div>`;
+
       const descriptionMarkup = drive.description
         ? `<div class="drive-description-wrap">
-             <p class="drive-description">${escapeHtml(drive.description)}</p>
-             <button class="drive-description-toggle" type="button" aria-expanded="false" hidden>See more</button>
-           </div>`
+            <p class="drive-description">${escapeHtml(drive.description)}</p>
+            <button class="drive-description-toggle" type="button" aria-expanded="false" hidden>See more</button>
+          </div>`
         : '';
 
       return `
@@ -365,6 +372,7 @@
       stateEl.hidden = true;
       const visibleList = showAllLandingDrives ? landingDrivesData : landingDrivesData.slice(0, 3);
       container.innerHTML = visibleList.map(renderLandingDriveCard).join('');
+
       container.querySelectorAll('.drive-description-wrap').forEach(descriptionWrap => {
         const description = descriptionWrap.querySelector('.drive-description');
         const toggle = descriptionWrap.querySelector('.drive-description-toggle');
