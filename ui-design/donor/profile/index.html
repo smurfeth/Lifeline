@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Donor Profile – Lifeline</title>
+  <title>Donor Profile — Lifeline</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
@@ -17,7 +17,7 @@
         <img class="sidebar-logo" src="../../assets/Lifeline%20Logo.png" alt="Lifeline logo">
         <div>
           <div class="sidebar-name">LIFE<span>LINE</span></div>
-          <div class="sidebar-tag">— Your Blood. <span>Their Hope</span> —</div>
+          <div class="sidebar-tag">· Your Blood. <span>Their Hope</span></div>
         </div>
         <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -28,16 +28,20 @@
       </div>
       <nav class="sidebar-nav">
         <a class="nav-item" href="../dashboard/index.html">
-          <span class="material-symbols-outlined">dashboard</span> Dashboard
+          <span class="material-symbols-outlined">dashboard</span>
+          Dashboard
         </a>
         <a class="nav-item" href="../donation-drives/index.html">
-          <span class="material-symbols-outlined">event_available</span> Donation Drives
+          <span class="material-symbols-outlined">event_available</span>
+          Donation Drives
         </a>
         <a class="nav-item" href="../donation-history/index.html">
-          <span class="material-symbols-outlined">history</span> Donation History
+          <span class="material-symbols-outlined">history</span>
+          Donation History
         </a>
         <a class="nav-item active" href="../profile/index.html">
-          <span class="material-symbols-outlined">person</span> Profile
+          <span class="material-symbols-outlined">person</span>
+          Profile
         </a>
       </nav>
     </div>
@@ -78,7 +82,9 @@
       </div>
     </div>
     <a class="user-pill" href="index.html">
-      <span class="user-avatar"><img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt=""></span>
+      <span class="user-avatar">
+        <img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt="">
+      </span>
       <span>
         <span class="user-name" id="nav-donor-name">Loading...</span>
         <span class="user-type" id="nav-blood-type">Blood Type —</span>
@@ -96,7 +102,7 @@
         <div>
           <div class="name-row">
             <h1 id="profHeaderName">Loading...</h1>
-            <span class="pill pill-red" id="profHeaderBlood">Loading...</span>
+            <span class="pill pill-red" id="profHeaderBlood">Blood Type —</span>
           </div>
           <div class="meta">
             <span>Donor ID: <b id="profHeaderId">Loading...</b></span><i class="sep"></i>
@@ -203,7 +209,7 @@
                 <div class="dc-name" id="dcCardName">LOADING...</div>
                 <div class="mono" id="dcCardId">ID: D-00000</div>
               </div>
-              <div class="dc-type"><b id="dcCardBlood">—</b><small id="dcCardRh">RH+</small></div>
+              <div class="dc-type"><b id="dcCardBlood">—</b><small id="dcCardRh">UNVERIFIED</small></div>
             </div>
             <div class="dc-bottom">
               <span class="mono">EXP: 08/2028</span>
@@ -297,6 +303,7 @@
           <div>
             <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Blood Group</label>
             <select id="editBloodGroup" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;">
+              <option value="">Not yet known / Unverified</option>
               <option value="O+">O+ (Rh Positive)</option>
               <option value="O-">O- (Rh Negative)</option>
               <option value="A+">A+ (Rh Positive)</option>
@@ -326,6 +333,7 @@
     </div>
   </div>
 
+  <!-- Login Email Modal -->
   <div class="modal-overlay" id="loginEmailModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
     <div class="modal-card" style="background:#fff;border-radius:16px;max-width:420px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
@@ -345,6 +353,7 @@
     </div>
   </div>
 
+  <!-- Change Password Modal -->
   <div class="modal-overlay" id="changePasswordModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
     <div class="modal-card" style="background:#fff;border-radius:16px;max-width:420px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
@@ -368,6 +377,7 @@
     </div>
   </div>
 
+  <!-- Edit Emergency Contact Modal -->
   <div class="modal-overlay" id="editEmergencyModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
     <div class="modal-card" style="background:#fff;border-radius:16px;max-width:480px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
@@ -396,689 +406,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module">
-    import { supabase } from '../../../js/supabaseClient.js';
-    import { showToast } from '../../../js/toast.js';
-    import { getDonorMilestone } from '../../../js/donorBadge.js';
-    import { applyDonorAvatar, optimizeDonorAvatar } from '../../../js/donorAvatar.js';
-
-    // Sidebar open / close
-    const body = document.body;
-    const menuBtn = document.getElementById('menuBtn');
-    function setSidebar(open) {
-      body.classList.toggle('sidebar-open', open);
-      menuBtn?.setAttribute('aria-expanded', String(open));
-    }
-    menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
-    document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
-    document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        setSidebar(false);
-        toggleModal('editProfileModal', false);
-        toggleModal('editEmergencyModal', false);
-        toggleModal('loginEmailModal', false);
-        toggleModal('changePasswordModal', false);
-      }
-    });
-
-    function toggleModal(modalId, show) {
-      const modal = document.getElementById(modalId);
-      if (modal) modal.style.display = show ? 'flex' : 'none';
-    }
-
-    function calculateAge(dobStr) {
-      if (!dobStr) return null;
-      const dob = new Date(dobStr);
-      if (Number.isNaN(dob.getTime())) return null;
-      const diff = Date.now() - dob.getTime();
-      return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
-    }
-
-    let currentUser = null;
-    let currentProfile = null;
-    let pendingAvatarDataUrl;
-    const notificationPreferenceDefaults = {
-      critical_shortage_alerts: true,
-      eligibility_clearance_notice: true,
-      nearby_mobile_blood_drives: true
-    };
-    const notificationPreferenceInputs = Array.from(
-      document.querySelectorAll('[data-notification-preference]')
-    );
-    let notificationPreferences = { ...notificationPreferenceDefaults };
-
-    function syncNotificationPreferences(user) {
-      const savedPreferences = user.user_metadata?.notification_preferences || {};
-      notificationPreferences = { ...notificationPreferenceDefaults };
-
-      Object.keys(notificationPreferences).forEach((key) => {
-        if (typeof savedPreferences[key] === 'boolean') {
-          notificationPreferences[key] = savedPreferences[key];
-        }
-      });
-
-      notificationPreferenceInputs.forEach((input) => {
-        const key = input.dataset.notificationPreference;
-        input.checked = notificationPreferences[key];
-        input.disabled = false;
-      });
-    }
-
-    notificationPreferenceInputs.forEach((input) => {
-      input.addEventListener('change', async () => {
-        const key = input.dataset.notificationPreference;
-        if (!currentUser || !Object.prototype.hasOwnProperty.call(notificationPreferences, key)) {
-          return;
-        }
-
-        const previousValue = notificationPreferences[key];
-        const updatedPreferences = {
-          ...notificationPreferences,
-          [key]: input.checked
-        };
-        notificationPreferenceInputs.forEach((control) => {
-          control.disabled = true;
-        });
-
-        try {
-          const { data, error } = await supabase.auth.updateUser({
-            data: { notification_preferences: updatedPreferences }
-          });
-          if (error) throw new Error(error.message || 'Could not save notification preference.');
-
-          notificationPreferences = updatedPreferences;
-          if (data.user) currentUser = data.user;
-        } catch (error) {
-          input.checked = previousValue;
-          console.error('Could not save notification preference:', error);
-          showToast(error.message || 'Could not save notification preference. Please try again.', 'error');
-        } finally {
-          notificationPreferenceInputs.forEach((control) => {
-            control.disabled = false;
-          });
-        }
-      });
-    });
-
-    async function loadProfileData() {
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user) {
-        window.location.href = '../../login/index.html';
-        return;
-      }
-      currentUser = user;
-      syncNotificationPreferences(user);
-
-      const [{ data: profile }, { data: records }] = await Promise.all([
-        supabase.from('profiles').select('*').eq('id', user.id).single(),
-        supabase
-          .from('donation_records')
-          .select('id, status, preferred_date, created_at')
-          .eq('donor_id', user.id)
-      ]);
-
-      const meta = user.user_metadata || {};
-      applyDonorAvatar(meta.avatar_data_url);
-      const fullName = profile?.full_name || meta.full_name || user.email.split('@')[0];
-      const bloodType = (profile?.blood_group || profile?.blood_type || meta.blood_group || meta.blood_type || 'O+').toUpperCase();
-      const phone = profile?.contact_number || profile?.phone || meta.phone || 'Not provided';
-      const address = profile?.address || meta.address || 'Cebu City, Philippines';
-      const dob = profile?.dob || meta.dob || '';
-      const sex = profile?.sex || profile?.biological_sex || meta.sex || 'Not specified';
-      const weight = profile?.weight ? `• ${profile.weight} kg` : '• ≥ 50 kg Verified';
-      const shortId = `D-${user.id.slice(0, 5).toUpperCase()}`;
-
-      const completed = (records || []).filter((r) =>
-        (r.status || '').trim().toLowerCase() === 'completed'
-      );
-      const totalDonations = completed.length;
-      const totalMl = completed.reduce((total, record) => {
-        const volume = Number(record.volume_ml);
-        return total + (Number.isFinite(volume) && volume > 0 ? volume : 450);
-      }, 0);
-      const milestone = getDonorMilestone(totalDonations);
-
-      // Eligibility calculation (56-day whole blood interval)
-      let isEligibleToday = true;
-      let nextEligibleDate = 'Eligible Today';
-      let nextEligibleSub = 'Immediate Clearance';
-      let daysRemaining = 0;
-
-      const latestCompletedDate = completed.reduce((latest, record) => {
-        const dateValue = record.preferred_date || record.created_at;
-        const recordDate = dateValue ? new Date(`${dateValue.split('T')[0]}T00:00:00`) : null;
-        return recordDate && !Number.isNaN(recordDate.getTime()) && recordDate > latest
-          ? recordDate
-          : latest;
-      }, new Date(0));
-      if (latestCompletedDate.getTime() > 0) {
-        const lastDate = latestCompletedDate;
-        const nextDate = new Date(lastDate);
-        nextDate.setDate(nextDate.getDate() + 56);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        if (today < nextDate) {
-          isEligibleToday = false;
-          daysRemaining = Math.ceil((nextDate - today) / (1000 * 60 * 60 * 24));
-          nextEligibleDate = nextDate.toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-          });
-          nextEligibleSub = `${daysRemaining} day${daysRemaining === 1 ? '' : 's'} remaining in recovery window`;
-        }
-      }
-
-      const age = calculateAge(dob);
-      const dobDisplay = dob
-        ? `${new Date(dob + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}${age !== null ? ` (${age} yrs)` : ''}`
-        : 'Not provided';
-
-      currentProfile = {
-        id: user.id,
-        donorId: shortId,
-        fullName,
-        bloodType,
-        phone,
-        email: user.email,
-        address,
-        dob,
-        dobAge: dobDisplay,
-        sex,
-        weight,
-        emergencyName: profile?.emergency_name || meta.emergency_name || 'Not yet designated',
-        emergencyRel: profile?.emergency_rel || meta.emergency_rel || 'None',
-        emergencyPhone: profile?.emergency_phone || meta.emergency_phone || 'None provided',
-        totalDonations,
-        totalMl,
-        isEligibleToday,
-        daysRemaining,
-        nextEligibleDate,
-        nextEligibleSub
-      };
-
-      // 1. Topbar & Hero Header
-      document.querySelectorAll('.user-name, #nav-donor-name').forEach((el) => {
-        el.textContent = fullName;
-      });
-      document.querySelectorAll('.user-type, #nav-blood-type').forEach((el) => {
-        el.textContent = `Blood Type ${bloodType}`;
-      });
-
-      const profHeaderName = document.getElementById('profHeaderName');
-      if (profHeaderName) profHeaderName.textContent = fullName;
-
-      const profHeaderBlood = document.getElementById('profHeaderBlood');
-      if (profHeaderBlood) {
-        profHeaderBlood.textContent = `${bloodType} Rh ${bloodType.includes('-') ? 'Negative' : 'Positive'}`;
-      }
-
-      const profHeaderId = document.getElementById('profHeaderId');
-      if (profHeaderId) profHeaderId.textContent = `#${shortId}`;
-
-      // 2. KPI Stats Row
-      const statDonations = document.getElementById('statDonations');
-      if (statDonations) statDonations.textContent = `${totalDonations} Completed`;
-
-      const statVolume = document.getElementById('statVolume');
-      if (statVolume) statVolume.textContent = `${totalMl.toLocaleString()} mL certified volume`;
-
-      const tierTitle = milestone.title || milestone.tier || milestone.name || 'New Voluntary Donor';
-      const tierSub = milestone.nextText || milestone.subtitle || `${totalDonations} units donated`;
-
-      const statTier = document.getElementById('statTier');
-      if (statTier) statTier.textContent = tierTitle;
-
-      const statTierSub = document.getElementById('statTierSub');
-      if (statTierSub) statTierSub.textContent = tierSub;
-
-      const statNextEligible = document.getElementById('statNextEligible');
-      if (statNextEligible) statNextEligible.textContent = nextEligibleDate;
-
-      const statNextEligibleSub = document.getElementById('statNextEligibleSub');
-      if (statNextEligibleSub) statNextEligibleSub.textContent = nextEligibleSub;
-
-      // 3. Personal & Contact Information Card
-      const setText = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val;
-      };
-
-      setText('profLegalName', fullName);
-      setText('profDobAge', dobDisplay);
-      setText('profGenderWeight', `${sex} ${weight}`);
-      setText('profEmail', user.email);
-      setText('profDonorId', `PH-ISBT-${shortId}`);
-
-      const profPhone = document.getElementById('profPhone');
-      if (profPhone) {
-        profPhone.innerHTML = `<img class="ico" src="../../assets/Icon%20Calll.png" alt="">${phone}`;
-      }
-
-      const profAddress = document.getElementById('profAddress');
-      if (profAddress) {
-        profAddress.innerHTML = `<img class="ico" src="../../assets/Icon%20Location.png" alt="">${address}`;
-      }
-
-      // 4. Emergency Contact Card
-      setText('profEmerName', currentProfile.emergencyName);
-      setText('profEmerRel', currentProfile.emergencyRel);
-      const profEmerPhone = document.getElementById('profEmerPhone');
-      if (profEmerPhone) {
-        profEmerPhone.innerHTML = `<img class="ico" src="../../assets/Icon%20Calll.png" alt="">${currentProfile.emergencyPhone}`;
-      }
-
-      // 5. Digital Donor Card
-      setText('dcCardName', fullName.toUpperCase());
-      setText('dcCardId', `ID: ${shortId}`);
-      setText('dcCardBlood', bloodType);
-      setText('dcCardRh', bloodType.includes('-') ? 'RH-' : 'RH+');
-
-      // 6. 5-Tier Donor Milestone Badge Card
-      const badgeContainer = document.getElementById('donorMilestoneBadge');
-      if (badgeContainer) {
-        badgeContainer.innerHTML = `
-          <div class="donor-milestone-card" style="--milestone-accent:${milestone.accentColor};--milestone-bg:${milestone.bgColor};--milestone-border:${milestone.borderColor};">
-            <span class="donor-milestone-icon material-symbols-outlined">
-              ${milestone.icon || 'military_tech'}
-            </span>
-            <div class="donor-milestone-content">
-              <div class="donor-milestone-label">
-                Donor Milestone Tier &bull; ${totalDonations} Completed
-              </div>
-              <div class="donor-milestone-title">
-                ${tierTitle}
-              </div>
-              <div class="donor-milestone-next">
-                ${tierSub}
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      renderNotifications(currentProfile);
-    }
-
-    // Edit Personal Info Modal
-    document.getElementById('editProfileBtn')?.addEventListener('click', () => {
-      if (!currentProfile) return;
-      document.getElementById('editFullName').value = currentProfile.fullName;
-      document.getElementById('editPhone').value =
-        currentProfile.phone !== 'Not provided' ? currentProfile.phone : '';
-      document.getElementById('editAddress').value = currentProfile.address;
-      document.getElementById('editDob').value = currentProfile.dob || '';
-      document.getElementById('editBloodGroup').value = currentProfile.bloodType || 'O+';
-      document.getElementById('editSex').value =
-        currentProfile.sex === 'Female' ? 'Female' : 'Male';
-      pendingAvatarDataUrl = undefined;
-      const photoInput = document.getElementById('editProfilePhotoInput');
-      if (photoInput) photoInput.value = '';
-      const preview = document.getElementById('editProfilePhotoPreview');
-      if (preview) {
-        preview.src = currentUser.user_metadata?.avatar_data_url ||
-          preview.dataset.fallbackSrc ||
-          '../../assets/donor-avatar.svg';
-      }
-      toggleModal('editProfileModal', true);
-    });
-
-    document.getElementById('editProfilePhotoInput')?.addEventListener('change', async (event) => {
-      const file = event.currentTarget.files?.[0];
-      if (!file) return;
-      try {
-        pendingAvatarDataUrl = await optimizeDonorAvatar(file);
-        document.getElementById('editProfilePhotoPreview').src = pendingAvatarDataUrl;
-      } catch (error) {
-        event.currentTarget.value = '';
-        showToast(error.message || 'Could not use that profile photo.', 'error');
-      }
-    });
-
-    document.getElementById('removeProfilePhoto')?.addEventListener('click', () => {
-      pendingAvatarDataUrl = '';
-      document.getElementById('editProfilePhotoInput').value = '';
-      document.getElementById('editProfilePhotoPreview').src =
-        document.getElementById('editProfilePhotoPreview').dataset.fallbackSrc ||
-        '../../assets/donor-avatar.svg';
-    });
-
-    document.getElementById('closeProfileModal')?.addEventListener('click', () =>
-      toggleModal('editProfileModal', false)
-    );
-    document.getElementById('cancelProfileModal')?.addEventListener('click', () =>
-      toggleModal('editProfileModal', false)
-    );
-
-    document.getElementById('profileForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const fullName = document.getElementById('editFullName').value.trim();
-      const phone = document.getElementById('editPhone').value.trim();
-      const address = document.getElementById('editAddress').value.trim();
-      const dob = document.getElementById('editDob').value;
-      const bloodType = document.getElementById('editBloodGroup').value;
-      const sex = document.getElementById('editSex').value;
-
-      const saveBtn = document.getElementById('saveProfileSubmitBtn');
-      if (saveBtn) {
-        saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving...';
-      }
-
-      // Save to public.profiles (core columns) + sync metadata (dob, sex)
-      const userMetadata = {
-        full_name: fullName,
-        phone,
-        address,
-        dob,
-        blood_group: bloodType,
-        blood_type: bloodType,
-        sex
-      };
-      if (pendingAvatarDataUrl !== undefined) {
-        userMetadata.avatar_data_url = pendingAvatarDataUrl;
-      }
-      const [profileResult, authResult] = await Promise.all([
-        supabase.from('profiles').upsert({
-          id: currentUser.id,
-          full_name: fullName,
-          role: 'donor',
-          contact_number: phone || null,
-          address: address || null,
-          blood_group: bloodType || null
-        }),
-        supabase.auth.updateUser({ data: userMetadata })
-      ]);
-      const profileErr = profileResult.error;
-      const authErr = authResult.error;
-
-      if (saveBtn) {
-        saveBtn.disabled = false;
-        saveBtn.textContent = 'Save Changes';
-      }
-
-      if (profileErr) {
-        console.error('Error saving profile:', profileErr);
-        showToast('Failed to update profile: ' + profileErr.message, 'error');
-        return;
-      }
-      if (authErr) {
-        console.error('Error saving profile settings:', authErr);
-        showToast('Profile details saved, but the photo or account settings could not be saved: ' + authErr.message, 'error');
-        return;
-      }
-
-      if (authResult.data.user) currentUser = authResult.data.user;
-      pendingAvatarDataUrl = undefined;
-      toggleModal('editProfileModal', false);
-      await loadProfileData();
-      showToast('Personal information and blood type updated!', 'success', 'Profile Saved');
-    });
-
-    // Edit Emergency Contact Modal
-    document.getElementById('editEmergencyBtn')?.addEventListener('click', () => {
-      if (!currentProfile) return;
-      document.getElementById('editEmerName').value =
-        currentProfile.emergencyName !== 'Not yet designated' ? currentProfile.emergencyName : '';
-      document.getElementById('editEmerRel').value =
-        currentProfile.emergencyRel !== 'None' ? currentProfile.emergencyRel : '';
-      document.getElementById('editEmerPhone').value =
-        currentProfile.emergencyPhone !== 'None provided' ? currentProfile.emergencyPhone : '';
-      toggleModal('editEmergencyModal', true);
-    });
-
-    document.getElementById('closeEmergencyModal')?.addEventListener('click', () =>
-      toggleModal('editEmergencyModal', false)
-    );
-    document.getElementById('cancelEmergencyModal')?.addEventListener('click', () =>
-      toggleModal('editEmergencyModal', false)
-    );
-
-    document.getElementById('editEmergencyForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const emergency_name = document.getElementById('editEmerName').value.trim();
-      const emergency_rel = document.getElementById('editEmerRel').value.trim();
-      const emergency_phone = document.getElementById('editEmerPhone').value.trim();
-
-      const { error } = await supabase.auth.updateUser({
-        data: { emergency_name, emergency_rel, emergency_phone }
-      });
-
-      if (error) {
-        showToast('Failed to save emergency contact: ' + error.message, 'error');
-        return;
-      }
-
-      toggleModal('editEmergencyModal', false);
-      await loadProfileData();
-      showToast('Emergency contact updated!', 'success');
-    });
-
-    // Notification Dropdown
-    const notifBtn = document.getElementById('notifBtn');
-    const notifPanel = document.getElementById('notifPanel');
-    const bellDot = document.getElementById('bellDot');
-    const notifList = document.getElementById('notifList');
-    const markAllReadBtn = document.getElementById('markAllRead');
-
-    if (notifBtn && notifPanel) {
-      notifBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        notifPanel.style.display = notifPanel.style.display !== 'none' ? 'none' : 'block';
-      });
-      document.addEventListener('click', (e) => {
-        if (!notifPanel.contains(e.target) && !notifBtn.contains(e.target)) {
-          notifPanel.style.display = 'none';
-        }
-      });
-    }
-
-    function buildNotifications(profile) {
-      const items = [];
-      if (profile.isEligibleToday) {
-        items.push({
-          icon: 'check_circle',
-          color: 'green',
-          title: 'You are eligible to donate!',
-          desc: 'Your 56-day recovery period is complete. Schedule a new blood donation.',
-          time: 'Now',
-          unread: true
-        });
-      } else if (profile.daysRemaining > 0) {
-        items.push({
-          icon: profile.daysRemaining <= 7 ? 'event_available' : 'schedule',
-          color: profile.daysRemaining <= 7 ? 'amber' : 'blue',
-          title: `${profile.daysRemaining} day${profile.daysRemaining > 1 ? 's' : ''} until eligible`,
-          desc: `Next donation window opens on ${profile.nextEligibleDate}.`,
-          time: 'Countdown',
-          unread: profile.daysRemaining <= 7
-        });
-      }
-      if (profile.totalDonations === 0) {
-        items.push({
-          icon: 'waving_hand',
-          color: 'red',
-          title: 'Welcome to Lifeline!',
-          desc: 'Your first donation can save up to 3 lives.',
-          time: 'Registration',
-          unread: true
-        });
-      }
-      items.push({
-        icon: 'favorite',
-        color: 'green',
-        title: 'Pre-donation reminder',
-        desc: 'Drink extra water, eat iron-rich meals, and bring your ID.',
-        time: 'Health tip',
-        unread: false
-      });
-      return items;
-    }
-
-    function renderNotifications(profile) {
-      if (!notifList) return;
-      const notifications = buildNotifications(profile);
-      const readSet = JSON.parse(localStorage.getItem('lifeline_notif_read') || '[]');
-      const unreadCount = notifications.filter((n, i) => n.unread && !readSet.includes(i)).length;
-      if (bellDot) bellDot.style.display = unreadCount > 0 ? 'block' : 'none';
-
-      notifList.innerHTML = notifications
-        .map(
-          (n, i) => `
-          <div class="notif-item ${n.unread && !readSet.includes(i) ? 'unread' : ''}">
-            <div class="notif-icon ${n.color}"><span class="material-symbols-outlined">${n.icon}</span></div>
-            <div class="notif-body">
-              <div class="notif-title">${n.title}</div>
-              <div class="notif-desc">${n.desc}</div>
-              <div class="notif-time">${n.time}</div>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-
-      if (markAllReadBtn) {
-        markAllReadBtn.onclick = () => {
-          localStorage.setItem(
-            'lifeline_notif_read',
-            JSON.stringify(notifications.map((_, i) => i))
-          );
-          renderNotifications(profile);
-        };
-      }
-    }
-
-    // Login email notification preference
-    const loginEmailKey = 'lifeline_login_email_notifications';
-    const loginEmailSub = document.getElementById('sub2FA');
-    const loginEmailCheckbox = document.getElementById('loginEmailEnabled');
-    const loginEmailEnabled = () => {
-      const savedPreference = currentUser?.user_metadata?.login_email_notifications;
-      return savedPreference === undefined
-        ? localStorage.getItem(loginEmailKey) !== 'disabled'
-        : savedPreference !== false;
-    };
-    const syncLoginEmailPreference = () => {
-      const enabled = loginEmailEnabled();
-      if (loginEmailSub) {
-        loginEmailSub.textContent = enabled
-          ? 'Enabled · every login sends an email notification'
-          : 'Disabled · login emails are not sent';
-      }
-      if (loginEmailCheckbox) loginEmailCheckbox.checked = enabled;
-    };
-
-    syncLoginEmailPreference();
-    document.getElementById('btnManage2FA')?.addEventListener('click', () =>
-      toggleModal('loginEmailModal', true)
-    );
-    document.getElementById('closeLoginEmailModal')?.addEventListener('click', () =>
-      toggleModal('loginEmailModal', false)
-    );
-    document.getElementById('cancelLoginEmailModal')?.addEventListener('click', () =>
-      toggleModal('loginEmailModal', false)
-    );
-    document.getElementById('loginEmailForm')?.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const saveButton = event.currentTarget.querySelector('button[type="submit"]');
-      if (saveButton) {
-        saveButton.disabled = true;
-        saveButton.textContent = 'Saving...';
-      }
-
-      try {
-        const { data, error } = await supabase.auth.updateUser({
-          data: { login_email_notifications: Boolean(loginEmailCheckbox?.checked) }
-        });
-        if (error) {
-          showToast(error.message || 'Could not save notification preference.', 'error');
-          return;
-        }
-        if (data.user) currentUser = data.user;
-        localStorage.setItem(
-          loginEmailKey,
-          loginEmailCheckbox?.checked ? 'enabled' : 'disabled'
-        );
-        syncLoginEmailPreference();
-        toggleModal('loginEmailModal', false);
-        showToast('Login email preference saved.', 'success');
-      } catch (error) {
-        console.error('Could not save login email preference:', error);
-        showToast('Could not save notification preference. Please try again.', 'error');
-      } finally {
-        if (saveButton) {
-          saveButton.disabled = false;
-          saveButton.textContent = 'Save Preference';
-        }
-      }
-    });
-
-    // Account password
-    document.getElementById('btnChangePassword')?.addEventListener('click', () =>
-      toggleModal('changePasswordModal', true)
-    );
-    document.getElementById('closePasswordModal')?.addEventListener('click', () =>
-      toggleModal('changePasswordModal', false)
-    );
-    document.getElementById('cancelPasswordModal')?.addEventListener('click', () =>
-      toggleModal('changePasswordModal', false)
-    );
-    document.getElementById('changePasswordForm')?.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const newPassword = document.getElementById('newPassword').value;
-      const confirmPassword = document.getElementById('confirmPassword').value;
-      if (newPassword.length < 8) {
-        showToast('Password must be at least 8 characters.', 'error');
-        return;
-      }
-      if (newPassword !== confirmPassword) {
-        showToast('Passwords do not match.', 'error');
-        return;
-      }
-
-      const saveButton = event.currentTarget.querySelector('button[type="submit"]');
-      if (saveButton) {
-        saveButton.disabled = true;
-        saveButton.textContent = 'Updating...';
-      }
-      try {
-        const { error } = await supabase.auth.updateUser({ password: newPassword });
-        if (error) {
-          showToast(error.message || 'Could not update password.', 'error');
-          return;
-        }
-        localStorage.setItem('lifeline_pwd_changed', 'Changed just now');
-        const passwordStatus = document.getElementById('subPassword');
-        if (passwordStatus) passwordStatus.textContent = 'Password changed successfully';
-        event.currentTarget.reset();
-        toggleModal('changePasswordModal', false);
-        showToast('Your account password has been updated.', 'success');
-      } catch (error) {
-        console.error('Could not update account password:', error);
-        showToast('Could not update password. Please try again.', 'error');
-      } finally {
-        if (saveButton) {
-          saveButton.disabled = false;
-          saveButton.textContent = 'Update Password';
-        }
-      }
-    });
-
-    // Wire Logout
-    document.getElementById('logoutBtn')?.addEventListener('click', async (e) => {
-      e.preventDefault();
-      await supabase.auth.signOut();
-      window.location.href = '../../login/index.html';
-    });
-
-    await loadProfileData();
-    syncLoginEmailPreference();
-  </script>
+  <script type="module" src="../../../js/donorProfile.js"></script>
 </body>
 </html>

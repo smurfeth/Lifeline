@@ -1,7 +1,18 @@
-// js/donorProfile.js — Live Donor Profile CRUD + 5-Tier Milestone Badge
+// js/donorProfile.js
+// Live Donor Profile CRUD + 5-Tier Milestone Badge
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 import { getDonorMilestone } from './donorBadge.js';
+
+const VALID_BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+function normalizeBloodType(raw) {
+  const cleaned = String(raw || '').trim().toUpperCase();
+  if (!cleaned || cleaned === 'UNKNOWN' || cleaned === 'UNSURE' || cleaned === '—' || cleaned === '-') {
+    return '';
+  }
+  return VALID_BLOOD_TYPES.includes(cleaned) ? cleaned : '';
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Verify active donor session
@@ -30,11 +41,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   );
   const milestone = getDonorMilestone(completedDonations.length);
 
-  // 3. Populate Top Navbar, Header Summary & Form Fields
-  const fullName = profile?.full_name || user.user_metadata?.full_name || 'Verified Donor';
-  const contactNumber = profile?.contact_number || user.user_metadata?.phone || '';
-  const address = profile?.address || user.user_metadata?.address || '';
-  const bloodType = profile?.blood_type || user.user_metadata?.blood_type || 'unknown';
+  // 3. Populate Top Navbar, Header Summary, Digital Donor Card & Form Fields
+  const meta = user.user_metadata || {};
+  const fullName = profile?.full_name || meta.full_name || 'Verified Donor';
+  const contactNumber = profile?.contact_number || meta.phone || '';
+  const address = profile?.address || meta.address || '';
+  const bloodType = normalizeBloodType(
+    profile?.blood_group || profile?.blood_type || meta.blood_group || meta.blood_type || ''
+  );
 
   const setText = (selector, value) => {
     document.querySelectorAll(selector).forEach((el) => {
@@ -45,24 +59,35 @@ document.addEventListener('DOMContentLoaded', async () => {
   setText('#nav-donor-name, .user-pill .user-name, #profileDisplayName', fullName);
   setText(
     '#nav-blood-type, .user-pill .user-type',
-    `Blood Type ${bloodType && bloodType !== 'unknown' ? bloodType : '—'}`
+    bloodType ? `Blood Type ${bloodType}` : 'Blood Type —'
   );
+  setText('#profHeaderBlood', bloodType ? `${bloodType} · Rh ${bloodType.includes('-') ? 'Negative' : 'Positive'}` : 'Blood Type —');
+  setText('#dcCardBlood', bloodType || '—');
+  setText('#dcCardRh', bloodType ? (bloodType.includes('-') ? 'RH-' : 'RH+') : 'UNVERIFIED');
   setText('#profileDisplayEmail', user.email);
   setText('#profileDonationCount', `${completedDonations.length}`);
 
   // Populate form inputs (supports common IDs in profile/index.html)
-  const nameInput = document.getElementById('fullName') || document.getElementById('profileFullName');
-  const emailInput = document.getElementById('email') || document.getElementById('profileEmail');
+  const nameInput =
+    document.getElementById('fullName') ||
+    document.getElementById('profileFullName') ||
+    document.getElementById('editFullName');
+  const emailInput =
+    document.getElementById('email') ||
+    document.getElementById('profileEmail');
   const contactInput =
     document.getElementById('contactNumber') ||
     document.getElementById('mobile') ||
-    document.getElementById('phone');
+    document.getElementById('phone') ||
+    document.getElementById('editPhone');
   const addressInput =
     document.getElementById('address') ||
-    document.getElementById('city');
+    document.getElementById('city') ||
+    document.getElementById('editAddress');
   const bloodSelect =
     document.getElementById('bloodType') ||
-    document.getElementById('bloodGroup');
+    document.getElementById('bloodGroup') ||
+    document.getElementById('editBloodGroup');
 
   if (nameInput) nameInput.value = fullName;
   if (emailInput) {
@@ -71,7 +96,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   if (contactInput) contactInput.value = contactNumber;
   if (addressInput) addressInput.value = address;
-  if (bloodSelect && bloodType) bloodSelect.value = bloodType;
+  if (bloodSelect) bloodSelect.value = bloodType;
 
   // 4. Render the 5-Tier Donor Milestone Badge
   const badgeContainer =
@@ -109,15 +134,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     const enabled = metadataValue === undefined
       ? localStorage.getItem(loginEmailKey) !== 'disabled'
       : metadataValue !== false;
+
     if (loginEmailSub) {
       loginEmailSub.textContent = enabled
-        ? 'Enabled · every login sends an email notification'
-        : 'Disabled · login emails are not sent';
+        ? 'Enabled — every login sends an email notification'
+        : 'Disabled — login emails are not sent';
     }
     if (loginEmailCheckbox) loginEmailCheckbox.checked = enabled;
   };
 
   syncLoginEmailPreference();
+
   loginEmailManage?.addEventListener('click', () => {
     if (loginEmailModal) loginEmailModal.style.display = 'flex';
   });
@@ -127,6 +154,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('cancelLoginEmailModal')?.addEventListener('click', () => {
     if (loginEmailModal) loginEmailModal.style.display = 'none';
   });
+
   document.getElementById('loginEmailForm')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const enabled = Boolean(loginEmailCheckbox?.checked);
@@ -165,11 +193,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btnChangePassword')?.addEventListener('click', () => {
     if (passwordModal) passwordModal.style.display = 'flex';
   });
+
   const closePasswordModal = () => {
     if (passwordModal) passwordModal.style.display = 'none';
   };
+
   document.getElementById('closePasswordModal')?.addEventListener('click', closePasswordModal);
   document.getElementById('cancelPasswordModal')?.addEventListener('click', closePasswordModal);
+
   document.getElementById('changePasswordForm')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const newPassword = document.getElementById('newPassword')?.value || '';
@@ -217,11 +248,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   profileForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-
     const updatedName = nameInput?.value.trim() || '';
     const updatedContact = contactInput?.value.trim() || '';
     const updatedAddress = addressInput?.value.trim() || '';
-    const updatedBlood = bloodSelect?.value || bloodType;
+    const updatedBlood = normalizeBloodType(bloodSelect?.value || bloodType);
 
     if (!updatedName) {
       showToast('Full name is required.', 'error');
@@ -241,7 +271,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       role: 'donor',
       contact_number: updatedContact || null,
       address: updatedAddress || null,
-      blood_type: updatedBlood !== 'unknown' ? updatedBlood : null
+      blood_group: updatedBlood || null
     });
 
     if (saveBtn) {
@@ -255,12 +285,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    // Sync updated name & blood type into top navbar immediately
+    // Sync updated name & blood type into top navbar, header & card immediately
     setText('#nav-donor-name, .user-pill .user-name, #profileDisplayName', updatedName);
     setText(
       '#nav-blood-type, .user-pill .user-type',
-      `Blood Type ${updatedBlood && updatedBlood !== 'unknown' ? updatedBlood : '—'}`
+      updatedBlood ? `Blood Type ${updatedBlood}` : 'Blood Type —'
     );
+    setText(
+      '#profHeaderBlood',
+      updatedBlood ? `${updatedBlood} · Rh ${updatedBlood.includes('-') ? 'Negative' : 'Positive'}` : 'Blood Type —'
+    );
+    setText('#dcCardBlood', updatedBlood || '—');
+    setText('#dcCardRh', updatedBlood ? (updatedBlood.includes('-') ? 'RH-' : 'RH+') : 'UNVERIFIED');
 
     showToast('Your donor profile has been updated!', 'success', 'Profile Saved');
   });
@@ -273,3 +309,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.location.href = '../../login/index.html';
   });
 });
+```[cite: 133, 140, 144, 152, 167, 168, 169, 170, 171, 172, 173, 174]
