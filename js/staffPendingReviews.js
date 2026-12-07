@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    if (!filtered.some((r) => r.id === selectedRecordId)) {
+    if (!filtered.some((r) => String(r.id) === selectedRecordId)) {
       selectedRecordId = null;
     }
 
@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const bt = (rec.blood_type || donor.blood_type || '-').toUpperCase();
         const recCode = `#LL-${rec.id.slice(0, 4).toUpperCase()}`;
         const hospName = hospitalMap[rec.hospital_id]?.name || 'Accredited Blood Bank';
-        const isSelected = rec.id === selectedRecordId;
+        const isSelected = String(rec.id) === selectedRecordId;
         const isUrgent = bt === 'O-' || bt === 'AB-';
         const stInfo = formatStatusBadge(rec.status);
 
@@ -263,13 +263,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     container.querySelectorAll('[data-select-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selectedRecordId = btn.getAttribute('data-select-id');
-        renderQueue();
-        document.getElementById('detail')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const recordId = btn.getAttribute('data-select-id');
+        const selectedRecord = filtered.find((record) => String(record.id) === recordId);
+        if (!selectedRecord) return;
+
+        selectedRecordId = String(selectedRecord.id);
+        container.querySelectorAll('.submission').forEach((submission) => {
+          submission.classList.toggle('selected', submission.dataset.recId === selectedRecordId);
+        });
+        populateDetail(selectedRecord);
+        document.getElementById('detail')?.scrollIntoView({ block: 'start' });
       });
     });
 
-    const activeRec = filtered.find((r) => r.id === selectedRecordId);
+    const activeRec = filtered.find((r) => String(r.id) === selectedRecordId);
     if (activeRec) populateDetail(activeRec);
     else clearDetailPanel();
   }
