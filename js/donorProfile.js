@@ -1,4 +1,4 @@
-// js/donorProfile.js - Live Donor Profile CRUD + Avatar Upload + 5-Tier Milestone Badge
+// js/donorProfile.js - Live Donor Profile CRUD + Emergency Contact + Notification Preferences + Avatar Upload
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 import { getDonorMilestone } from './donorBadge.js';
@@ -6,6 +6,11 @@ import { getDonorMilestone } from './donorBadge.js';
 const VALID_BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const AVATAR_BUCKET = 'avatars';
 const MAX_AVATAR_BYTES = 10 * 1024 * 1024;
+const DEFAULT_NOTIF_PREFS = {
+  critical_shortage_alerts: true,
+  eligibility_clearance_notice: true,
+  nearby_mobile_blood_drives: true
+};
 
 function normalizeBloodType(raw) {
   const cleaned = String(raw || '').trim().toUpperCase();
@@ -39,7 +44,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // 2. Fetch profile row & completed donation count in parallel
+  // 2. Fetch profile row & donation records in parallel
   const [{ data: profile, error: profileErr }, { data: records }] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
     supabase.from('donation_records').select('id, status, preferred_date').eq('donor_id', user.id)
@@ -68,6 +73,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     profile?.blood_group || profile?.blood_type || meta.blood_group || meta.blood_type || ''
   );
   let avatarUrl = profile?.avatar_url || profile?.photo_url || meta.avatar_url || '';
+
+  // Emergency contact state
+  let emerName = profile?.emergency_contact_name || profile?.emergency_contact || meta.emergency_contact_name || meta.emergency_contact || '';
+  let emerRel = profile?.emergency_contact_relationship || profile?.emergency_relationship || meta.emergency_contact_relationship || meta.emergency_relationship || '';
+  let emerPhone = profile?.emergency_contact_phone || profile?.emergency_phone || meta.emergency_contact_phone || meta.emergency_phone || '';
+
+  // Notification preferences state (with localStorage fallback)
+  const notifStorageKey = `lifeline_notif_prefs_${user.id}`;
+  let savedLocalPrefs = {};
+  try {
+    savedLocalPrefs = JSON.parse(localStorage.getItem(notifStorageKey) || '{}');
+  } catch (_) {
+    savedLocalPrefs = {};
+  }
+
+  let notifPrefs = {
+    critical_shortage_alerts:
+      profile?.critical_shortage_alerts ??
+      meta.notification_preferences?.critical_shortage_alerts ??
+      savedLocalPrefs.critical_shortage_alerts ??
+      DEFAULT_NOTIF_PREFS.critical_shortage_alerts,
+    eligibility_clearance_notice:
+      profile?.eligibility_clearance_notice ??
+      meta.notification_preferences?.eligibility_clearance_notice ??
+      savedLocalPrefs.eligibility_clearance_notice ??
+      DEFAULT_NOTIF_PREFS.eligibility_clearance_notice,
+    nearby_mobile_blood_drives:
+      profile?.nearby_mobile_blood_drives ??
+      meta.notification_preferences?.nearby_mobile_blood_drives ??
+      savedLocalPrefs.nearby_mobile_blood_drives ??
+      DEFAULT_NOTIF_PREFS.nearby_mobile_blood_drives
+  };
 
   const setText = (selector, value) => {
     document.querySelectorAll(selector).forEach((el) => {
@@ -99,6 +136,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       };
       previewEl.src = resolvedSrc;
     }
+  }
+
+  function renderEmergencyFields() {
+    setText('#profEmerName', emerName && emerName.trim() ? emerName.trim() : 'Not yet designated');
+    setText('#profEmerRel', emerRel && emerRel.trim() ? emerRel.trim() : 'None');
+    const profEmerPhone = document.getElementById('profEmerPhone');
+    if (profEmerPhone) {
+      const displayPhone = emerPhone && emerPhone.trim() ? emerPhone.trim() : 'None provided';
+      profEmerPhone.innerHTML = `<img class="ico" src="../../assets/Icon%20Calll.png" alt="">${displayPhone}`;
+    }
+  }
+
+  function renderNotificationPrefs() {
+    document.querySelectorAll('input[data-notification-preference]').forEach((input) => {
+      const key = input.getAttribute('data-notification-preference');
+      if (key && key in notifPrefs) {
+        input.disabled = false;
+        input.checked = Boolean(notifPrefs[key]);
+      }
+    });
   }
 
   function renderProfileFields() {
@@ -143,11 +200,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     setText('#dcCardName', fullName.toUpperCase());
     setText('#dcCardId', `ID: ${shortId}`);
     applyAvatar(avatarUrl);
+    renderEmergencyFields();
+    renderNotificationPrefs();
   }
 
   renderProfileFields();
 
-  // Populate form inputs if present
+  // 4. Render the 5-Tier Donor Milestone Badge
+  const badgeContainer =
+    document.getElementById('donorMilestoneBadge') ||
+    document.getElementById('milestoneCard') ||
+    document.querySelector('.milestone-badge, .donor-tier-box');
+
+  if (badgeContainer && milestone) {
+    badgeContainer.innerHTML = `
+      <div class="donor-milestone-card" style="--milestone-accent:${milestone.accentColor || '#DC2626'};--milestone-bg:${milestone.bgColor || '#FEE2E2'};--milestone-border:${milestone.borderColor || '#FECACA'};">
+        <span class="donor-milestone-icon material-symbols-outlined">${milestone.icon || 'military_tech'}</span>
+        <div class="donor-milestone-content">
+          <div class="donor-milestone-label">Donor Milestone Tier &bull; ${completedDonations.length} Completed</div>
+          <div class="donor-milestone-title">${milestone.title || milestone.tier}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 5. Personal & Contact Info Modal + Avatar Upload
   const nameInput =
     document.getElementById('fullName') ||
     document.getElementById('profileFullName') ||
@@ -244,8 +321,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (previewEl) previewEl.src = fallbackSrc;
   });
 
-  // Wire Edit Profile Modal open/close
   const editProfileBtn = document.getElementById('editProfileBtn');
+  const editPersonalInfoBtn = document.getElementById('editPersonalInfoBtn');
   const editProfileModal = document.getElementById('editProfileModal');
   const closeProfileModal = document.getElementById('closeProfileModal');
   const cancelProfileModal = document.getElementById('cancelProfileModal');
@@ -261,31 +338,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   editProfileBtn?.addEventListener('click', openEditModal);
+  editPersonalInfoBtn?.addEventListener('click', openEditModal);
   closeProfileModal?.addEventListener('click', closeEditModal);
   cancelProfileModal?.addEventListener('click', closeEditModal);
   editProfileModal?.addEventListener('click', (e) => {
     if (e.target === editProfileModal) closeEditModal();
   });
 
-  // 4. Render the 5-Tier Donor Milestone Badge
-  const badgeContainer =
-    document.getElementById('donorMilestoneBadge') ||
-    document.getElementById('milestoneCard') ||
-    document.querySelector('.milestone-badge, .donor-tier-box');
-
-  if (badgeContainer && milestone) {
-    badgeContainer.innerHTML = `
-      <div class="donor-milestone-card" style="--milestone-accent:${milestone.accentColor || '#DC2626'};--milestone-bg:${milestone.bgColor || '#FEE2E2'};--milestone-border:${milestone.borderColor || '#FECACA'};">
-        <span class="donor-milestone-icon material-symbols-outlined">${milestone.icon || 'military_tech'}</span>
-        <div class="donor-milestone-content">
-          <div class="donor-milestone-label">Donor Milestone Tier &bull; ${completedDonations.length} Completed</div>
-          <div class="donor-milestone-title">${milestone.title || milestone.tier}</div>
-        </div>
-      </div>
-    `;
-  }
-
-  // 5. Save Updated Details & Avatar Back to Supabase Storage + public.profiles
   const profileForm = document.getElementById('profileForm');
   profileForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -381,7 +440,149 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // 6. Wire Logout
+  // 6. Emergency Contact Modal + Save
+  const editEmergencyBtn = document.getElementById('editEmergencyBtn');
+  const editEmergencyModal = document.getElementById('editEmergencyModal');
+  const closeEmergencyModal = document.getElementById('closeEmergencyModal');
+  const cancelEmergencyModal = document.getElementById('cancelEmergencyModal');
+  const editEmergencyForm = document.getElementById('editEmergencyForm');
+  const emerNameInput = document.getElementById('editEmerName');
+  const emerRelInput = document.getElementById('editEmerRel');
+  const emerPhoneInput = document.getElementById('editEmerPhone');
+
+  function openEmergencyModal() {
+    if (emerNameInput) emerNameInput.value = emerName || '';
+    if (emerRelInput) emerRelInput.value = emerRel || '';
+    if (emerPhoneInput) emerPhoneInput.value = emerPhone || '';
+    if (editEmergencyModal) editEmergencyModal.style.display = 'flex';
+  }
+
+  function closeEmergencyModalFn() {
+    if (editEmergencyModal) editEmergencyModal.style.display = 'none';
+  }
+
+  editEmergencyBtn?.addEventListener('click', openEmergencyModal);
+  closeEmergencyModal?.addEventListener('click', closeEmergencyModalFn);
+  cancelEmergencyModal?.addEventListener('click', closeEmergencyModalFn);
+  editEmergencyModal?.addEventListener('click', (e) => {
+    if (e.target === editEmergencyModal) closeEmergencyModalFn();
+  });
+
+  editEmergencyForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const nextEmerName = emerNameInput?.value.trim() || '';
+    const nextEmerRel = emerRelInput?.value.trim() || '';
+    const nextEmerPhone = emerPhoneInput?.value.trim() || '';
+
+    const submitBtn = editEmergencyForm.querySelector('button[type="submit"]');
+    const originalText = submitBtn?.innerHTML;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+    }
+
+    try {
+      const { error: authMetaErr } = await supabase.auth.updateUser({
+        data: {
+          emergency_contact_name: nextEmerName || null,
+          emergency_contact_relationship: nextEmerRel || null,
+          emergency_contact_phone: nextEmerPhone || null
+        }
+      });
+      if (authMetaErr) {
+        console.warn('Could not update auth metadata for emergency contact:', authMetaErr);
+      }
+
+      // Update profiles row if those columns exist; ignore if schema doesn't have dedicated emergency columns
+      const { error: profErr } = await supabase
+        .from('profiles')
+        .upsert({
+          id: user.id,
+          full_name: fullName,
+          role: 'donor',
+          emergency_contact: nextEmerName || null,
+          emergency_contact_name: nextEmerName || null,
+          emergency_contact_relationship: nextEmerRel || null,
+          emergency_contact_phone: nextEmerPhone || null
+        });
+
+      if (profErr) {
+        const { error: fallbackErr } = await supabase
+          .from('profiles')
+          .upsert({
+            id: user.id,
+            full_name: fullName,
+            role: 'donor',
+            emergency_contact: nextEmerName || null
+          });
+        if (fallbackErr) {
+          throw new Error('Failed to save emergency contact: ' + fallbackErr.message);
+        }
+      }
+
+      emerName = nextEmerName;
+      emerRel = nextEmerRel;
+      emerPhone = nextEmerPhone;
+      renderEmergencyFields();
+      closeEmergencyModalFn();
+      showToast('Emergency contact updated!', 'success', 'Saved');
+    } catch (err) {
+      console.error('Emergency contact save error:', err);
+      showToast(err.message || 'Could not save emergency contact.', 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        if (originalText) submitBtn.innerHTML = originalText;
+      }
+    }
+  });
+
+  // 7. Notification Preferences Auto-Save
+  document.querySelectorAll('input[data-notification-preference]').forEach((input) => {
+    input.addEventListener('change', async () => {
+      const key = input.getAttribute('data-notification-preference');
+      if (!key) return;
+
+      const previousValue = notifPrefs[key];
+      const nextValue = input.checked;
+      notifPrefs[key] = nextValue;
+
+      try {
+        localStorage.setItem(notifStorageKey, JSON.stringify(notifPrefs));
+      } catch (_) {}
+
+      try {
+        await supabase.auth.updateUser({
+          data: {
+            notification_preferences: notifPrefs
+          }
+        });
+
+        const { error: prefErr } = await supabase
+          .from('profiles')
+          .upsert({
+            id: user.id,
+            full_name: fullName,
+            role: 'donor',
+            [key]: nextValue
+          });
+
+        if (prefErr) {
+          console.warn('Notification column not present on profiles; saved to auth metadata & local storage:', prefErr.message);
+        }
+
+        showToast('Notification preference saved.', 'success');
+      } catch (err) {
+        console.error('Error saving notification preference:', err);
+        notifPrefs[key] = previousValue;
+        input.checked = previousValue;
+        showToast('Could not save notification preference.', 'error');
+      }
+    });
+  });
+
+  // 8. Wire Logout
   const logoutBtn = document.querySelector('.sidebar-bottom .logout, #logoutBtn');
   logoutBtn?.addEventListener('click', async (e) => {
     e.preventDefault();
