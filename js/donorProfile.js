@@ -1,5 +1,4 @@
-// js/donorProfile.js
-// Live Donor Profile CRUD + 5-Tier Milestone Badge
+// js/donorProfile.js - Live Donor Profile CRUD + 5-Tier Milestone Badge
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 import { getDonorMilestone } from './donorBadge.js';
@@ -8,7 +7,7 @@ const VALID_BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
 function normalizeBloodType(raw) {
   const cleaned = String(raw || '').trim().toUpperCase();
-  if (!cleaned || cleaned === 'UNKNOWN' || cleaned === 'UNSURE' || cleaned === '—' || cleaned === '-') {
+  if (!cleaned || cleaned === 'UNKNOWN' || cleaned === 'UNSURE' || cleaned === '-') {
     return '';
   }
   return VALID_BLOOD_TYPES.includes(cleaned) ? cleaned : '';
@@ -33,10 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 2. Fetch profile row & completed donation count in parallel
   const [{ data: profile, error: profileErr }, { data: records }] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-    supabase
-      .from('donation_records')
-      .select('id, status, preferred_date')
-      .eq('donor_id', user.id)
+    supabase.from('donation_records').select('id, status, preferred_date').eq('donor_id', user.id)
   ]);
 
   if (profileErr && profileErr.code !== 'PGRST116') {
@@ -61,10 +57,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   const bloodType = normalizeBloodType(
     profile?.blood_group || profile?.blood_type || meta.blood_group || meta.blood_type || ''
   );
-
   const age = calculateAge(dob);
   const dobDisplay = dob
-    ? `${new Date(`${dob}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}${age !== null ? ` (${age} yrs)` : ''}`
+    ? `${new Date(`${dob}T00:00:00`).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      })}${age !== null ? ` (${age} yrs)` : ''}`
     : 'Not provided';
 
   const setText = (selector, value) => {
@@ -76,20 +75,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Top navbar & profile header
   setText('#nav-donor-name, .user-pill .user-name, #profileDisplayName, #profHeaderName', fullName);
   setText('#profHeaderId', `#${shortId}`);
-  setText('#profileDisplayEmail', user.email || '—');
+  setText('#profileDisplayEmail', user.email || '-');
   setText('#profileDonationCount', `${completedDonations.length}`);
 
-  // Do not display blood type when none is recorded
-  setText('#nav-blood-type, .user-pill .user-type', bloodType ? `Blood Type ${bloodType}` : 'Blood Type —');
-  setText('#profHeaderBlood', bloodType ? `${bloodType} · Rh ${bloodType.includes('-') ? 'Negative' : 'Positive'}` : 'Blood Type —');
-  setText('#dcCardBlood', bloodType || '—');
+  setText('#nav-blood-type, .user-pill .user-type', bloodType ? `Blood Type ${bloodType}` : 'Blood Type -');
+  setText(
+    '#profHeaderBlood',
+    bloodType ? `${bloodType} · Rh ${bloodType.includes('-') ? 'Negative' : 'Positive'}` : 'Blood Type -'
+  );
+  setText('#dcCardBlood', bloodType || '-');
   setText('#dcCardRh', bloodType ? (bloodType.includes('-') ? 'RH-' : 'RH+') : 'UNVERIFIED');
 
   // Personal & Contact fields
   setText('#profLegalName', fullName);
   setText('#profDobAge', dobDisplay);
   setText('#profGenderWeight', `${sex} · ${weight}`);
-  setText('#profEmail', user.email || '—');
+  setText('#profEmail', user.email || '-');
   setText('#profDonorId', `PH-ISBT-${shortId}`);
 
   const profPhone = document.getElementById('profPhone');
@@ -111,9 +112,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('fullName') ||
     document.getElementById('profileFullName') ||
     document.getElementById('editFullName');
-  const emailInput =
-    document.getElementById('email') ||
-    document.getElementById('profileEmail');
+  const emailInput = document.getElementById('email') || document.getElementById('profileEmail');
   const contactInput =
     document.getElementById('contactNumber') ||
     document.getElementById('mobile') ||
@@ -127,15 +126,45 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('bloodType') ||
     document.getElementById('bloodGroup') ||
     document.getElementById('editBloodGroup');
+  const dobInput = document.getElementById('editDob');
+  const sexInput = document.getElementById('editSex');
 
-  if (nameInput) nameInput.value = fullName;
-  if (emailInput) {
-    emailInput.value = user.email || '';
-    emailInput.readOnly = true;
+  function syncFormValues() {
+    if (nameInput) nameInput.value = fullName !== 'Verified Donor' ? fullName : '';
+    if (emailInput) {
+      emailInput.value = user.email || '';
+      emailInput.readOnly = true;
+    }
+    if (contactInput) contactInput.value = contactNumber !== 'Not provided' ? contactNumber : '';
+    if (addressInput) addressInput.value = address !== 'Not provided' ? address : '';
+    if (bloodSelect) bloodSelect.value = bloodType;
+    if (dobInput && dob) dobInput.value = dob;
+    if (sexInput && (sex === 'Male' || sex === 'Female')) sexInput.value = sex;
   }
-  if (contactInput) contactInput.value = contactNumber !== 'Not provided' ? contactNumber : '';
-  if (addressInput) addressInput.value = address !== 'Not provided' ? address : '';
-  if (bloodSelect) bloodSelect.value = bloodType;
+
+  syncFormValues();
+
+  // Wire Edit Profile Modal open/close
+  const editProfileBtn = document.getElementById('editProfileBtn');
+  const editProfileModal = document.getElementById('editProfileModal');
+  const closeProfileModal = document.getElementById('closeProfileModal');
+  const cancelProfileModal = document.getElementById('cancelProfileModal');
+
+  function openEditModal() {
+    syncFormValues();
+    if (editProfileModal) editProfileModal.style.display = 'flex';
+  }
+
+  function closeEditModal() {
+    if (editProfileModal) editProfileModal.style.display = 'none';
+  }
+
+  editProfileBtn?.addEventListener('click', openEditModal);
+  closeProfileModal?.addEventListener('click', closeEditModal);
+  cancelProfileModal?.addEventListener('click', closeEditModal);
+  editProfileModal?.addEventListener('click', (e) => {
+    if (e.target === editProfileModal) closeEditModal();
+  });
 
   // 4. Render the 5-Tier Donor Milestone Badge
   const badgeContainer =
@@ -143,19 +172,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('milestoneCard') ||
     document.querySelector('.milestone-badge, .donor-tier-box');
 
-  if (badgeContainer) {
+  if (badgeContainer && milestone) {
     badgeContainer.innerHTML = `
       <div class="donor-milestone-card" style="--milestone-accent:${milestone.accentColor || '#DC2626'};--milestone-bg:${milestone.bgColor || '#FEE2E2'};--milestone-border:${milestone.borderColor || '#FECACA'};">
-        <span class="donor-milestone-icon material-symbols-outlined">
-          ${milestone.icon || 'military_tech'}
-        </span>
+        <span class="donor-milestone-icon material-symbols-outlined">${milestone.icon || 'military_tech'}</span>
         <div class="donor-milestone-content">
-          <div class="donor-milestone-label">
-            Donor Milestone Tier &bull; ${completedDonations.length} Completed
-          </div>
-          <div class="donor-milestone-title">
-            ${milestone.title || milestone.tier}
-          </div>
+          <div class="donor-milestone-label">Donor Milestone Tier &bull; ${completedDonations.length} Completed</div>
+          <div class="donor-milestone-title">${milestone.title || milestone.tier}</div>
         </div>
       </div>
     `;
@@ -165,10 +188,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   const profileForm = document.getElementById('profileForm');
   profileForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
+
     const updatedName = nameInput?.value.trim() || '';
     const updatedContact = contactInput?.value.trim() || '';
     const updatedAddress = addressInput?.value.trim() || '';
     const updatedBlood = normalizeBloodType(bloodSelect?.value || '');
+    const updatedDob = dobInput?.value || null;
+    const updatedSex = sexInput?.value || null;
 
     if (!updatedName) {
       showToast('Full name is required.', 'error');
@@ -188,12 +214,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       role: 'donor',
       contact_number: updatedContact || null,
       address: updatedAddress || null,
-      blood_group: updatedBlood || null
+      blood_group: updatedBlood || null,
+      ...(updatedDob ? { dob: updatedDob } : {}),
+      ...(updatedSex ? { sex: updatedSex } : {})
     });
 
     if (saveBtn) {
       saveBtn.disabled = false;
-      saveBtn.innerHTML = originalBtnText;
+      if (originalBtnText) saveBtn.innerHTML = originalBtnText;
     }
 
     if (upsertError) {
@@ -205,11 +233,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     setText('#nav-donor-name, .user-pill .user-name, #profileDisplayName, #profHeaderName', updatedName);
     setText('#dcCardName', updatedName.toUpperCase());
     setText('#profLegalName', updatedName);
-    setText('#nav-blood-type, .user-pill .user-type', updatedBlood ? `Blood Type ${updatedBlood}` : 'Blood Type —');
-    setText('#profHeaderBlood', updatedBlood ? `${updatedBlood} · Rh ${updatedBlood.includes('-') ? 'Negative' : 'Positive'}` : 'Blood Type —');
-    setText('#dcCardBlood', updatedBlood || '—');
+    setText('#nav-blood-type, .user-pill .user-type', updatedBlood ? `Blood Type ${updatedBlood}` : 'Blood Type -');
+    setText(
+      '#profHeaderBlood',
+      updatedBlood ? `${updatedBlood} · Rh ${updatedBlood.includes('-') ? 'Negative' : 'Positive'}` : 'Blood Type -'
+    );
+    setText('#dcCardBlood', updatedBlood || '-');
     setText('#dcCardRh', updatedBlood ? (updatedBlood.includes('-') ? 'RH-' : 'RH+') : 'UNVERIFIED');
 
+    if (profPhone) {
+      profPhone.innerHTML = `<img class="ico" src="../../assets/Icon%20Calll.png" alt="">${updatedContact || 'Not provided'}`;
+    }
+    if (profAddress) {
+      profAddress.innerHTML = `<img class="ico" src="../../assets/Icon%20Location.png" alt="">${updatedAddress || 'Not provided'}`;
+    }
+
+    closeEditModal();
     showToast('Your donor profile has been updated!', 'success', 'Profile Saved');
   });
 

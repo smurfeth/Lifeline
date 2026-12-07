@@ -249,7 +249,6 @@ div.toggle { cursor: default; }
 .sidebar-open .sidebar { transform: translateX(0); visibility: visible; }
 .sidebar-open .overlay { opacity: 1; visibility: visible; }
 
-
 /* ===== Notification Panel ===== */
 .notif-panel {
   position: absolute; top: calc(var(--topbar-h) - 4px); right: 60px;
