@@ -1,9 +1,16 @@
-// js/staffDashboard.js — Live Staff Dashboard Overview & Triage Queue
+// js/staffDashboard.js — Live Staff Dashboard Overview & Triage Queue (Scoped to Assigned Facility)
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
+function normalizeFacilityName(val) {
+  return String(val || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
-  // 1. Verify active Supabase session & staff/admin role
+  // 1. Verify active Supabase session & load staff profile
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) {
     window.location.href = '../../login/index.html';
@@ -14,12 +21,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     .from('profiles')
     .select('*')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
+  const meta = user.user_metadata || {};
   const staffName =
     staffProfile?.full_name ||
-    user.user_metadata?.full_name ||
-    user.email.split('@')[0];
+    meta.full_name ||
+    user.email?.split('@')[0] ||
+    'Clinical Staff';
 
   const navNameEl = document.getElementById('navStaffName');
   const heroOfficerEl = document.getElementById('heroStaffName');
@@ -32,7 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       .from('donation_records')
       .select('*')
       .order('created_at', { ascending: false }),
-    supabase.from('profiles').select('id, full_name, blood_type, phone, address'),
+    supabase.from('profiles').select('id, full_name, blood_type, blood_group, phone, address'),
     supabase.from('hospitals').select('id, name, location'),
     supabase.from('donation_drives').select('*')
   ]);
@@ -42,23 +51,84 @@ document.addEventListener('DOMContentLoaded', async () => {
     showToast('Failed to load donation records: ' + recordsRes.error.message, 'error');
   }
 
-  const allRecords = recordsRes.data || [];
-  const allDrives = drivesRes.data || [];
-
   const profileMap = {};
-  (profilesRes.data || []).forEach((p) => { profileMap[p.id] = p; });
+  (profilesRes.data || []).forEach((p) => {
+    profileMap[p.id] = p;
+  });
 
   const hospitalMap = {};
-  (hospitalsRes.data || []).forEach((h) => { hospitalMap[h.id] = h; });
+  const hospitalByNormalizedName = {};
+  (hospitalsRes.data || []).forEach((h) => {
+    hospitalMap[h.id] = h;
+    if (h.name) {
+      hospitalByNormalizedName[normalizeFacilityName(h.name)] = h;
+    }
+  });
 
-  // 3. Compute real counts from public.donation_records & public.donation_drives
-  const pendingRecords = allRecords.filter(
+  // Resolve the staff member's assigned hospital ID and facility name
+  const rawStaffFacilityName =
+    staffProfile?.facility_name ||
+    staffProfile?.hospital_name ||
+    meta.facility_name ||
+    meta.hospital_name ||
+    '';
+  const normalizedStaffFacility = normalizeFacilityName(rawStaffFacilityName);
+
+  const staffHospitalId =
+    staffProfile?.hospital_id ||
+    staffProfile?.facility_id ||
+    meta.hospital_id ||
+    meta.facility_id ||
+    hospitalByNormalizedName[normalizedStaffFacility]?.id ||
+    '';
+
+  const assignedHospital = hospitalMap[staffHospitalId] || null;
+  const displayFacilityName =
+    assignedHospital?.name || rawStaffFacilityName || 'Assigned Facility';
+
+  const facilityLabelEl = document.getElementById('staffFacilityName') || document.getElementById('heroFacilityName');
+  if (facilityLabelEl) facilityLabelEl.textContent = displayFacilityName;
+
+  // Helper to check if a record or drive belongs to this staff member's hospital
+  function matchesAssignedFacility(item) {
+    if (!item) return false;
+
+    const itemHospitalId = item.hospital_id || item.facility_id || '';
+    const rawItemFacilityName =
+      item.facility_name ||
+      item.hospital_name ||
+      item.facility ||
+      hospitalMap[itemHospitalId]?.name ||
+      '';
+    const normalizedItemFacility = normalizeFacilityName(rawItemFacilityName);
+
+    if (staffHospitalId && itemHospitalId) {
+      return String(itemHospitalId) === String(staffHospitalId);
+    }
+
+    if (normalizedStaffFacility && normalizedItemFacility) {
+      return (
+        normalizedItemFacility === normalizedStaffFacility ||
+        normalizedItemFacility.includes(normalizedStaffFacility) ||
+        normalizedStaffFacility.includes(normalizedItemFacility)
+      );
+    }
+
+    return false;
+  }
+
+  // Scope records and drives strictly to the staff member's assigned facility
+  const facilityRecords = (recordsRes.data || []).filter(matchesAssignedFacility);
+  const facilityDrives = (drivesRes.data || []).filter(matchesAssignedFacility);
+
+  // 3. Compute real counts from facility-scoped records & drives
+  const pendingRecords = facilityRecords.filter(
     (r) => (r.status || '').trim().toLowerCase() === 'pending'
   );
-  const approvedRecords = allRecords.filter(
+  const approvedRecords = facilityRecords.filter(
     (r) => (r.status || '').trim().toLowerCase() === 'approved'
   );
-  const completedRecords = allRecords.filter(
+  const completedRecords = facilityRecords.filter(
     (r) => (r.status || '').trim().toLowerCase() === 'completed'
   );
 
@@ -78,17 +148,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   const kpiCompletedCount = document.getElementById('kpiCompletedCount');
   const kpiCompletedMl = document.getElementById('kpiCompletedMl');
 
-  if (kpiTotalRecords) kpiTotalRecords.textContent = allRecords.length.toLocaleString();
+  if (kpiTotalRecords) kpiTotalRecords.textContent = facilityRecords.length.toLocaleString();
   if (kpiActiveDrives) {
-    kpiActiveDrives.textContent = `${allDrives.length} active donation drive${allDrives.length === 1 ? '' : 's'}`;
+    kpiActiveDrives.textContent = `${facilityDrives.length} active donation drive${facilityDrives.length === 1 ? '' : 's'}`;
   }
   if (kpiPendingCount) kpiPendingCount.textContent = pendingRecords.length;
   if (kpiApprovedCount) kpiApprovedCount.textContent = approvedRecords.length;
   if (kpiCompletedCount) kpiCompletedCount.textContent = completedRecords.length;
   if (kpiCompletedMl) kpiCompletedMl.textContent = `${totalMl.toLocaleString()} mL processed`;
 
-  // 4. Render Immediate Clinical Verification Table (real pending/approved records)
+  // 4. Render Immediate Clinical Verification Table (facility-scoped pending/approved records)
   let currentQueueFilter = 'all';
+
+  function getRecordBloodType(rec, donor) {
+    return (
+      rec.blood_type ||
+      rec.blood_group ||
+      donor.blood_type ||
+      donor.blood_group ||
+      '—'
+    ).toUpperCase();
+  }
 
   function renderVerificationTable() {
     const tbody = document.getElementById('verificationTableBody');
@@ -97,7 +177,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tabPendingBtn = document.getElementById('tabQueuePending');
     const tabUrgentBtn = document.getElementById('tabQueueUrgent');
 
-    const actionable = allRecords.filter((r) => {
+    const actionable = facilityRecords.filter((r) => {
       const st = (r.status || '').trim().toLowerCase();
       return st === 'pending' || st === 'approved';
     });
@@ -107,7 +187,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const urgentList = actionable.filter((r) => {
       const donor = profileMap[r.donor_id] || {};
-      const bt = (r.blood_type || donor.blood_type || '').toUpperCase();
+      const bt = getRecordBloodType(r, donor);
       return bt === 'O-' || bt === 'AB-';
     });
     if (tabUrgentBtn) tabUrgentBtn.textContent = `Urgent / Rare (${urgentList.length})`;
@@ -115,7 +195,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const rowsToShow = actionable.filter((r) => {
       const st = (r.status || '').trim().toLowerCase();
       const donor = profileMap[r.donor_id] || {};
-      const bt = (r.blood_type || donor.blood_type || '').toUpperCase();
+      const bt = getRecordBloodType(r, donor);
 
       if (currentQueueFilter === 'pending') return st === 'pending';
       if (currentQueueFilter === 'urgent') return bt === 'O-' || bt === 'AB-';
@@ -132,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       tbody.innerHTML = `
         <tr>
           <td colspan="5" style="text-align:center; padding: 28px; color: #64748B;">
-            No active submissions waiting in this queue.
+            No active submissions waiting for ${displayFacilityName}.
           </td>
         </tr>
       `;
@@ -150,9 +230,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           .join('')
           .slice(0, 2)
           .toUpperCase();
-        const bloodType = rec.blood_type || donor.blood_type || '—';
-        const recCode = `#LL-${rec.id.slice(0, 4).toUpperCase()}`;
-        const hospName = hospitalMap[rec.hospital_id]?.name || 'Accredited Facility';
+        const bloodType = getRecordBloodType(rec, donor);
+        const recCode = `#LL-${String(rec.id || '').slice(0, 4).toUpperCase()}`;
+        const hospName =
+          rec.facility_name ||
+          rec.hospital_name ||
+          hospitalMap[rec.hospital_id]?.name ||
+          displayFacilityName;
         const st = (rec.status || 'pending').trim().toLowerCase();
         const isApproved = st === 'approved';
 
@@ -210,7 +294,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // 5. Render Storage Reserves dynamically from completed donation_records
+  // 5. Render Storage Reserves dynamically from facility's completed donation_records
   const reservesContainer = document.getElementById('storageReservesList');
   if (reservesContainer) {
     const groups = [
@@ -224,7 +308,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       .map((g) => {
         const unitCount = completedRecords.filter((r) => {
           const donor = profileMap[r.donor_id] || {};
-          const bt = (r.blood_type || donor.blood_type || '').toUpperCase();
+          const bt = getRecordBloodType(r, donor);
           return bt === g.code;
         }).length;
 
@@ -252,7 +336,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       .join('');
   }
 
-  // 6. Staff Notification Bell Dropdown (from real Supabase counts)
+  // 6. Staff Notification Bell Dropdown (from facility-scoped counts)
   const notifBtn = document.getElementById('notifBtn');
   const notifPanel = document.getElementById('notifPanel');
   const bellDot = document.getElementById('bellDot');
@@ -284,7 +368,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         icon: 'pending_actions',
         color: 'amber',
         title: `${pendingRecords.length} Pending Donor Verification${pendingRecords.length > 1 ? 's' : ''}`,
-        desc: `Latest: ${latestDonor} (#LL-${latest.id.slice(0, 4).toUpperCase()}) awaiting clinical screening.`,
+        desc: `Latest: ${latestDonor} (#LL-${String(latest.id || '').slice(0, 4).toUpperCase()}) awaiting clinical screening.`,
         time: 'Action Required',
         href: '../pending-reviews/index.html',
         unread: true
@@ -306,8 +390,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     notifications.push({
       icon: 'event_available',
       color: 'green',
-      title: `${allDrives.length} Active Donation Drive${allDrives.length === 1 ? '' : 's'}`,
-      desc: 'View scheduled mobile and hospital blood drives.',
+      title: `${facilityDrives.length} Active Donation Drive${facilityDrives.length === 1 ? '' : 's'}`,
+      desc: `Scheduled drives for ${displayFacilityName}.`,
       time: 'Facility Schedule',
       href: '../donation-drives/index.html',
       unread: false
