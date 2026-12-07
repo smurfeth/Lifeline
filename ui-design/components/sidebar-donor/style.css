@@ -33,7 +33,6 @@ html:has(.lifeline-nav-toggle:checked) { overflow: hidden; }
 .lifeline-sb-brandtext { display: flex; flex-direction: column; }
 .lifeline-sb-wordmark { font-family: 'Montserrat', sans-serif; font-weight: 700; color: #fff; }
 .lifeline-sb-wordmark span { color: #E53935; }
-.lifeline-sb-tagline { white-space: nowrap; }
 .lifeline-sb-tagline span { color: #E53935; }
 .lifeline-sb-nav { display: flex; flex-direction: column; gap: 4px; align-self: stretch; }
 .lifeline-sb-link { display: flex; align-items: center; border-radius: 8px; font-size: 14px; line-height: 20px; white-space: nowrap; transition: background .15s, color .15s; }
@@ -114,7 +113,7 @@ div[style*="position: absolute"][style*="backdrop-filter: blur(12px)"] { positio
 .lifeline-drawer-brand-text { font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: 0.5px; line-height: 20px; }
 .lifeline-drawer-brand-text .life { color: #fff; }
 .lifeline-drawer-brand-text .line { color: #E53935; }
-.lifeline-drawer-tagline { margin-top: 2px; font-size: 10px; font-weight: 500; letter-spacing: 0.3px; color: #94A3B8; white-space: nowrap; }
+.lifeline-drawer-tagline { margin-top: 2px; font-size: 10px; font-weight: 500; letter-spacing: 0.3px; color: #94A3B8; }
 .lifeline-drawer-close-btn { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #94A3B8; cursor: pointer; transition: all 150ms ease; }
 .lifeline-drawer-close-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 
