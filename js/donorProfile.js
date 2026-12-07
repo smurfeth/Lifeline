@@ -3,6 +3,11 @@
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 import { getDonorMilestone } from './donorBadge.js';
+import {
+  checkPasswordRules,
+  isPasswordCompliant,
+  wirePasswordRuleFeedback
+} from './passwordRules.js';
 
 const VALID_BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -29,6 +34,73 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.location.href = '../../login/index.html';
     return;
   }
+
+  const passwordModal = document.getElementById('changePasswordModal');
+  const passwordForm = document.getElementById('changePasswordForm');
+  const newPasswordInput = document.getElementById('newPassword');
+  const confirmPasswordInput = document.getElementById('confirmPassword');
+  const updatePasswordButton = document.getElementById('updatePasswordBtn');
+  const refreshPasswordRuleFeedback = wirePasswordRuleFeedback(
+    newPasswordInput,
+    document.getElementById('changePasswordRules')
+  );
+
+  document.getElementById('btnChangePassword')?.addEventListener('click', () => {
+    passwordForm?.reset();
+    refreshPasswordRuleFeedback?.();
+    if (passwordModal) passwordModal.style.display = 'flex';
+    newPasswordInput?.focus();
+  });
+
+  const closePasswordModal = () => {
+    passwordForm?.reset();
+    refreshPasswordRuleFeedback?.();
+    if (passwordModal) passwordModal.style.display = 'none';
+  };
+  document.getElementById('closePasswordModal')?.addEventListener('click', closePasswordModal);
+  document.getElementById('cancelPasswordModal')?.addEventListener('click', closePasswordModal);
+
+  passwordForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = newPasswordInput?.value || '';
+    const confirmation = confirmPasswordInput?.value || '';
+
+    if (!password || !confirmation) {
+      showToast('Enter and confirm your new password.', 'error');
+      return;
+    }
+
+    const rules = checkPasswordRules(password);
+    if (!isPasswordCompliant(password)) {
+      if (!rules.hasMinLength) {
+        showToast('Password must be at least 8 characters long.', 'error');
+      } else if (!rules.hasUppercase) {
+        showToast('Password must include at least 1 uppercase letter (A-Z).', 'error');
+      } else {
+        showToast('Password must include at least 1 number (0-9) and 1 symbol (e.g., !@#$%).', 'error');
+      }
+      return;
+    }
+
+    if (password !== confirmation) {
+      showToast('Passwords do not match.', 'error');
+      return;
+    }
+
+    if (updatePasswordButton) updatePasswordButton.disabled = true;
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+
+      closePasswordModal();
+      showToast('Your password has been updated.', 'success');
+    } catch (error) {
+      console.error('Password update failed:', error);
+      showToast(`Failed to update password: ${error.message || 'Please try again.'}`, 'error');
+    } finally {
+      if (updatePasswordButton) updatePasswordButton.disabled = false;
+    }
+  });
 
   // 2. Fetch profile row & completed donation count in parallel
   const [{ data: profile, error: profileErr }, { data: records }] = await Promise.all([

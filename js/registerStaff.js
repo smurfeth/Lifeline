@@ -2,19 +2,12 @@
 // Clinical Staff Registration (1 Staff Per Hospital + Password Guidelines + Eye Toggle + EmailJS Verification)
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
+import { checkPasswordRules, wirePasswordRuleFeedback } from './passwordRules.js';
 
 const EMAILJS_PUBLIC_KEY = 'FIcsnHNaV5za5PTKt';
 const EMAILJS_SERVICE_ID = 'service_ptlq86i';
 // Replace with your dedicated Staff EmailJS template ID if created
 const EMAILJS_STAFF_TEMPLATE_ID = 'template_4dttrr4';
-
-function checkPasswordRules(pwd) {
-  return {
-    hasMinLength: pwd.length >= 8,
-    hasUppercase: /[A-Z]/.test(pwd),
-    hasNumberAndSymbol: /\d/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)
-  };
-}
 
 function wirePasswordVisibilityToggles() {
   document.querySelectorAll('input[type="password"]').forEach((pwdInput) => {
@@ -74,6 +67,10 @@ function readFileAsDataUrl(file) {
 
 document.addEventListener('DOMContentLoaded', async () => {
   wirePasswordVisibilityToggles();
+  wirePasswordRuleFeedback(
+    document.getElementById('password'),
+    document.getElementById('passwordRules')
+  );
 
   if (window.emailjs) {
     emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
@@ -145,51 +142,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await loadAvailableHospitals();
 
-  // 2. Wire Staff Registration Form Submission & Password Guideline Pills
+  // 2. Wire Staff Registration Form Submission & Password Guidelines
   const form = document.querySelector('form');
   if (!form) return;
 
   const passwordInputs = form.querySelectorAll('input[type="password"]');
-  const primaryPwdInput = passwordInputs[0];
-  const securitySection = primaryPwdInput?.closest('section, .form-section, fieldset, div')?.parentElement;
-  const rulePills = securitySection
-    ? Array.from(securitySection.querySelectorAll('span, div, li')).filter((el) => {
-        const txt = (el.textContent || '').trim().toLowerCase();
-        return (
-          el.children.length === 0 &&
-          (txt.includes('8+ characters') ||
-            txt.includes('1 uppercase letter') ||
-            txt.includes('1 number & symbol'))
-        );
-      })
-    : [];
-
-  primaryPwdInput?.addEventListener('input', () => {
-    const pwd = primaryPwdInput.value || '';
-    const rules = checkPasswordRules(pwd);
-
-    rulePills.forEach((pill) => {
-      const txt = (pill.textContent || '').trim().toLowerCase();
-      let passed = false;
-      if (txt.includes('8+ characters')) passed = rules.hasMinLength;
-      if (txt.includes('1 uppercase letter')) passed = rules.hasUppercase;
-      if (txt.includes('1 number & symbol')) passed = rules.hasNumberAndSymbol;
-
-      if (!pwd) {
-        pill.style.background = '';
-        pill.style.color = '';
-        pill.style.borderColor = '';
-      } else if (passed) {
-        pill.style.background = '#D1FAE5';
-        pill.style.color = '#065F46';
-        pill.style.borderColor = '#6EE7B7';
-      } else {
-        pill.style.background = '#FEE2E2';
-        pill.style.color = '#991B1B';
-        pill.style.borderColor = '#FCA5A5';
-      }
-    });
-  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
