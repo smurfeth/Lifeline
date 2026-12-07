@@ -448,6 +448,43 @@
     </div>
   </div>
 
+  <script>
+    (() => {
+      const menuBtn = document.getElementById('menuBtn');
+      const sidebarClose = document.getElementById('sidebarClose');
+      const overlay = document.getElementById('overlay');
+
+      function setSidebarOpen(open) {
+        document.body.classList.toggle('sidebar-open', open);
+        if (menuBtn) {
+          menuBtn.setAttribute('aria-expanded', String(open));
+        }
+      }
+
+      if (menuBtn) {
+        menuBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const isOpen = document.body.classList.contains('sidebar-open');
+          setSidebarOpen(!isOpen);
+        });
+      }
+
+      if (sidebarClose) {
+        sidebarClose.addEventListener('click', () => setSidebarOpen(false));
+      }
+
+      if (overlay) {
+        overlay.addEventListener('click', () => setSidebarOpen(false));
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.body.classList.contains('sidebar-open')) {
+          setSidebarOpen(false);
+        }
+      });
+    })();
+  </script>
+
   <script src="../../supabaseClient.js"></script>
   <script type="module" src="../../../js/staffDonationDrives.js"></script>
   <script type="module" src="../../../js/facilityAvatar.js"></script>
