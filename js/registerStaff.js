@@ -89,6 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const name = (s.name || s.id || '').toLowerCase();
       return (
         html.includes('available facilities') ||
+        html.includes('loading available facilities') ||
         html.includes('healthcare institution') ||
         name.includes('hospital') ||
         name.includes('facility')
@@ -380,4 +381,3 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 });
-```[cite: 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118]
