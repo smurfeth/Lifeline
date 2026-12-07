@@ -262,11 +262,11 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
   transition: transform .25s ease, visibility .25s;
 }
 .sidebar-top, .sidebar-bottom { padding: 24px; }
-.sidebar-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.sidebar-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
 .sidebar-logo { width: 40px; height: 40px; padding: 2px; background: #fff; border-radius: 50%; object-fit: contain; }
 .sidebar-name { font-family: 'Montserrat', sans-serif; font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: .5px; color: #fff; }
 .sidebar-name span { color: #E53935; }
-.sidebar-tag { font-size: 11px; line-height: 14px; font-weight: 500; color: #F5ECE8; }
+.sidebar-tag { font-size: 11px; line-height: 14px; font-weight: 500; color: #F5ECE8; white-space: nowrap; }
 .sidebar-tag span { color: #E53935; }
 .sidebar-close {
   margin-left: auto;
