@@ -16,17 +16,130 @@
       object-position: center 20%;
     }
 
-    /* ===== 3-Column Interactive Map View (Reference Layout) ===== */
+    /* ===== Drives Near Me Chip, Banner & Distance Badges ===== */
+    .chip-near-me {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-color: #f3c6c6;
+      background: #fff5f5;
+      color: #b91c1c;
+      font-weight: 600;
+    }
+    .chip-near-me .material-symbols-outlined {
+      font-size: 16px;
+    }
+    .chip-near-me.active {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+
+    .near-me-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 14px;
+      padding: 11px 16px;
+      margin-bottom: 18px;
+      font-size: 0.84rem;
+    }
+    .near-me-banner.active {
+      display: flex;
+    }
+    .near-me-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .near-me-banner-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .radius-pill-btn {
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .radius-pill-btn:hover {
+      background: #dbeafe;
+    }
+    .radius-pill-btn.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .near-me-clear-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .near-me-clear-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .area-fallback-select {
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .distance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .drive-empty-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== 3-Column Interactive Map View ===== */
     .drives-map-shell {
       display: none;
-      grid-template-columns: 300px minmax(0, 1fr) 330px;
+      grid-template-columns: 310px minmax(0, 1fr) 335px;
       background: #ffffff;
       border: 1px solid #ece3e3;
       border-radius: 18px;
       overflow: hidden;
       box-shadow: 0 10px 30px rgba(24, 16, 16, 0.06);
       margin-bottom: 24px;
-      min-height: 620px;
+      min-height: 630px;
     }
     .drives-map-shell.active {
       display: grid;
@@ -38,7 +151,7 @@
       flex-direction: column;
       border-right: 1px solid #efe7e7;
       background: #fcfafa;
-      max-height: 650px;
+      max-height: 660px;
     }
     .map-panel-head {
       padding: 16px 18px 12px;
@@ -114,6 +227,7 @@
       line-height: 1.3;
       display: -webkit-box;
       -webkit-line-clamp: 1;
+      line-clamp: 1;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -156,13 +270,13 @@
     /* Center Canvas: Leaflet Map + Legend */
     .map-canvas-wrap {
       position: relative;
-      min-height: 540px;
+      min-height: 550px;
       background: #f1ede8;
     }
     #drivesLeafletMap {
       width: 100%;
       height: 100%;
-      min-height: 620px;
+      min-height: 630px;
       z-index: 1;
     }
     .map-top-controls {
@@ -171,6 +285,8 @@
       right: 14px;
       z-index: 500;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       gap: 8px;
     }
     .map-ctrl-btn {
@@ -186,12 +302,13 @@
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      transition: background 0.15s ease;
+      transition: all 0.15s ease;
     }
-    .map-ctrl-btn:hover {
-      background: #fff5f5;
+    .map-ctrl-btn:hover,
+    .map-ctrl-btn.active {
+      background: #b91c1c;
       border-color: #b91c1c;
-      color: #b91c1c;
+      color: #ffffff;
     }
     .map-ctrl-btn .material-symbols-outlined {
       font-size: 17px;
@@ -237,14 +354,19 @@
       background: #2563eb;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
     }
+    .legend-line {
+      width: 18px;
+      border-top: 2.5px dashed #2563eb;
+      display: inline-block;
+    }
 
     /* Custom Leaflet Markers */
     .lifeline-pin {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       color: #ffffff;
       font-weight: 800;
@@ -277,7 +399,7 @@
       flex-direction: column;
       border-left: 1px solid #efe7e7;
       background: #ffffff;
-      max-height: 650px;
+      max-height: 660px;
       overflow-y: auto;
     }
     .map-detail-body {
@@ -302,11 +424,6 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-    }
-    .map-detail-poster .material-symbols-outlined {
-      font-size: 46px;
-      color: #b91c1c;
-      opacity: 0.55;
     }
     .map-detail-header {
       display: flex;
@@ -384,6 +501,7 @@
       font-weight: 600;
       font-size: 0.84rem;
       text-decoration: none;
+      cursor: pointer;
       transition: all 0.15s ease;
     }
     .btn-outline-map:hover {
@@ -526,12 +644,40 @@
           </div>
         </div>
         <div class="quick">
-          <span class="quick-label">Quick dates:</span>
+          <span class="quick-label">Quick filters:</span>
+          <button class="chip chip-near-me" type="button" id="btnNearMeChip">
+            <span class="material-symbols-outlined">near_me</span> Drives Near Me
+          </button>
           <button class="chip active" type="button" data-date-filter="all">All Upcoming</button>
           <button class="chip" type="button" data-date-filter="today_tomorrow">Today &amp; Tomorrow</button>
           <button class="chip" type="button" data-date-filter="weekend">Upcoming Weekend</button>
         </div>
       </section>
+
+      <!-- ===== Active "Drives Near Me" Status Banner ===== -->
+      <div class="near-me-banner" id="nearMeBanner" role="status">
+        <div class="near-me-banner-info">
+          <span class="material-symbols-outlined">my_location</span>
+          <span id="nearMeStatusText">Drives Near Me Active: Showing only drives within 5 km of you.</span>
+        </div>
+        <div class="near-me-banner-controls">
+          <select class="area-fallback-select" id="manualAreaSelect" aria-label="Select your Cebu area" title="Change reference location">
+            <option value="gps">Using Live GPS</option>
+            <option value="10.3765,123.9576">Consolacion</option>
+            <option value="10.3321,123.9357">Mandaue City</option>
+            <option value="10.3137,123.8923">Cebu City (Fuente / Osmeña)</option>
+            <option value="10.3304,123.9061">Cebu City (IT Park / Lahug)</option>
+            <option value="10.3385,123.9118">Cebu City (Banilad / Talamban)</option>
+            <option value="10.3103,123.9494">Lapu-Lapu City</option>
+            <option value="10.2447,123.8494">Talisay City</option>
+          </select>
+          <button type="button" class="radius-pill-btn" data-radius="3">3 km</button>
+          <button type="button" class="radius-pill-btn active" data-radius="5">5 km</button>
+          <button type="button" class="radius-pill-btn" data-radius="10">10 km</button>
+          <button type="button" class="radius-pill-btn" data-radius="15">15 km</button>
+          <button type="button" class="near-me-clear-btn" id="btnClearNearMe">Show All</button>
+        </div>
+      </div>
 
       <!-- ===== List View ===== -->
       <section class="drives" id="drivesList" style="margin-bottom: 24px;" aria-live="polite">
@@ -547,7 +693,7 @@
               <h2>Drive Locations</h2>
               <span class="map-panel-count" id="mapSidebarCount">0 drives</span>
             </div>
-            <p class="map-panel-sub">Select a drive or map pin to inspect</p>
+            <p class="map-panel-sub" id="mapPanelSubtitle">Select a drive or map pin to inspect</p>
           </div>
           <div class="map-drive-list" id="mapDriveList">
             <p class="map-empty-state">Loading locations...</p>
@@ -557,10 +703,13 @@
         <!-- Center Column: Interactive Map -->
         <div class="map-canvas-wrap">
           <div class="map-top-controls">
-            <button type="button" class="map-ctrl-btn" id="btnLocateDonor" title="Show my current location">
+            <button type="button" class="map-ctrl-btn" id="btnMapNearMe" title="Show strictly drives near my location">
+              <span class="material-symbols-outlined">near_me</span> Drives Near Me
+            </button>
+            <button type="button" class="map-ctrl-btn" id="btnLocateDonor" title="Center on my current location">
               <span class="material-symbols-outlined">my_location</span> My Location
             </button>
-            <button type="button" class="map-ctrl-btn" id="btnFitDrives" title="Zoom to fit all drives">
+            <button type="button" class="map-ctrl-btn" id="btnFitDrives" title="Zoom to fit visible drives">
               <span class="material-symbols-outlined">fit_screen</span> Fit All
             </button>
           </div>
@@ -569,12 +718,13 @@
             <span class="legend-item"><span class="legend-dot active-pin"></span> Selected / Ongoing</span>
             <span class="legend-item"><span class="legend-dot upcoming-pin"></span> Upcoming Drive</span>
             <span class="legend-item"><span class="legend-dot user-pin"></span> Your Location</span>
+            <span class="legend-item"><span class="legend-line"></span> Distance Line</span>
           </div>
         </div>
 
         <!-- Right Column: Selected Drive Inspector -->
         <aside class="map-sidebar-right" id="mapDriveInspector">
-          <div class="map-empty-state">Select a donation drive on the map to view details and book an appointment.</div>
+          <div class="map-empty-state">Select a donation drive on the map to view details and book a slot.</div>
         </aside>
       </section>
 
@@ -618,6 +768,7 @@
     document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
 
+    // ===== Groupmate Donor Profile Photo Sync =====
     let activeDonorAvatarSrc = null;
     let isApplyingAvatar = false;
 
@@ -687,7 +838,6 @@
       isApplyingAvatar = false;
     }
 
-    // Guard avatar images against later scripts overwriting them with an old/fallback src
     const avatarObserver = new MutationObserver((mutations) => {
       if (isApplyingAvatar || !activeDonorAvatarSrc) return;
       for (const m of mutations) {
@@ -702,6 +852,7 @@
       }
     });
 
+    // ===== App & Map State =====
     let allPublishedDrives = [];
     let currentFilteredDrives = [];
     let donorBloodType = 'O+';
@@ -710,33 +861,55 @@
     let currentDateFilter = 'all';
     let currentViewMode = 'list';
 
-    // Map state
+    // Strict "Drives Near Me" state
+    let nearMeActive = false;
+    let nearMeRadiusKm = 5;
+    let userCoords = null;
+    let userLocationLabel = 'Your Location';
+
+    // Leaflet state
     let leafletMap = null;
     let markersLayer = null;
+    let routeLineLayer = null;
+    let radiusCircleLayer = null;
     let userLocationMarker = null;
-    let userCoords = null;
     let selectedMapDriveKey = null;
     const resolvedCoordsCache = new Map();
 
-    // Known Cebu hospitals, campuses, and landmarks for instant pin placement
+    // Verified Metro Cebu Hospitals, Campuses, Malls & Municipalities
     const CEBU_LANDMARKS = [
-      { keywords: ['cebu doctors', 'cdu', 'osmena blvd'], lat: 10.3137, lng: 123.8923 },
-      { keywords: ['chong hua', 'fuente'], lat: 10.3112, lng: 123.8916 },
+      { keywords: ['cebu doctors', 'cduh', 'osmena blvd', 'osmeña blvd'], lat: 10.3137, lng: 123.8923 },
+      { keywords: ['chong hua hospital mandaue', 'chong hua mandaue'], lat: 10.3257, lng: 123.9293 },
+      { keywords: ['chong hua', 'fuente osmena', 'fuente osmeña'], lat: 10.3112, lng: 123.8916 },
       { keywords: ['vicente sotto', 'vsmmc', 'b. rodriguez'], lat: 10.3075, lng: 123.8919 },
       { keywords: ['perpetual succour', 'gorordo'], lat: 10.3196, lng: 123.9016 },
       { keywords: ['ucmed', 'university of cebu medical'], lat: 10.3264, lng: 123.9301 },
-      { keywords: ['university of cebu', 'sanciangko', 'banilad'], lat: 10.2966, lng: 123.8975 },
-      { keywords: ['university of san carlos', 'usc', 'talamban'], lat: 10.3522, lng: 123.9132 },
-      { keywords: ['up cebu', 'lahug'], lat: 10.3223, lng: 123.8981 },
+      { keywords: ['mendero', 'pitogo consolacion'], lat: 10.3762, lng: 123.9598 },
+      { keywords: ['eversley', 'jagobiao'], lat: 10.3547, lng: 123.9479 },
+      { keywords: ['mactan doctors', 'basak lapu'], lat: 10.2921, lng: 123.9634 },
+      { keywords: ['allegiant', 'arc hospital', 'agus'], lat: 10.2817, lng: 123.9781 },
+      { keywords: ['cebu south medical', 'talisay district'], lat: 10.2541, lng: 123.8375 },
+      { keywords: ['university of cebu banilad', 'uc banilad'], lat: 10.3385, lng: 123.9118 },
+      { keywords: ['university of cebu', 'uc main', 'sanciangko'], lat: 10.2966, lng: 123.8975 },
+      { keywords: ['university of san carlos talamban', 'usc talamban', 'usc tc'], lat: 10.3522, lng: 123.9132 },
+      { keywords: ['university of san carlos', 'usc main', 'p. del rosario'], lat: 10.3002, lng: 123.8979 },
+      { keywords: ['up cebu', 'university of the philippines cebu', 'lahug'], lat: 10.3223, lng: 123.8981 },
       { keywords: ['cit-u', 'cebu institute of technology', 'n. bacalso'], lat: 10.2945, lng: 123.8813 },
+      { keywords: ['sm city consolacion', 'sm consolacion'], lat: 10.3771, lng: 123.9579 },
       { keywords: ['ayala center cebu', 'cebu business park'], lat: 10.3173, lng: 123.9056 },
       { keywords: ['sm city cebu', 'mabolo'], lat: 10.3119, lng: 123.9182 },
       { keywords: ['sm seaside', 'srp'], lat: 10.2818, lng: 123.8806 },
-      { keywords: ['it park', 'apaz'], lat: 10.3304, lng: 123.9061 },
-      { keywords: ['mandaue'], lat: 10.3321, lng: 123.9357 },
-      { keywords: ['lapu-lapu', 'mactan'], lat: 10.3103, lng: 123.9494 },
+      { keywords: ['it park', 'as fortuna'], lat: 10.3304, lng: 123.9061 },
       { keywords: ['consolacion'], lat: 10.3765, lng: 123.9576 },
-      { keywords: ['talisay'], lat: 10.2447, lng: 123.8494 }
+      { keywords: ['liloan'], lat: 10.4008, lng: 123.9994 },
+      { keywords: ['compostela'], lat: 10.4573, lng: 124.0119 },
+      { keywords: ['danao'], lat: 10.5218, lng: 124.0273 },
+      { keywords: ['mandaue'], lat: 10.3321, lng: 123.9357 },
+      { keywords: ['lapu-lapu', 'lapulapu', 'mactan'], lat: 10.3103, lng: 123.9494 },
+      { keywords: ['cordova'], lat: 10.2524, lng: 123.9491 },
+      { keywords: ['talisay'], lat: 10.2447, lng: 123.8494 },
+      { keywords: ['minglanilla'], lat: 10.2452, lng: 123.7963 },
+      { keywords: ['city of naga', 'naga cebu'], lat: 10.2086, lng: 123.7580 }
     ];
 
     function escapeDriveValue(value) {
@@ -794,6 +967,139 @@
       return `${h}:${mStr} ${ampm}`;
     }
 
+    // ===== Haversine Distance Calculation (in kilometers) =====
+    function calculateDistanceKm(coordA, coordB) {
+      if (!coordA || !coordB) return null;
+      const toRad = deg => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(coordB.lat - coordA.lat);
+      const dLng = toRad(coordB.lng - coordA.lng);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(coordA.lat)) * Math.cos(toRad(coordB.lat)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function formatDistanceLabel(km) {
+      if (!Number.isFinite(km)) return '';
+      if (km < 1) return `${Math.round(km * 1000)} m away`;
+      return `${km.toFixed(1)} km away`;
+    }
+
+    function estimateDriveMinutes(km) {
+      if (!Number.isFinite(km)) return null;
+      return Math.max(2, Math.round((km / 24) * 60));
+    }
+
+    // ===== Accurate Coordinate Resolution =====
+    function parseCoordsFromUrl(url) {
+      if (!url) return null;
+      const text = String(url);
+
+      const dataMatch = text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      if (dataMatch) {
+        const lat = parseFloat(dataMatch[1]);
+        const lng = parseFloat(dataMatch[2]);
+        if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+      }
+
+      const pairMatch = text.match(/(?:@|[?&](?:q|ll|query)=)(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (pairMatch) {
+        const lat = parseFloat(pairMatch[1]);
+        const lng = parseFloat(pairMatch[2]);
+        if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+      }
+
+      const genericMatch = text.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (genericMatch) {
+        const lat = parseFloat(genericMatch[1]);
+        const lng = parseFloat(genericMatch[2]);
+        if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+      }
+      return null;
+    }
+
+    async function resolveDriveCoordinates(drive, idx = 0) {
+      const key = getDriveKey(drive, idx);
+      if (resolvedCoordsCache.has(key)) return resolvedCoordsCache.get(key);
+
+      // 1. Direct DB lat/lng columns
+      const latNum = Number(drive.lat ?? drive.latitude);
+      const lngNum = Number(drive.lng ?? drive.longitude);
+      if (Number.isFinite(latNum) && Number.isFinite(lngNum) && latNum !== 0 && lngNum !== 0) {
+        const coords = { lat: latNum, lng: lngNum };
+        resolvedCoordsCache.set(key, coords);
+        return coords;
+      }
+
+      // 2. Extract exact coordinates from map_url
+      const fromUrl = parseCoordsFromUrl(drive.map_url);
+      if (fromUrl) {
+        resolvedCoordsCache.set(key, fromUrl);
+        return fromUrl;
+      }
+
+      // Tiny ~15m offset only so two drives at the exact same hospital don't cover each other
+      const angle = (idx * 137.5) * (Math.PI / 180);
+      const jitter = idx === 0 ? 0 : 0.00015;
+      const offsetLat = Math.sin(angle) * jitter;
+      const offsetLng = Math.cos(angle) * jitter;
+
+      // 3. Match verified Metro Cebu landmarks, hospitals, malls & municipalities
+      const text = [
+        drive.venue,
+        drive.venue_details,
+        drive.address,
+        drive.location,
+        drive.facility_name,
+        drive.host_name,
+        drive.facility
+      ].filter(Boolean).join(' ').toLowerCase();
+
+      for (const lm of CEBU_LANDMARKS) {
+        if (lm.keywords.some(kw => text.includes(kw))) {
+          const coords = { lat: lm.lat + offsetLat, lng: lm.lng + offsetLng };
+          resolvedCoordsCache.set(key, coords);
+          return coords;
+        }
+      }
+
+      // 4. OpenStreetMap Nominatim lookup strictly bounded to Cebu Province
+      const query = [drive.venue, drive.address, drive.facility_name, 'Cebu, Philippines']
+        .filter(Boolean).join(', ');
+      const storageKey = `lifeline_cebu_geo_v3_${query.toLowerCase()}`;
+      try {
+        const cached = localStorage.getItem(storageKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          const coords = { lat: parsed.lat + offsetLat, lng: parsed.lng + offsetLng };
+          resolvedCoordsCache.set(key, coords);
+          return coords;
+        }
+        const nominatimUrl =
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ph` +
+          `&viewbox=123.55,10.85,124.10,9.90&bounded=1&q=${encodeURIComponent(query)}`;
+        const res = await fetch(nominatimUrl);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data[0]) {
+            const base = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+            localStorage.setItem(storageKey, JSON.stringify(base));
+            const coords = { lat: base.lat + offsetLat, lng: base.lng + offsetLng };
+            resolvedCoordsCache.set(key, coords);
+            return coords;
+          }
+        }
+      } catch (_) {}
+
+      // 5. Fallback to Cebu City center
+      const fallback = { lat: 10.3157 + offsetLat, lng: 123.8854 + offsetLng };
+      resolvedCoordsCache.set(key, fallback);
+      return fallback;
+    }
+
     function buildDriveSummary(drive) {
       const title = drive.title || drive.name || 'Community Blood Drive';
       const host = drive.facility_name || drive.host_name || drive.facility || '';
@@ -846,7 +1152,8 @@
 
       return {
         title, host, venue, address, location, dateValue, time, status,
-        bloodTypes, capacity, remaining, hasCapacity, reservedPercent, imageUrl, applyHref
+        bloodTypes, capacity, remaining, hasCapacity, reservedPercent, imageUrl, applyHref,
+        distanceKm: drive._distanceKm ?? null
       };
     }
 
@@ -883,6 +1190,10 @@
           <button class="drive-description-toggle" type="button" aria-expanded="false" hidden>See more...</button>
         </div>`;
 
+      const distanceBadge = Number.isFinite(info.distanceKm)
+        ? `<span class="badge blue-soft">${escapeDriveValue(formatDistanceLabel(info.distanceKm))}</span>`
+        : '';
+
       return `
         <article class="drive">
           <div class="drive-img${info.imageUrl ? '' : ' drive-img-placeholder'}">
@@ -890,6 +1201,7 @@
             <div class="shade"></div>
             <div class="badges">
               <span class="badge dist">${escapeDriveValue(info.status)}</span>
+              ${distanceBadge}
               ${info.bloodTypes ? `<span class="badge blue-soft">${escapeDriveValue(info.bloodTypes)}</span>` : ''}
             </div>
             <div class="img-foot">
@@ -942,14 +1254,107 @@
       document.querySelectorAll('.drive-description-wrap').forEach(updateDescriptionOverflow);
     });
 
-    function applyDriveFilters() {
+    // ===== Request Donor GPS or Manual Area Fallback =====
+    function requestDonorPosition(forceRefresh = false) {
+      return new Promise((resolve, reject) => {
+        if (userCoords && !forceRefresh) {
+          resolve(userCoords);
+          return;
+        }
+        if (!navigator.geolocation) {
+          reject(new Error('Geolocation not supported'));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            userLocationLabel = 'Your Location (GPS)';
+            const areaSelect = document.getElementById('manualAreaSelect');
+            if (areaSelect) areaSelect.value = 'gps';
+            updateUserMarkerOnMap(false);
+            resolve(userCoords);
+          },
+          (err) => reject(err),
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+        );
+      });
+    }
+
+    function updateUserMarkerOnMap(panToUser = false) {
+      if (!leafletMap || !userCoords) return;
+      if (userLocationMarker) userLocationMarker.remove();
+      const userIcon = L.divIcon({
+        className: '',
+        html: '<div class="lifeline-user-pin" title="Your Location"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+      userLocationMarker = L.marker([userCoords.lat, userCoords.lng], { icon: userIcon, zIndexOffset: 1000 })
+        .bindTooltip(userLocationLabel, { direction: 'top', permanent: true, offset: [0, -10] })
+        .addTo(leafletMap);
+      if (panToUser) {
+        leafletMap.flyTo([userCoords.lat, userCoords.lng], 14, { duration: 0.7 });
+      }
+    }
+
+    function syncNearMeUI() {
+      const chip = document.getElementById('btnNearMeChip');
+      const mapBtn = document.getElementById('btnMapNearMe');
+      const banner = document.getElementById('nearMeBanner');
+      const statusText = document.getElementById('nearMeStatusText');
+
+      chip?.classList.toggle('active', nearMeActive);
+      mapBtn?.classList.toggle('active', nearMeActive);
+      banner?.classList.toggle('active', nearMeActive);
+
+      document.querySelectorAll('.radius-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.radius) === nearMeRadiusKm);
+      });
+
+      if (nearMeActive && statusText) {
+        statusText.textContent = `Drives Near Me: Showing ONLY drives within ${nearMeRadiusKm} km of ${userLocationLabel}.`;
+      }
+    }
+
+    async function toggleNearMe(enable, customRadiusKm = null) {
+      if (!enable) {
+        nearMeActive = false;
+        syncNearMeUI();
+        await applyDriveFilters();
+        return;
+      }
+
+      if (customRadiusKm !== null) {
+        nearMeRadiusKm = Number(customRadiusKm);
+      }
+
+      try {
+        await requestDonorPosition(false);
+        nearMeActive = true;
+        syncNearMeUI();
+        await applyDriveFilters();
+      } catch (_) {
+        // Fallback to Consolacion / Cebu area selector if desktop browser blocks GPS
+        if (!userCoords) {
+          userCoords = { lat: 10.3765, lng: 123.9576 };
+          userLocationLabel = 'Consolacion (Select your area →)';
+          const areaSelect = document.getElementById('manualAreaSelect');
+          if (areaSelect) areaSelect.value = '10.3765,123.9576';
+        }
+        nearMeActive = true;
+        syncNearMeUI();
+        await applyDriveFilters();
+      }
+    }
+
+    async function applyDriveFilters() {
       const container = document.getElementById('drivesList');
       const driveCount = document.getElementById('liveDrivesCount');
       const todayKey = getLocalDateOffsetKey(0);
       const tomorrowKey = getLocalDateOffsetKey(1);
 
       const q = currentSearchQuery.trim().toLowerCase();
-      const filtered = allPublishedDrives.filter(drive => {
+      let candidates = allPublishedDrives.filter(drive => {
         if (q) {
           const haystack = [
             drive.title,
@@ -992,20 +1397,61 @@
         return true;
       });
 
-      currentFilteredDrives = filtered;
-      driveCount.textContent = String(filtered.length);
+      // Resolve coordinates and calculate distances whenever userCoords is known or Near Me is active
+      let nearestOutOfRangeKm = null;
+      if (userCoords || nearMeActive) {
+        const enriched = await Promise.all(
+          candidates.map(async (drive, idx) => {
+            const coords = await resolveDriveCoordinates(drive, idx);
+            const distKm = userCoords ? calculateDistanceKm(userCoords, coords) : null;
+            return { ...drive, _coords: coords, _distanceKm: distKm };
+          })
+        );
 
-      if (filtered.length === 0) {
-        container.innerHTML = allPublishedDrives.length === 0
-          ? '<p class="drive-state">No approved donation drives are available right now. Please check back soon.</p>'
-          : '<p class="drive-state">No donation drives match your current search or filters.</p>';
+        if (nearMeActive && userCoords) {
+          // STRICT FILTER: Keep ONLY drives within nearMeRadiusKm
+          const strictlyNearby = enriched.filter(
+            d => Number.isFinite(d._distanceKm) && d._distanceKm <= nearMeRadiusKm
+          );
+          if (strictlyNearby.length === 0 && enriched.length > 0) {
+            const sortedAll = [...enriched].sort((a, b) => a._distanceKm - b._distanceKm);
+            nearestOutOfRangeKm = sortedAll[0]._distanceKm;
+          }
+          candidates = strictlyNearby.sort((a, b) => a._distanceKm - b._distanceKm);
+        } else {
+          candidates = enriched.sort((a, b) => (a._distanceKm ?? 9999) - (b._distanceKm ?? 9999));
+        }
+      }
+
+      currentFilteredDrives = candidates;
+      driveCount.textContent = String(candidates.length);
+
+      if (candidates.length === 0) {
+        if (nearMeActive) {
+          const nearestMsg = Number.isFinite(nearestOutOfRangeKm)
+            ? ` The nearest available drive is <strong>${nearestOutOfRangeKm.toFixed(1)} km</strong> away.`
+            : '';
+          container.innerHTML = `
+            <div class="drive-state">
+              <p>No donation drives found within <strong>${nearMeRadiusKm} km</strong> of ${escapeDriveValue(userLocationLabel)}.${nearestMsg}</p>
+              <div class="drive-empty-actions">
+                <button type="button" class="btn btn-primary" onclick="toggleNearMe(true, 15)">Expand Radius to 15 km</button>
+                <button type="button" class="btn-outline-map" onclick="toggleNearMe(false)">Show All Drives</button>
+              </div>
+            </div>
+          `;
+        } else {
+          container.innerHTML = allPublishedDrives.length === 0
+            ? '<p class="drive-state">No approved donation drives are available right now. Please check back soon.</p>'
+            : '<p class="drive-state">No donation drives match your current search or filters.</p>';
+        }
       } else {
-        container.innerHTML = filtered.map(renderDriveCard).join('');
+        container.innerHTML = candidates.map(renderDriveCard).join('');
         setupDescriptionToggles(container);
       }
 
       if (currentViewMode === 'map') {
-        renderMapView(currentFilteredDrives);
+        await renderMapView(currentFilteredDrives);
       }
     }
 
@@ -1016,7 +1462,7 @@
       if (leafletMap) return leafletMap;
       if (typeof L === 'undefined') return null;
 
-      leafletMap = L.map('drivesLeafletMap', { zoomControl: true }).setView([10.3157, 123.8854], 13);
+      leafletMap = L.map('drivesLeafletMap', { zoomControl: true }).setView([10.3157, 123.8854], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
@@ -1025,49 +1471,11 @@
       return leafletMap;
     }
 
-    function resolveDriveCoordinates(drive, idx) {
-      const key = getDriveKey(drive, idx);
-      if (resolvedCoordsCache.has(key)) return resolvedCoordsCache.get(key);
-
-      const latNum = Number(drive.lat || drive.latitude);
-      const lngNum = Number(drive.lng || drive.longitude);
-      if (Number.isFinite(latNum) && Number.isFinite(lngNum) && latNum !== 0 && lngNum !== 0) {
-        const coords = { lat: latNum, lng: lngNum };
-        resolvedCoordsCache.set(key, coords);
-        return coords;
-      }
-
-      const text = [drive.venue, drive.venue_details, drive.address, drive.location, drive.facility_name, drive.facility, drive.title]
-        .filter(Boolean).join(' ').toLowerCase();
-
-      for (const lm of CEBU_LANDMARKS) {
-        if (lm.keywords.some(kw => text.includes(kw))) {
-          const angle = (idx * 137.5) * (Math.PI / 180);
-          const jitter = idx === 0 ? 0 : 0.0012;
-          const coords = {
-            lat: lm.lat + Math.sin(angle) * jitter,
-            lng: lm.lng + Math.cos(angle) * jitter
-          };
-          resolvedCoordsCache.set(key, coords);
-          return coords;
-        }
-      }
-
-      const angle = (idx * 72) * (Math.PI / 180);
-      const dist = 0.008 + (idx % 4) * 0.004;
-      const coords = {
-        lat: 10.3157 + Math.sin(angle) * dist,
-        lng: 123.8854 + Math.cos(angle) * dist
-      };
-      resolvedCoordsCache.set(key, coords);
-      return coords;
-    }
-
     function renderMapInspector(drive, coords) {
       const inspector = document.getElementById('mapDriveInspector');
       if (!inspector) return;
-      if (!drive) {
-        inspector.innerHTML = '<div class="map-empty-state">Select a donation drive on the map to view details and book a slot.</div>';
+      if (!drive || !coords) {
+        inspector.innerHTML = '<div class="map-empty-state">No nearby donation drive selected. Expand your radius or click "Show All" to view other locations.</div>';
         return;
       }
 
@@ -1078,6 +1486,15 @@
         ? `<img src="${escapeDriveValue(info.imageUrl)}" alt="${escapeDriveValue(info.title)}">`
         : `<img src="../../assets/blood-drop-character.svg" alt="Lifeline Mascot" style="width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(183,19,26,0.18));">`;
 
+      const estMins = estimateDriveMinutes(info.distanceKm);
+      const distanceRow = Number.isFinite(info.distanceKm)
+        ? `<li><span class="material-symbols-outlined">directions_car</span><span><strong>Distance:</strong> ${escapeDriveValue(formatDistanceLabel(info.distanceKm))} (~${estMins} min drive)</span></li>`
+        : '';
+
+      const directionsUrl = userCoords
+        ? `https://www.google.com/maps/dir/?api=1&origin=${userCoords.lat},${userCoords.lng}&destination=${coords.lat},${coords.lng}`
+        : `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`;
+
       inspector.innerHTML = `
         <div class="map-detail-body">
           <div class="map-detail-poster">
@@ -1086,12 +1503,13 @@
           <div class="map-detail-header">
             <div>
               <h3>${escapeDriveValue(info.title)}</h3>
-              <div class="map-detail-coords">${coords ? `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}` : ''}</div>
+              <div class="map-detail-coords">${coords.lat.toFixed(4)}° N, ${coords.lng.toFixed(4)}° E</div>
             </div>
             <span class="map-status-pill ${statusCls}">${escapeDriveValue(info.status)}</span>
           </div>
           ${info.host ? `<div class="map-item-host">Host: ${escapeDriveValue(info.host)}</div>` : ''}
           <ul class="map-detail-list">
+            ${distanceRow}
             <li><span class="material-symbols-outlined">calendar_today</span><span>${escapeDriveValue(formatDriveDate(info.dateValue))}${info.time ? ` &bull; ${escapeDriveValue(info.time)}` : ''}</span></li>
             ${info.location ? `<li><span class="material-symbols-outlined">location_on</span><span>${escapeDriveValue(info.location)}</span></li>` : ''}
             <li><span class="material-symbols-outlined">water_drop</span><span>Eligible Blood Types: <b>${escapeDriveValue(info.bloodTypes || 'All')}</b></span></li>
@@ -1102,6 +1520,9 @@
             <a class="btn btn-primary" href="${escapeDriveValue(info.applyHref)}">
               <span class="material-symbols-outlined">event_available</span> Book Slot
             </a>
+            <a class="btn-outline-map" href="${escapeDriveValue(directionsUrl)}" target="_blank" rel="noopener noreferrer">
+              <span class="material-symbols-outlined" style="font-size:17px;">directions</span> Get Directions
+            </a>
           </div>
         </div>
       `;
@@ -1110,27 +1531,81 @@
     async function renderMapView(drives) {
       const listEl = document.getElementById('mapDriveList');
       const countEl = document.getElementById('mapSidebarCount');
+      const subEl = document.getElementById('mapPanelSubtitle');
       const list = Array.isArray(drives) ? drives : [];
 
       if (countEl) countEl.textContent = `${list.length} drive${list.length === 1 ? '' : 's'}`;
+      if (subEl) {
+        subEl.textContent = nearMeActive
+          ? `Strictly within ${nearMeRadiusKm} km of you`
+          : 'Select a drive or map pin to inspect';
+      }
+
+      const map = ensureLeafletMap();
+      if (!map || !markersLayer) return;
+      markersLayer.clearLayers();
+
+      if (routeLineLayer) {
+        routeLineLayer.remove();
+        routeLineLayer = null;
+      }
+      if (radiusCircleLayer) {
+        radiusCircleLayer.remove();
+        radiusCircleLayer = null;
+      }
+
+      if (userCoords) {
+        updateUserMarkerOnMap(false);
+        if (nearMeActive) {
+          radiusCircleLayer = L.circle([userCoords.lat, userCoords.lng], {
+            radius: nearMeRadiusKm * 1000,
+            color: '#2563eb',
+            weight: 1.5,
+            fillColor: '#3b82f6',
+            fillOpacity: 0.08
+          }).addTo(map);
+        }
+      }
 
       if (list.length === 0) {
-        if (listEl) listEl.innerHTML = '<p class="map-empty-state">No available donation drives to display on the map.</p>';
+        if (listEl) {
+          listEl.innerHTML = nearMeActive
+            ? `<div class="map-empty-state">
+                <p>No drives within <strong>${nearMeRadiusKm} km</strong> of your location.</p>
+                <div class="drive-empty-actions">
+                  <button type="button" class="radius-pill-btn" onclick="toggleNearMe(true, 15)">Expand to 15 km</button>
+                  <button type="button" class="near-me-clear-btn" onclick="toggleNearMe(false)">Show All</button>
+                </div>
+              </div>`
+            : '<p class="map-empty-state">No available donation drives to display on the map.</p>';
+        }
         renderMapInspector(null, null);
-        if (markersLayer) markersLayer.clearLayers();
+        if (userCoords && radiusCircleLayer) {
+          map.fitBounds(radiusCircleLayer.getBounds(), { padding: [30, 30] });
+        }
         return;
       }
 
-      if (!selectedMapDriveKey || !list.some((d, i) => getDriveKey(d, i) === selectedMapDriveKey)) {
-        selectedMapDriveKey = getDriveKey(list[0], 0);
+      const entries = await Promise.all(
+        list.map(async (drive, idx) => ({
+          drive,
+          key: getDriveKey(drive, idx),
+          coords: drive._coords || await resolveDriveCoordinates(drive, idx)
+        }))
+      );
+
+      if (!selectedMapDriveKey || !entries.some(e => e.key === selectedMapDriveKey)) {
+        selectedMapDriveKey = entries[0].key;
       }
 
       if (listEl) {
-        listEl.innerHTML = list.map((drive, idx) => {
-          const key = getDriveKey(drive, idx);
+        listEl.innerHTML = entries.map(({ drive, key }) => {
           const info = buildDriveSummary(drive);
           const isSelected = key === selectedMapDriveKey;
           const statusCls = info.status.toLowerCase() === 'ongoing' ? 'ongoing' : 'published';
+          const distBadge = Number.isFinite(info.distanceKm)
+            ? `<span class="distance-pill">${escapeDriveValue(formatDistanceLabel(info.distanceKm))}</span>`
+            : '';
           return `
             <button type="button" class="map-drive-item ${isSelected ? 'selected' : ''}" data-drive-key="${escapeDriveValue(key)}">
               <div class="map-item-top">
@@ -1138,6 +1613,7 @@
                 <span class="map-status-pill ${statusCls}">${escapeDriveValue(info.status)}</span>
               </div>
               ${info.host ? `<div class="map-item-host">${escapeDriveValue(info.host)}</div>` : ''}
+              ${distBadge ? `<div style="margin:4px 0;">${distBadge}</div>` : ''}
               <div class="map-item-meta"><span class="material-symbols-outlined">calendar_today</span><span>${escapeDriveValue(formatDriveDate(info.dateValue))}</span></div>
               ${info.location ? `<div class="map-item-meta"><span class="material-symbols-outlined">location_on</span><span>${escapeDriveValue(info.location)}</span></div>` : ''}
             </button>
@@ -1152,17 +1628,13 @@
         });
       }
 
-      const map = ensureLeafletMap();
-      if (!map || !markersLayer) return;
-      markersLayer.clearLayers();
-
       const bounds = [];
+      if (userCoords) bounds.push([userCoords.lat, userCoords.lng]);
+
       let selectedDriveObj = null;
       let selectedCoordsObj = null;
 
-      list.forEach((drive, idx) => {
-        const key = getDriveKey(drive, idx);
-        const coords = resolveDriveCoordinates(drive, idx);
+      entries.forEach(({ drive, key, coords }) => {
         const info = buildDriveSummary(drive);
         const isSelected = key === selectedMapDriveKey;
         const isOngoing = info.status.toLowerCase() === 'ongoing';
@@ -1176,12 +1648,13 @@
         const pinIcon = L.divIcon({
           className: '',
           html: `<div class="lifeline-pin ${pinClass}" title="${escapeDriveValue(info.title)}"><img src="../../assets/blood-drop-character.svg" alt="" style="width:22px;height:22px;object-fit:contain;"></div>`,
-          iconSize: [34, 34],
-          iconAnchor: [17, 17]
+          iconSize: [36, 36],
+          iconAnchor: [18, 18]
         });
 
+        const distTip = Number.isFinite(info.distanceKm) ? ` (${formatDistanceLabel(info.distanceKm)})` : '';
         const marker = L.marker([coords.lat, coords.lng], { icon: pinIcon })
-          .bindTooltip(info.title, { direction: 'top', offset: [0, -14] })
+          .bindTooltip(`${info.title}${distTip}`, { direction: 'top', offset: [0, -14] })
           .addTo(markersLayer);
 
         marker.on('click', () => {
@@ -1192,12 +1665,19 @@
         bounds.push([coords.lat, coords.lng]);
       });
 
-      renderMapInspector(selectedDriveObj || list[0], selectedCoordsObj);
+      renderMapInspector(selectedDriveObj || entries[0].drive, selectedCoordsObj || entries[0].coords);
 
-      if (selectedCoordsObj) {
-        map.panTo([selectedCoordsObj.lat, selectedCoordsObj.lng], { animate: true });
-      } else if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+      if (userCoords && selectedCoordsObj) {
+        routeLineLayer = L.polyline(
+          [[userCoords.lat, userCoords.lng], [selectedCoordsObj.lat, selectedCoordsObj.lng]],
+          { color: '#2563eb', weight: 3, dashArray: '8, 8', opacity: 0.85 }
+        ).addTo(map);
+      }
+
+      if (bounds.length === 1) {
+        map.setView(bounds[0], 14);
+      } else if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 });
       }
     }
 
@@ -1219,7 +1699,7 @@
             return dateA.localeCompare(dateB);
           });
 
-        applyDriveFilters();
+        await applyDriveFilters();
       } catch (error) {
         console.error('Unable to load donation drives:', error);
         driveCount.textContent = '—';
@@ -1275,6 +1755,46 @@
       });
     });
 
+    // "Drives Near Me" Controls (List Chip, Map Button, Radius Pills, Manual Area Selector)
+    document.getElementById('btnNearMeChip')?.addEventListener('click', () => {
+      toggleNearMe(!nearMeActive);
+    });
+
+    document.getElementById('btnMapNearMe')?.addEventListener('click', () => {
+      toggleNearMe(!nearMeActive);
+    });
+
+    document.querySelectorAll('.radius-pill-btn[data-radius]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toggleNearMe(true, Number(btn.dataset.radius));
+      });
+    });
+
+    document.getElementById('btnClearNearMe')?.addEventListener('click', () => {
+      toggleNearMe(false);
+    });
+
+    document.getElementById('manualAreaSelect')?.addEventListener('change', async (e) => {
+      const val = e.target.value;
+      if (val === 'gps') {
+        try {
+          await requestDonorPosition(true);
+          syncNearMeUI();
+          await applyDriveFilters();
+        } catch (_) {
+          alert('Browser GPS access is blocked. Select your Cebu municipality from the dropdown instead.');
+        }
+        return;
+      }
+      const [lat, lng] = val.split(',').map(Number);
+      const label = e.target.options[e.target.selectedIndex]?.text || 'Selected Area';
+      userCoords = { lat, lng };
+      userLocationLabel = label;
+      updateUserMarkerOnMap(true);
+      syncNearMeUI();
+      await applyDriveFilters();
+    });
+
     // List / Map View Switcher
     document.querySelectorAll('.toggle-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -1288,7 +1808,6 @@
         currentViewMode = btn.dataset.view || 'list';
         const listSection = document.getElementById('drivesList');
         const mapSection = document.getElementById('drivesMapView');
-
         const filterControls = document.querySelectorAll('.card.filters .field-search, .card.filters .selects, .card.filters .quick');
 
         if (currentViewMode === 'map') {
@@ -1296,10 +1815,12 @@
           listSection.style.display = 'none';
           mapSection.classList.add('active');
           ensureLeafletMap();
-          setTimeout(() => {
+          setTimeout(async () => {
             leafletMap?.invalidateSize();
-            renderMapView(allPublishedDrives);
-            showUserLocationOnMap(false);
+            await renderMapView(currentFilteredDrives);
+            if (!userCoords) {
+              requestDonorPosition(false).then(() => applyDriveFilters()).catch(() => {});
+            }
           }, 80);
         } else {
           filterControls.forEach(el => { el.style.display = ''; });
@@ -1309,59 +1830,20 @@
       });
     });
 
-    function placeUserPin(lat, lng, label, panToUser) {
-      const map = ensureLeafletMap();
-      if (!map) return;
-      userCoords = { lat, lng };
-      if (userLocationMarker) userLocationMarker.remove();
-      const userIcon = L.divIcon({
-        className: '',
-        html: '<div class="lifeline-user-pin" title="Your Location"></div>',
-        iconSize: [18, 18],
-        iconAnchor: [9, 9]
-      });
-      userLocationMarker = L.marker([lat, lng], { icon: userIcon, zIndexOffset: 1000 })
-        .bindTooltip(label, { direction: 'top', permanent: true, offset: [0, -10] })
-        .addTo(map);
-      if (panToUser) {
-        map.flyTo([lat, lng], 14, { duration: 0.7 });
-      }
-    }
-
-    function showUserLocationOnMap(panToUser = true) {
-      if (!navigator.geolocation) {
-        if (panToUser) alert('Geolocation is not supported by your browser.');
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          placeUserPin(pos.coords.latitude, pos.coords.longitude, 'Your Location', panToUser);
-        },
-        () => {
-          placeUserPin(10.3157, 123.8854, 'Your Area (Cebu City)', panToUser);
-          if (panToUser) {
-            alert('Browser location access was blocked. Showing Cebu City center instead — allow location access in your browser for exact GPS.');
-          }
-        },
-        { enableHighAccuracy: true, timeout: 6000 }
-      );
-    }
-
     // Map Controls: Locate Donor & Fit All Pins
-    document.getElementById('btnLocateDonor')?.addEventListener('click', () => {
-      showUserLocationOnMap(true);
+    document.getElementById('btnLocateDonor')?.addEventListener('click', async () => {
+      try {
+        await requestDonorPosition(true);
+        syncNearMeUI();
+        await applyDriveFilters();
+        updateUserMarkerOnMap(true);
+      } catch (_) {
+        alert('Browser GPS access was blocked. You can choose your Cebu area from the Drives Near Me bar instead.');
+      }
     });
 
-    document.getElementById('btnFitDrives')?.addEventListener('click', () => {
-      const list = allPublishedDrives;
-      renderMapView(list);
-      if (leafletMap && list.length > 0) {
-        const bounds = list.map((d, i) => {
-          const c = resolveDriveCoordinates(d, i);
-          return [c.lat, c.lng];
-        });
-        leafletMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
-      }
+    document.getElementById('btnFitDrives')?.addEventListener('click', async () => {
+      await renderMapView(currentFilteredDrives);
     });
   </script>
 </body>
