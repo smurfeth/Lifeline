@@ -1,6 +1,7 @@
 // js/donationHistory.js — Live Donor History, Filters & Cancel Submission
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
+import { openDonationCertificate } from './donationCertificate.js';
 
 function escapeHtml(value) {
   return String(value === null || value === undefined ? '' : value)
@@ -324,6 +325,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                   <span class="lbl-hide">Hide Details</span>
                 </label>
                 ${
+                  isCompleted
+                    ? `<button class="btn btn-sm btn-light" type="button" data-certificate-id="${escapeHtml(rec.id)}">
+                         <span class="material-symbols-outlined">workspace_premium</span>View Certificate
+                       </button>`
+                    : ''
+                }
+                ${
                   isPending
                     ? `<label class="btn btn-sm btn-light danger ask-btn" for="a-${rec.id}">
                          <span class="material-symbols-outlined">block</span>Cancel Submission
@@ -358,6 +366,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         `;
       })
       .join('');
+
+    logsContainer.querySelectorAll('[data-certificate-id]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const record = allRecords.find((item) => String(item.id) === button.dataset.certificateId);
+        if (!record) {
+          showToast('Could not find this donation record.', 'error');
+          return;
+        }
+
+        try {
+          openDonationCertificate(
+            record,
+            { full_name: fullName, blood_type: donorBloodType },
+            hospitalMap[record.hospital_id]?.name || record.hospital_name || ''
+          );
+        } catch (error) {
+          showToast(error.message || 'Could not open the donation certificate.', 'error');
+        }
+      });
+    });
 
     // Wire "Yes, cancel submission" buttons
     logsContainer.querySelectorAll('.confirm-cancel-btn').forEach((btn) => {

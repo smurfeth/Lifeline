@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
+import { openDonationCertificate } from './donationCertificate.js';
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&': '&amp;',
@@ -152,7 +153,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         : status === 'completed' ? '450 mL' : '—';
       const action = status === 'pending' || status === 'approved'
         ? `<a class="btn btn-primary btn-sm" href="../pending-reviews/index.html?id=${encodeURIComponent(record.id)}">Review &amp; Verify</a>`
-        : '—';
+        : status === 'completed'
+          ? `<button class="btn btn-light btn-sm" type="button" data-certificate-id="${escapeHtml(record.id)}"><span class="material-symbols-outlined">workspace_premium</span>View Certificate</button>`
+          : '—';
 
       return `
         <tr class="${record.id === completedRecordId ? 'hl' : ''}" data-record-id="${escapeHtml(record.id)}">
@@ -167,6 +170,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         </tr>
       `;
     }).join('');
+
+    recordsBody.querySelectorAll('[data-certificate-id]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const record = records.find((item) => String(item.id) === button.dataset.certificateId);
+        if (!record) {
+          showToast('Could not find this donation record.', 'error');
+          return;
+        }
+
+        try {
+          const donor = profilesById[record.donor_id] || {};
+          const facility = hospitalsById[record.hospital_id]?.name || record.location || '';
+          openDonationCertificate(record, donor, facility);
+        } catch (error) {
+          showToast(error.message || 'Could not open the donation certificate.', 'error');
+        }
+      });
+    });
 
     if (completedRecordId) {
       const completedRow = [...recordsBody.querySelectorAll('[data-record-id]')]

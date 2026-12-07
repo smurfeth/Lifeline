@@ -142,6 +142,18 @@ div.toggle { cursor: default; }
 .profile-photo-controls > small { font-size: 12px; color: var(--muted); }
 .profile-photo-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .profile-photo-actions label { cursor: pointer; }
+.password-rules { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.password-rules li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #64748B;
+  font-size: 11px;
+  line-height: 16px;
+  transition: background .2s ease, color .2s ease;
+}
+.password-rules li.valid { background: #D1FAE5; color: #065F46; }
+.password-rules li.invalid { background: #FEE2E2; color: #991B1B; }
 
 .donor-milestone-card {
   display: flex;

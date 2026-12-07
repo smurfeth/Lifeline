@@ -363,6 +363,14 @@ img { max-width: 100%; display: block; }
   display: inline-block;
   color: #059669;
 }
+.rules li.invalid {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+.rules li.invalid .rule-icon {
+  display: inline-block;
+  color: #B91C1C;
+}
 
 /* Alert messages */
 .auth-alert-message {

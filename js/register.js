@@ -1,6 +1,7 @@
 // js/register.js — Voluntary Donor Registration + Password Guidelines + Eye Toggle + EmailJS Verification
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
+import { checkPasswordRules, wirePasswordRuleFeedback } from './passwordRules.js';
 
 const EMAILJS_PUBLIC_KEY = 'FIcsnHNaV5za5PTKt';
 const EMAILJS_SERVICE_ID = 'service_ptlq86i';
@@ -8,14 +9,6 @@ const EMAILJS_TEMPLATE_ID = 'template_4dttrr4';
 
 if (window.emailjs) {
   emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-}
-
-function checkPasswordRules(pwd) {
-  return {
-    hasMinLength: pwd.length >= 8,
-    hasUppercase: /[A-Z]/.test(pwd),
-    hasNumberAndSymbol: /\d/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)
-  };
 }
 
 function wirePasswordVisibilityToggles() {
@@ -80,47 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!form) return;
 
-  // Live visual feedback for the 3 password requirement pills
   const passwordInput = document.getElementById('password');
-  const securitySection = passwordInput?.closest('section, .form-section, fieldset, div')?.parentElement;
-  const rulePills = securitySection
-    ? Array.from(securitySection.querySelectorAll('span, div, li')).filter((el) => {
-        const txt = el.textContent.trim().toLowerCase();
-        return (
-          el.children.length === 0 &&
-          (txt.includes('8+ characters') ||
-            txt.includes('1 uppercase letter') ||
-            txt.includes('1 number & symbol'))
-        );
-      })
-    : [];
-
-  passwordInput?.addEventListener('input', () => {
-    const pwd = passwordInput.value || '';
-    const rules = checkPasswordRules(pwd);
-
-    rulePills.forEach((pill) => {
-      const txt = pill.textContent.trim().toLowerCase();
-      let passed = false;
-      if (txt.includes('8+ characters')) passed = rules.hasMinLength;
-      if (txt.includes('1 uppercase letter')) passed = rules.hasUppercase;
-      if (txt.includes('1 number & symbol')) passed = rules.hasNumberAndSymbol;
-
-      if (!pwd) {
-        pill.style.background = '';
-        pill.style.color = '';
-        pill.style.borderColor = '';
-      } else if (passed) {
-        pill.style.background = '#D1FAE5';
-        pill.style.color = '#065F46';
-        pill.style.borderColor = '#6EE7B7';
-      } else {
-        pill.style.background = '#FEE2E2';
-        pill.style.color = '#991B1B';
-        pill.style.borderColor = '#FCA5A5';
-      }
-    });
-  });
+  wirePasswordRuleFeedback(passwordInput, document.getElementById('passwordRules'));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
