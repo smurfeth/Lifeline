@@ -292,7 +292,6 @@ h2 { font-size: 18px; line-height: 28px; font-weight: 700; color: var(--slate); 
   .mission { flex-direction: column; text-align: center; }
 }
 
-
 /* ===== Notification Panel ===== */
 .notif-panel {
   position: absolute; top: calc(var(--topbar-h) - 4px); right: 60px;
