@@ -125,6 +125,13 @@ function getDonorBadgeInfo(count) {
 }
 
 /**
+ * Helper to read donation date from `preferred_date` first, with fallbacks
+ */
+function getDonationDateValue(record) {
+  return record?.preferred_date || record?.scheduled_date || record?.donation_date || record?.created_at || null;
+}
+
+/**
  * Get full donor profile directly from Supabase database
  */
 async function getDonorProfile() {
@@ -149,17 +156,19 @@ async function getDonorProfile() {
 
   if (token && user.id) {
     try {
-      const dRes = await fetch(`${SUPABASE_URL}/rest/v1/donation_records?donor_id=eq.${user.id}&order=scheduled_date.desc`, {
+      const dRes = await fetch(`${SUPABASE_URL}/rest/v1/donation_records?donor_id=eq.${user.id}&order=preferred_date.desc`, {
         headers: getHeaders(token)
       });
       if (dRes.ok) {
         const dbRecords = await dRes.json();
         if (Array.isArray(dbRecords)) {
           // Prefer authoritative Supabase records and merge any unsynced local records for this user
-          const seen = new Set(dbRecords.map(r => r.record_code || r.id));
-          const unsyncedLocal = allDonations.filter(d => !seen.has(d.record_code || d.id));
+          const seen = new Set(dbRecords.map(r => r.id || r.record_code));
+          const unsyncedLocal = allDonations.filter(d => !seen.has(d.id || d.record_code));
           allDonations = [...dbRecords, ...unsyncedLocal];
         }
+      } else {
+        console.warn('Could not fetch donation records from Supabase:', dRes.status, await dRes.text());
       }
     } catch (e) {
       console.warn('Could not fetch donation records from Supabase:', e);
@@ -167,7 +176,7 @@ async function getDonorProfile() {
   }
 
   // Filter completed donations (done donating) and pending reviews
-  const completedDonations = allDonations.filter(d => 
+  const completedDonations = allDonations.filter(d =>
     d.status && (d.status.toLowerCase() === 'completed' || d.status.toLowerCase() === 'done')
   );
   const pendingDonations = allDonations.filter(d =>
@@ -177,8 +186,9 @@ async function getDonorProfile() {
   const totalDonationsCount = completedDonations.length;
   const pendingDonationsCount = pendingDonations.length;
   const totalMl = completedDonations.reduce((sum, d) => {
-    if (d.blood_collected_ml !== undefined && d.blood_collected_ml !== null) {
-      return sum + (Number(d.blood_collected_ml) || 0);
+    const ml = d.volume_ml ?? d.blood_collected_ml;
+    if (ml !== undefined && ml !== null) {
+      return sum + (Number(ml) || 0);
     }
     const match = (d.notes || '').match(/Collected:\s*(\d+)\s*mL/i);
     return sum + (match ? parseInt(match[1], 10) : 450);
@@ -194,15 +204,15 @@ async function getDonorProfile() {
 
   if (completedDonations.length > 0) {
     // Sort latest completed donation date first
-    completedDonations.sort((a, b) => {
-      const dateA = new Date(a.scheduled_date || a.donation_date || a.created_at);
-      const dateB = new Date(b.scheduled_date || b.donation_date || b.created_at);
+    const sortedCompleted = [...completedDonations].sort((a, b) => {
+      const dateA = new Date(getDonationDateValue(a) || 0);
+      const dateB = new Date(getDonationDateValue(b) || 0);
       return dateB - dateA;
     });
 
-    const latest = completedDonations[0];
-    const latestDate = new Date(latest.scheduled_date || latest.donation_date || latest.created_at || new Date());
-    
+    const latest = sortedCompleted[0];
+    const latestDate = new Date(getDonationDateValue(latest) || new Date());
+
     // Add 56 days to the latest donation date
     const targetDate = new Date(latestDate.getTime() + DONATION_INTERVAL_DAYS * 24 * 60 * 60 * 1000);
     const today = new Date();
@@ -406,46 +416,61 @@ async function populateDonorUI() {
 }
 
 /**
- * Submit a new donation appointment / record
+ * Submit a new donation appointment / record to public.donation_records
  */
 async function submitDonationRecord(record) {
   const token = localStorage.getItem('lifeline_token');
   const user = getCurrentUser();
-  const recordCode = 'LL-' + Math.floor(1000 + Math.random() * 9000);
+  const preferredDate = record.preferredDate || record.scheduledDate || new Date().toISOString().split('T')[0];
 
-  const payload = {
-    record_code: recordCode,
+  const dbPayload = {
     donor_id: user?.id,
     blood_type: record.bloodType || 'O+',
-    facility_name: record.facilityName || 'St. Jude Regional Blood Bank',
-    scheduled_date: record.scheduledDate || new Date().toISOString().split('T')[0],
+    preferred_date: preferredDate,
     slot_time: record.slotTime || '10:00 AM',
-    notes: record.notes || '',
-    status: 'Pending Review'
+    notes: record.notes || null,
+    status: 'pending'
   };
+  if (record.hospitalId || record.hospital_id) {
+    dbPayload.hospital_id = record.hospitalId || record.hospital_id;
+  }
+  if (record.driveId || record.drive_id) {
+    dbPayload.drive_id = record.driveId || record.drive_id;
+  }
+  if (record.volumeMl !== undefined && record.volumeMl !== null) {
+    dbPayload.volume_ml = Number(record.volumeMl);
+  }
 
-  // Try inserting into Supabase donation_records
   if (token) {
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/donation_records`, {
         method: 'POST',
-        headers: getHeaders(token),
-        body: JSON.stringify(payload)
+        headers: Object.assign({}, getHeaders(token), { 'Prefer': 'return=representation' }),
+        body: JSON.stringify(dbPayload)
       });
+      const data = await res.json();
       if (res.ok) {
-        return { data: payload, error: null };
+        const inserted = Array.isArray(data) ? data[0] : data;
+        return { data: inserted, error: null };
       }
+      console.warn('Supabase donation_records insert rejected:', res.status, data);
     } catch (err) {
       console.warn('Supabase donation_records insert error:', err);
     }
   }
 
-  // Also save locally so history updates immediately
+  // Fallback local record if offline or unauthenticated
+  const localRecord = Object.assign({
+    id: 'local-' + Date.now(),
+    facility_name: record.facilityName || 'Partner Blood Bank',
+    created_at: new Date().toISOString()
+  }, dbPayload);
+
   const existing = JSON.parse(localStorage.getItem('lifeline_donations') || '[]');
-  existing.unshift(payload);
+  existing.unshift(localRecord);
   localStorage.setItem('lifeline_donations', JSON.stringify(existing));
 
-  return { data: payload, error: null };
+  return { data: localRecord, error: null };
 }
 
 /**
@@ -551,7 +576,6 @@ async function populateStaffUI() {
   return { fullName, roleTitle, facility };
 }
 
-
 /**
  * Universal Notification Bell initializer for Donor, Staff, and Admin pages.
  * Automatically activates on any page with .icon-btn.bell that doesn't already have #notifPanel or [data-feed].
@@ -651,7 +675,7 @@ async function initUniversalNotifications() {
       }
       items.push({ icon: 'favorite', color: 'green', title: 'Pre-donation reminder', desc: 'Drink extra water, eat iron-rich meals, and bring a valid photo ID.', time: 'Health Tip', unread: false });
     } else if (portal === 'staff') {
-      const reviews = JSON.parse(localStorage.getItem('lifeline_staff_reviews') || '[]').filter(r => r.status === 'Pending Review');
+      const reviews = JSON.parse(localStorage.getItem('lifeline_staff_reviews') || '[]').filter(r => r.status && r.status.toLowerCase().includes('pending'));
       const apps = JSON.parse(localStorage.getItem('lifeline_drive_applications') || '[]').filter(a => a.status === 'Pending');
       items.push({ icon: 'pending_actions', color: 'amber', title: `${reviews.length} Pending Donor Review${reviews.length === 1 ? '' : 's'}`, desc: 'Donor intake submissions awaiting clinical screening and volume logging.', time: 'Review Queue', href: '../pending-reviews/index.html', unread: reviews.length > 0 });
       items.push({ icon: 'event_available', color: 'blue', title: `${apps.length} Pending Drive Application${apps.length === 1 ? '' : 's'}`, desc: 'Review and approve donor applications for published drives.', time: 'Donation Drives', href: '../donation-drives/index.html', unread: apps.length > 0 });
@@ -837,11 +861,12 @@ async function getAdminDashboardOverview() {
   const activities = [];
 
   records.forEach(r => {
+    const shortId = r.id ? String(r.id).slice(0, 8) : 'Submission';
     activities.push({
       icon: 'bloodtype',
-      title: `Donation Record ${r.record_code || 'Submission'} (${r.blood_type || 'Blood'})`,
-      detail: `${r.facility_name || 'Partner Blood Bank'} • Status: ${r.status || 'Pending'}`,
-      badge: r.status || 'Pending',
+      title: `Donation Record #${shortId} (${r.blood_type || 'Blood'})`,
+      detail: `Preferred Date: ${r.preferred_date || 'N/A'} • Status: ${r.status || 'pending'}`,
+      badge: r.status || 'pending',
       created_at: r.created_at
     });
   });
