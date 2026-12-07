@@ -11,6 +11,11 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="style.css">
   <style>
+    .user-avatar img {
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
     /* ===== 3-Column Interactive Map View (Reference Layout) ===== */
     .drives-map-shell {
       display: none;
@@ -473,7 +478,7 @@
       <span class="bell-dot" style="display:none"></span>
     </button>
     <a class="user-pill" href="../profile/index.html">
-      <span class="user-avatar"><img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt=""></span>
+      <span class="user-avatar"><img data-donor-avatar data-fallback-src="../../assets/donor-avatar.svg" src="../../assets/donor-avatar.svg" alt="Donor profile photo"></span>
       <span>
         <span class="user-name">Loading...</span>
         <span class="user-type">Blood Type —</span>
@@ -612,6 +617,90 @@
     document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
     document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
+
+    let activeDonorAvatarSrc = null;
+    let isApplyingAvatar = false;
+
+    function resolveAvatarFromSources(profile) {
+      const candidates = [];
+
+      if (profile && typeof profile === 'object') {
+        candidates.push(
+          profile.avatarDataUrl,
+          profile.avatar_data_url,
+          profile.avatar_url,
+          profile.avatarUrl,
+          profile.photo_url,
+          profile.photoUrl,
+          profile.profile_photo,
+          profile.profilePhoto
+        );
+      }
+
+      try {
+        const storedUser = JSON.parse(localStorage.getItem('lifeline_user') || 'null');
+        const meta = storedUser?.user_metadata || {};
+        candidates.push(
+          meta.avatar_data_url,
+          meta.avatarDataUrl,
+          meta.avatar_url,
+          meta.avatarUrl,
+          meta.photo_url,
+          meta.photoUrl,
+          meta.profile_photo,
+          meta.profilePhoto,
+          storedUser?.avatar_data_url,
+          storedUser?.avatar_url
+        );
+      } catch (_) {}
+
+      return candidates.find(val => typeof val === 'string' && val.trim() !== '')?.trim() || null;
+    }
+
+    function syncDonorProfilePhoto(profile) {
+      const avatarImgs = document.querySelectorAll('img[data-donor-avatar], .user-avatar img');
+      if (!avatarImgs.length) return;
+
+      const resolved = resolveAvatarFromSources(profile);
+      if (resolved) {
+        activeDonorAvatarSrc = resolved;
+      }
+
+      isApplyingAvatar = true;
+      avatarImgs.forEach((img) => {
+        const fallbackSrc = img.dataset.fallbackSrc || '../../assets/donor-avatar.svg';
+        if (!img.dataset.errorBound) {
+          img.dataset.errorBound = '1';
+          img.addEventListener('error', () => {
+            if (img.src !== fallbackSrc && !img.src.endsWith(fallbackSrc)) {
+              isApplyingAvatar = true;
+              img.src = fallbackSrc;
+              isApplyingAvatar = false;
+            }
+          });
+        }
+        const targetSrc = activeDonorAvatarSrc || fallbackSrc;
+        if (img.src !== targetSrc) {
+          img.src = targetSrc;
+        }
+      });
+      isApplyingAvatar = false;
+    }
+
+    // Guard avatar images against later scripts overwriting them with an old/fallback src
+    const avatarObserver = new MutationObserver((mutations) => {
+      if (isApplyingAvatar || !activeDonorAvatarSrc) return;
+      for (const m of mutations) {
+        if (m.type === 'attributes' && m.attributeName === 'src') {
+          const img = m.target;
+          if (img.matches?.('img[data-donor-avatar], .user-avatar img') && img.src !== activeDonorAvatarSrc) {
+            isApplyingAvatar = true;
+            img.src = activeDonorAvatarSrc;
+            isApplyingAvatar = false;
+          }
+        }
+      }
+    });
 
     let allPublishedDrives = [];
     let currentFilteredDrives = [];
@@ -953,7 +1042,6 @@
 
       for (const lm of CEBU_LANDMARKS) {
         if (lm.keywords.some(kw => text.includes(kw))) {
-          // Slight deterministic offset so overlapping pins at same landmark stay clickable
           const angle = (idx * 137.5) * (Math.PI / 180);
           const jitter = idx === 0 ? 0 : 0.0012;
           const coords = {
@@ -965,7 +1053,6 @@
         }
       }
 
-      // Deterministic spread around Cebu City center for unmatched venues
       const angle = (idx * 72) * (Math.PI / 180);
       const dist = 0.008 + (idx % 4) * 0.004;
       const coords = {
@@ -1141,6 +1228,12 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      document.querySelectorAll('img[data-donor-avatar], .user-avatar img').forEach((img) => {
+        avatarObserver.observe(img, { attributes: true, attributeFilter: ['src'] });
+      });
+
+      syncDonorProfilePhoto(null);
+
       document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
         e.preventDefault();
         if (typeof signOutUser === 'function') signOutUser();
@@ -1149,6 +1242,7 @@
 
       try {
         const profile = await populateDonorUI();
+        syncDonorProfilePhoto(profile);
         if (profile && profile.bloodType) {
           donorBloodType = profile.bloodType;
           const heroRed = document.getElementById('heroBloodType') || document.querySelector('.hero-text p .red');
@@ -1244,7 +1338,6 @@
           placeUserPin(pos.coords.latitude, pos.coords.longitude, 'Your Location', panToUser);
         },
         () => {
-          // Fallback to Cebu City center if permission is blocked/unavailable
           placeUserPin(10.3157, 123.8854, 'Your Area (Cebu City)', panToUser);
           if (panToUser) {
             alert('Browser location access was blocked. Showing Cebu City center instead — allow location access in your browser for exact GPS.');

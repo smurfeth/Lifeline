@@ -314,6 +314,17 @@
       }[c]));
     }
 
+    function applyDonorAvatar(avatarUrl) {
+      document.querySelectorAll('[data-donor-avatar]').forEach((img) => {
+        const fallbackSrc = img.dataset.fallbackSrc || '../../assets/donor-avatar.svg';
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = fallbackSrc;
+        };
+        img.src = avatarUrl && String(avatarUrl).trim() ? String(avatarUrl).trim() : fallbackSrc;
+      });
+    }
+
     function normalizeMunicipality(raw) {
       return String(raw || '')
         .toLowerCase()
@@ -415,17 +426,28 @@
         .from('profiles')
         .select('*')
         .eq('id', user.id)
-        .single();
+        .maybeSingle();
 
       const fullName = profileRow?.full_name || user.user_metadata?.full_name || user.email.split('@')[0];
       const firstName = fullName.split(' ')[0];
-      const bloodType = profileRow?.blood_type || user.user_metadata?.blood_type || null;
+      const bloodType =
+        profileRow?.blood_group ||
+        profileRow?.blood_type ||
+        user.user_metadata?.blood_group ||
+        user.user_metadata?.blood_type ||
+        null;
+      const avatarUrl =
+        profileRow?.avatar_url ||
+        profileRow?.photo_url ||
+        user.user_metadata?.avatar_url ||
+        '';
       const rawDonorMunicipality = (profileRow?.address || user.user_metadata?.address || '').trim();
       const normalizedDonorMuni = normalizeMunicipality(rawDonorMunicipality);
 
       document.getElementById('nav-donor-name').textContent = fullName;
       document.getElementById('nav-blood-type').textContent = bloodType ? `Blood Type ${bloodType}` : 'Donor';
       document.getElementById('welcome-first-name').textContent = `${firstName}!`;
+      applyDonorAvatar(avatarUrl);
 
       // Blood Category Stat Card
       const compatMap = {

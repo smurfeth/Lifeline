@@ -13,6 +13,17 @@ function escapeHtml(value) {
     })[character]);
 }
 
+function applyDonorAvatar(avatarUrl) {
+  document.querySelectorAll('[data-donor-avatar]').forEach((img) => {
+    const fallbackSrc = img.dataset.fallbackSrc || '../../assets/donor-avatar.svg';
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = fallbackSrc;
+    };
+    img.src = avatarUrl && String(avatarUrl).trim() ? String(avatarUrl).trim() : fallbackSrc;
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Verify active Supabase session
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -21,20 +32,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // 2. Load donor profile for topbar pill & fallback blood type
+  // 2. Load donor profile for topbar pill, avatar & fallback blood type
   const { data: profileRow } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
   const fullName = profileRow?.full_name || user.user_metadata?.full_name || user.email.split('@')[0];
-  const donorBloodType = profileRow?.blood_type || user.user_metadata?.blood_type || '—';
+  const donorBloodType =
+    profileRow?.blood_group ||
+    profileRow?.blood_type ||
+    user.user_metadata?.blood_group ||
+    user.user_metadata?.blood_type ||
+    '—';
+  const avatarUrl = profileRow?.avatar_url || profileRow?.photo_url || user.user_metadata?.avatar_url || '';
 
   const navNameEl = document.getElementById('navDonorName');
   const navTypeEl = document.getElementById('navDonorType');
   if (navNameEl) navNameEl.textContent = fullName;
   if (navTypeEl) navTypeEl.textContent = donorBloodType !== '—' ? `Blood Type ${donorBloodType}` : 'Donor';
+  applyDonorAvatar(avatarUrl);
 
   // 3. Load hospitals map so hospital names resolve cleanly
   const { data: hospitals } = await supabase.from('hospitals').select('*');

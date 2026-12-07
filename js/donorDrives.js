@@ -2,6 +2,17 @@
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
+function applyDonorAvatar(avatarUrl) {
+  document.querySelectorAll('[data-donor-avatar]').forEach((img) => {
+    const fallbackSrc = img.dataset.fallbackSrc || '../../assets/donor-avatar.svg';
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = fallbackSrc;
+    };
+    img.src = avatarUrl && String(avatarUrl).trim() ? String(avatarUrl).trim() : fallbackSrc;
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Verify active donor session
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -10,23 +21,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // 2. Populate Topbar User Pill & Hero Eligibility Status
+  // 2. Populate Topbar User Pill, Avatar & Hero Eligibility Status
   const { data: profile } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
   const fullName = profile?.full_name || user.user_metadata?.full_name || 'Verified Donor';
-  const bloodType = profile?.blood_type || user.user_metadata?.blood_type || '—';
+  const bloodType =
+    profile?.blood_group ||
+    profile?.blood_type ||
+    user.user_metadata?.blood_group ||
+    user.user_metadata?.blood_type ||
+    '—';
+  const avatarUrl = profile?.avatar_url || profile?.photo_url || user.user_metadata?.avatar_url || '';
 
   const userNameEl = document.querySelector('.user-pill .user-name');
   const userTypeEl = document.querySelector('.user-pill .user-type');
   if (userNameEl) userNameEl.textContent = fullName;
-  if (userTypeEl) userTypeEl.textContent = `Blood Type ${bloodType}`;
+  if (userTypeEl) userTypeEl.textContent = bloodType !== '—' ? `Blood Type ${bloodType}` : 'Donor';
+  applyDonorAvatar(avatarUrl);
 
   const heroBloodType = document.querySelector('.hero-text p .red');
-  if (heroBloodType && profile?.blood_type) heroBloodType.textContent = profile.blood_type;
+  if (heroBloodType && bloodType !== '—') heroBloodType.textContent = bloodType;
 
   // 3. Locate the drives container in your HTML
   const drivesContainer =
