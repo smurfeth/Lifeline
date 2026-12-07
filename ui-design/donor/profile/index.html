@@ -410,6 +410,65 @@
     </div>
   </div>
 
+  <script>
+    (() => {
+      const body = document.body;
+      const menuBtn = document.getElementById('menuBtn');
+      const sidebarClose = document.getElementById('sidebarClose');
+      const overlay = document.getElementById('overlay');
+
+      function setSidebarOpen(open) {
+        body.classList.toggle('sidebar-open', open);
+        if (menuBtn) menuBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      menuBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        setSidebarOpen(!body.classList.contains('sidebar-open'));
+      });
+      sidebarClose?.addEventListener('click', () => setSidebarOpen(false));
+      overlay?.addEventListener('click', () => setSidebarOpen(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setSidebarOpen(false);
+      });
+
+      const editProfileBtn = document.getElementById('editProfileBtn');
+      const editProfileModal = document.getElementById('editProfileModal');
+      const closeProfileModal = document.getElementById('closeProfileModal');
+      const cancelProfileModal = document.getElementById('cancelProfileModal');
+
+      editProfileBtn?.addEventListener('click', () => {
+        if (!editProfileModal) return;
+        const nameInput = document.getElementById('editFullName');
+        const phoneInput = document.getElementById('editPhone');
+        const addressInput = document.getElementById('editAddress');
+        const headerName = document.getElementById('profHeaderName')?.textContent?.trim();
+        const phoneText = document.getElementById('profPhone')?.textContent?.trim();
+        const addressText = document.getElementById('profAddress')?.textContent?.trim();
+
+        if (nameInput && !nameInput.value && headerName && headerName !== 'Loading...') {
+          nameInput.value = headerName;
+        }
+        if (phoneInput && !phoneInput.value && phoneText && phoneText !== 'Loading...' && phoneText !== 'Not provided') {
+          phoneInput.value = phoneText;
+        }
+        if (addressInput && !addressInput.value && addressText && addressText !== 'Loading...' && addressText !== 'Not provided') {
+          addressInput.value = addressText;
+        }
+        editProfileModal.style.display = 'flex';
+      });
+
+      closeProfileModal?.addEventListener('click', () => {
+        if (editProfileModal) editProfileModal.style.display = 'none';
+      });
+      cancelProfileModal?.addEventListener('click', () => {
+        if (editProfileModal) editProfileModal.style.display = 'none';
+      });
+      editProfileModal?.addEventListener('click', (e) => {
+        if (e.target === editProfileModal) editProfileModal.style.display = 'none';
+      });
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/donorProfile.js"></script>
 </body>
