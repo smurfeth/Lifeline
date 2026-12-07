@@ -1,10 +1,11 @@
-// js/registerStaff.js — Clinical Staff Registration (1 Staff Per Hospital + Password Guidelines + Eye Toggle + EmailJS Verification)
+// js/registerStaff.js
+// Clinical Staff Registration (1 Staff Per Hospital + Password Guidelines + Eye Toggle + EmailJS Verification)
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
 const EMAILJS_PUBLIC_KEY = 'FIcsnHNaV5za5PTKt';
 const EMAILJS_SERVICE_ID = 'service_ptlq86i';
-// Replace with your dedicated Staff EmailJS template ID if created, otherwise keeps template_4dttrr4
+// Replace with your dedicated Staff EmailJS template ID if created
 const EMAILJS_STAFF_TEMPLATE_ID = 'template_4dttrr4';
 
 function checkPasswordRules(pwd) {
@@ -23,7 +24,7 @@ function wirePasswordVisibilityToggles() {
     const toggleBtn =
       wrapper.querySelector('button, .toggle-password, .eye-btn, [data-toggle-password]') ||
       Array.from(wrapper.querySelectorAll('span, i, svg')).find((el) => {
-        const txt = el.textContent.trim().toLowerCase();
+        const txt = (el.textContent || '').trim().toLowerCase();
         return (
           txt === 'visibility' ||
           txt === 'visibility_off' ||
@@ -32,7 +33,6 @@ function wirePasswordVisibilityToggles() {
       });
 
     if (!toggleBtn) return;
-
     toggleBtn.style.pointerEvents = 'auto';
     toggleBtn.style.cursor = 'pointer';
 
@@ -44,15 +44,14 @@ function wirePasswordVisibilityToggles() {
       const iconSpan = toggleBtn.classList?.contains('material-symbols-outlined')
         ? toggleBtn
         : toggleBtn.querySelector('.material-symbols-outlined');
-
       if (iconSpan) {
         iconSpan.textContent = isHidden ? 'visibility_off' : 'visibility';
       }
 
-      const faIcon = toggleBtn.tagName === 'I' ? toggleBtn : toggleBtn.querySelector('i');
-      if (faIcon) {
-        faIcon.classList.toggle('fa-eye', !isHidden);
-        faIcon.classList.toggle('fa-eye-slash', isHidden);
+      const iconEl = toggleBtn.tagName === 'I' ? toggleBtn : toggleBtn.querySelector('i');
+      if (iconEl) {
+        iconEl.classList.toggle('fa-eye', !isHidden);
+        iconEl.classList.toggle('fa-eye-slash', isHidden);
       }
 
       toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
@@ -90,6 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const name = (s.name || s.id || '').toLowerCase();
       return (
         html.includes('available facilities') ||
+        html.includes('loading available facilities') ||
         html.includes('healthcare institution') ||
         name.includes('hospital') ||
         name.includes('facility')
@@ -126,7 +126,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     const available = (hospitals || []).filter((h) => !takenSet.has(h.id));
-
     if (available.length === 0) {
       hospitalSelect.innerHTML = `<option value="">All hospitals already have an assigned staff account</option>`;
       hospitalSelect.disabled = true;
@@ -139,9 +138,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       available
         .map(
           (h) =>
-            `<option value="${h.id}" data-hospital-name="${h.name}">${h.name}${
-              h.location ? ` (${h.location})` : ''
-            }</option>`
+            `<option value="${h.id}" data-hospital-name="${h.name}">${h.name}${h.location ? ` (${h.location})` : ''}</option>`
         )
         .join('');
   }
@@ -157,7 +154,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const securitySection = primaryPwdInput?.closest('section, .form-section, fieldset, div')?.parentElement;
   const rulePills = securitySection
     ? Array.from(securitySection.querySelectorAll('span, div, li')).filter((el) => {
-        const txt = el.textContent.trim().toLowerCase();
+        const txt = (el.textContent || '').trim().toLowerCase();
         return (
           el.children.length === 0 &&
           (txt.includes('8+ characters') ||
@@ -172,7 +169,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const rules = checkPasswordRules(pwd);
 
     rulePills.forEach((pill) => {
-      const txt = pill.textContent.trim().toLowerCase();
+      const txt = (pill.textContent || '').trim().toLowerCase();
       let passed = false;
       if (txt.includes('8+ characters')) passed = rules.hasMinLength;
       if (txt.includes('1 uppercase letter')) passed = rules.hasUppercase;
@@ -202,7 +199,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       form.querySelector('input[placeholder*="Maria Clara"], input[name="fullName"]')?.value ||
       ''
     ).trim();
-
     const professionalRole = (document.getElementById('role')?.value || '').trim();
     const facilityCode = (document.getElementById('facilityId')?.value || '').trim();
     const prcNo = (document.getElementById('prcNo')?.value || '').trim();
@@ -210,16 +206,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const docInput = document.getElementById('document');
     const docFile = docInput?.files?.[0] || null;
     const termsChecked = document.getElementById('termsCheckbox')?.checked ?? true;
-
     const email = (
       document.getElementById('email')?.value ||
       form.querySelector('input[type="email"]')?.value ||
       ''
     ).trim();
-
     const password = passwordInputs[0]?.value || '';
     const confirmPassword = passwordInputs[1]?.value ?? password;
-
     const selectedHospitalId = hospitalSelect?.value || '';
     const selectedOption = hospitalSelect?.options[hospitalSelect.selectedIndex];
     const selectedHospitalName =
@@ -321,7 +314,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      // B. Upsert complete staff row into public.profiles with status = 'Pending'
+      // B. Upsert complete staff row into public.profiles with status 'Pending'
       if (authData?.user) {
         const { error: profileError } = await supabase.from('profiles').upsert({
           id: authData.user.id,
@@ -367,7 +360,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             staff_role: professionalRole,
             facility_name: selectedHospitalName,
             prc_number: prcNo,
-            blood_type: `Clinical Staff (${professionalRole}) — ${selectedHospitalName} | PRC #${prcNo}`,
+            blood_type: `Clinical Staff (${professionalRole}) — ${selectedHospitalName} · PRC #${prcNo}`,
             registration_summary: `Thank you for registering as Clinical Staff with Lifeline!\nPosition: ${professionalRole}\nAffiliated Facility: ${selectedHospitalName}\nPRC License No.: ${prcNo}\nStatus: Pending Administrator Credential Review`,
             verification_code: verificationCode
           });
