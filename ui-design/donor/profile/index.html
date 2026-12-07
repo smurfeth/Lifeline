@@ -354,24 +354,29 @@
   </div>
 
   <!-- Change Password Modal -->
-  <div class="modal-overlay" id="changePasswordModal" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
+  <div class="modal-overlay" id="changePasswordModal" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle" style="display:none;position:fixed;inset:0;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
     <div class="modal-card" style="background:#fff;border-radius:16px;max-width:420px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);overflow:hidden;">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #F1F5F9;">
-        <h2 style="font-size:18px;font-weight:700;color:#1E293B;">Change Account Password</h2>
+        <h2 id="changePasswordTitle" style="font-size:18px;font-weight:700;color:#1E293B;">Change Account Password</h2>
         <button type="button" id="closePasswordModal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748B;">&times;</button>
       </div>
       <form id="changePasswordForm" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
         <div>
-          <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">New Password</label>
+          <label for="newPassword" style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">New Password</label>
           <input type="password" id="newPassword" minlength="8" autocomplete="new-password" required style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Confirm New Password</label>
+          <label for="confirmPassword" style="display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:#475569;margin-bottom:6px;">Confirm New Password</label>
           <input type="password" id="confirmPassword" minlength="8" autocomplete="new-password" required style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;box-sizing:border-box;">
         </div>
+        <ul class="password-rules" id="changePasswordRules" aria-label="Password requirements">
+          <li data-password-rule="hasMinLength">8+ characters</li>
+          <li data-password-rule="hasUppercase">1 uppercase letter</li>
+          <li data-password-rule="hasNumberAndSymbol">1 number &amp; symbol</li>
+        </ul>
         <div style="display:flex;justify-content:flex-end;gap:12px;">
           <button type="button" id="cancelPasswordModal" class="btn btn-light">Cancel</button>
-          <button type="submit" class="btn btn-red">Update Password</button>
+          <button type="submit" id="updatePasswordBtn" class="btn btn-red">Update Password</button>
         </div>
       </form>
     </div>

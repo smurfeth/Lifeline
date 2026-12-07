@@ -178,10 +178,10 @@
               <input class="control" type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat password" required>
             </div>
           </div>
-          <ul class="rules">
-            <li>8+ characters</li>
-            <li>1 uppercase letter</li>
-            <li>1 number &amp; symbol</li>
+          <ul class="rules" id="passwordRules" aria-label="Password requirements">
+            <li data-password-rule="hasMinLength">8+ characters</li>
+            <li data-password-rule="hasUppercase">1 uppercase letter</li>
+            <li data-password-rule="hasNumberAndSymbol">1 number &amp; symbol</li>
           </ul>
         </fieldset>
 
