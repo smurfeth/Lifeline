@@ -243,6 +243,7 @@
   </dialog>
 
   <script src="../../supabaseClient.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // Sidebar open / close
     const body = document.body;
@@ -258,19 +259,23 @@
       if (e.key === 'Escape') setSidebar(false);
     });
 
-    // Resolve and enforce the staff member's linked hospital scope
+    // Resolve and enforce the staff member's linked hospital scope + topbar profile name
     (async function () {
+      const nameEl = document.querySelector('.user-pill .user-name');
       const token = localStorage.getItem('lifeline_token');
-      let userId = '', facilityId = '', facilityName = '';
+      let userId = '', facilityId = '', facilityName = '', displayName = '';
       try {
         const user = JSON.parse(localStorage.getItem('lifeline_user') || '{}');
         const meta = user.user_metadata || {};
         userId = user.id || '';
         facilityId = meta.hospital_id || meta.facility_id || '';
         facilityName = meta.facility_name || meta.facility || meta.hospital_name || '';
+        displayName = meta.full_name || meta.name || user.full_name || user.name || user.email || '';
       } catch (e) {}
 
-      if (token && typeof SUPABASE_URL !== 'undefined') {
+      const sbClient = window.supabaseClient || (typeof window.supabase?.from === 'function' ? window.supabase : null);
+
+      if (token && typeof SUPABASE_URL !== 'undefined' && typeof getHeaders === 'function') {
         try {
           if (userId) {
             const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*&id=eq.${encodeURIComponent(userId)}`, {
@@ -281,6 +286,7 @@
               if (prof) {
                 facilityId = prof.hospital_id || prof.facility_id || facilityId;
                 facilityName = prof.facility_name || prof.facility || prof.hospital_name || facilityName;
+                displayName = prof.full_name || prof.name || displayName;
               }
             }
           }
@@ -294,6 +300,28 @@
             }
           }
         } catch (e) {}
+      }
+
+      if (!displayName && sbClient?.auth?.getUser) {
+        try {
+          const { data } = await sbClient.auth.getUser();
+          const authUser = data?.user;
+          if (authUser) {
+            displayName = authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email || '';
+            if (sbClient.from) {
+              const { data: prof } = await sbClient.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+              if (prof) {
+                facilityId = prof.hospital_id || prof.facility_id || facilityId;
+                facilityName = prof.facility_name || prof.facility || prof.hospital_name || facilityName;
+                displayName = prof.full_name || prof.name || displayName;
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (nameEl && (!nameEl.textContent || nameEl.textContent.trim() === 'Loading...')) {
+        nameEl.textContent = displayName || facilityName || 'Clinical Staff';
       }
 
       window.__STAFF_HOSPITAL__ = { id: facilityId, name: facilityName };
@@ -325,7 +353,6 @@
       }
     })();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/facilityAvatar.js"></script>
   <script type="module" src="../../../js/staffDonationRecords.js"></script>
 </body>

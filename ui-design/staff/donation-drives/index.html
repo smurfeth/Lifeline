@@ -448,6 +448,8 @@
     </div>
   </div>
 
+  <script src="../../supabaseClient.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (() => {
       const menuBtn = document.getElementById('menuBtn');
@@ -482,10 +484,38 @@
           setSidebarOpen(false);
         }
       });
+
+      (async () => {
+        const nameEl = document.querySelector('.user-pill .user-name');
+        if (!nameEl) return;
+        let displayName = '';
+        try {
+          const user = JSON.parse(localStorage.getItem('lifeline_user') || '{}');
+          const meta = user.user_metadata || {};
+          displayName = meta.full_name || meta.name || user.full_name || user.name || user.email || '';
+        } catch (e) {}
+
+        const sbClient = window.supabaseClient || (typeof window.supabase?.from === 'function' ? window.supabase : null);
+        if (!displayName && sbClient?.auth?.getUser) {
+          try {
+            const { data } = await sbClient.auth.getUser();
+            const authUser = data?.user;
+            if (authUser) {
+              displayName = authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email || '';
+              if (sbClient.from) {
+                const { data: prof } = await sbClient.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+                if (prof) displayName = prof.full_name || prof.name || displayName;
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (displayName && (!nameEl.textContent || nameEl.textContent.trim() === 'Loading...')) {
+          nameEl.textContent = displayName;
+        }
+      })();
     })();
   </script>
-
-  <script src="../../supabaseClient.js"></script>
   <script type="module" src="../../../js/staffDonationDrives.js"></script>
   <script type="module" src="../../../js/facilityAvatar.js"></script>
 </body>
