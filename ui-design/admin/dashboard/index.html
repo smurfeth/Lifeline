@@ -128,7 +128,6 @@
 
   <script src="../../supabaseClient.js"></script>
   <script>
-    // Sidebar open / close
     const body = document.body;
     const menuBtn = document.getElementById('menuBtn');
 
@@ -183,7 +182,6 @@
         r.status && (r.status.toLowerCase() === 'completed' || r.status.toLowerCase() === 'done')
       );
 
-      // Determine buckets based on timeframe
       const now = new Date();
       let buckets = [];
       if (rangeLabel === 'This Week') {
@@ -212,7 +210,6 @@
           });
         }
       } else {
-        // This Month: 14 daily buckets ending Today
         for (let i = 13; i >= 0; i--) {
           const d = new Date(now);
           d.setDate(now.getDate() - i);
@@ -265,7 +262,6 @@
 
       xAxis.innerHTML = buckets.map(b => `<span class="${b.isToday ? 'today' : ''}">${b.label}</span>`).join('');
 
-      // Overlay smooth SVG trendline matching the uploaded design
       const svgW = 1000;
       const svgH = 200;
       const stepX = svgW / buckets.length;
@@ -324,12 +320,11 @@
         else window.location.href = '../../login/index.html';
       });
 
-      // Query real Supabase tables in parallel
-      const [profiles, donationRecords, dbDrives, dbFacilities] = await Promise.all([
+      const [profiles, donationRecords, dbDrives, dbHospitals] = await Promise.all([
         fetchSupabaseTable('profiles?select=*'),
         fetchSupabaseTable('donation_records?select=*&order=scheduled_date.desc'),
         fetchSupabaseTable('donation_drives?select=*'),
-        fetchSupabaseTable('facilities?select=*')
+        fetchSupabaseTable('hospitals?select=*&order=name.asc')
       ]);
 
       const donors = profiles.filter(p => !p.role || p.role.toLowerCase() === 'donor');
@@ -339,12 +334,11 @@
       const localFacilities = JSON.parse(localStorage.getItem('lifeline_admin_facilities') || '[]');
 
       const allDrives = dbDrives.length > 0 ? dbDrives : localDrives;
-      const allFacilities = dbFacilities.length > 0 ? dbFacilities : localFacilities;
+      const allFacilities = dbHospitals.length > 0 ? dbHospitals : localFacilities;
       const completedRecords = donationRecords.filter(r =>
         r.status && (r.status.toLowerCase() === 'completed' || r.status.toLowerCase() === 'done')
       );
 
-      // 1. Update KPIs from real Supabase counts
       document.getElementById('kpiDonors').textContent = donors.length;
       document.getElementById('kpiFacilities').innerHTML = `${allFacilities.length}<span class="tag red">Accredited</span>`;
       const activeDrivesCount = allDrives.filter(d => (d.status || '').toLowerCase() === 'ongoing').length;
@@ -358,7 +352,6 @@
       document.getElementById('kpiPendingStaff').innerHTML = `${pendingStaffList.length}<span class="tag red">Staff Accounts</span>`;
       document.getElementById('kpiCompletedDonations').innerHTML = `${completedRecords.length}<span class="tag sand">Units</span>`;
 
-      // 2. Render Analytics Chart with smooth SVG trendline
       let activeRange = 'This Month';
       renderAnalyticsChart(donationRecords, activeRange);
       document.querySelectorAll('.chart-card .tabs .tab').forEach(tab => {
@@ -370,7 +363,6 @@
         });
       });
 
-      // 3. Render Recent & Ongoing Donation Drives
       const drivesBody = document.getElementById('adminDashDrivesBody');
       const viewAllLink = document.getElementById('viewAllDrivesLink');
       if (viewAllLink) viewAllLink.textContent = `View All ${allDrives.length} Drives →`;
@@ -394,7 +386,6 @@
         }
       }
 
-      // 4. Render Pending Account Approvals preview
       document.getElementById('dashPendingBadge').textContent = pendingStaffList.length;
       const pendingContainer = document.getElementById('dashPendingList');
       if (pendingStaffList.length === 0) {
@@ -416,7 +407,6 @@
         document.getElementById('dashPendingFoot').textContent = `Showing ${Math.min(3, pendingStaffList.length)} of ${pendingStaffList.length} pending verification`;
       }
 
-      // 5. Render Facility Accreditation Status
       const facContainer = document.getElementById('dashFacilityList');
       document.getElementById('dashFacilityFoot').textContent = `${allFacilities.length} facilities registered`;
       document.getElementById('dashComplianceRate').textContent = allFacilities.length > 0 ? '100% Active' : '—';
@@ -427,7 +417,7 @@
           <div class="aitem">
             <div class="who">
               <span class="item-icon" style="width:36px;height:36px"><span class="material-symbols-outlined">verified</span></span>
-              <div><b>${f.name}</b> <span class="tag green">${f.status || 'Active'}</span><small>${f.license || 'Accredited'} &bull; ${f.city || ''}</small></div>
+              <div><b>${f.name}</b> <span class="tag green">${f.status || 'Active'}</span><small>${f.license || 'DOH-NVBSP Accredited'} &bull; ${f.city || f.location || ''}</small></div>
             </div>
             <a class="btn-xs light" href="../hospitals-blood-banks/index.html">Manage</a>
           </div>`).join('');

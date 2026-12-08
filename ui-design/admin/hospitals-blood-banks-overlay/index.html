@@ -1,197 +1,405 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lifeline UI Design</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add New Facility – Lifeline Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&family=Material+Symbols+Outlined" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../components/sidebar.css">
+  <style>
+    .overlay-backdrop {
+      min-height: 100vh;
+      width: 100%;
+      padding: 24px;
+      background: rgba(38, 50, 56, 0.50);
+      backdrop-filter: blur(2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+    }
+    .overlay-card {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .overlay-head {
+      padding-bottom: 14px;
+      border-bottom: 1px solid #ECEFF1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .overlay-head-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .overlay-icon {
+      width: 40px;
+      height: 40px;
+      background: #FFEBEE;
+      color: #E53935;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .overlay-title {
+      color: #263238;
+      font-size: 18px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      line-height: 22.5px;
+      margin: 0;
+    }
+    .overlay-sub {
+      color: #546E7A;
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      margin: 2px 0 0;
+    }
+    .overlay-close {
+      background: transparent;
+      border: 0;
+      color: #546E7A;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay-close:hover {
+      background: #F5F7F8;
+      color: #263238;
+    }
+    .overlay-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .overlay-label {
+      display: block;
+      color: #263238;
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .overlay-label .req {
+      color: #E53935;
+    }
+    .kind-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .kind-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: #F5F7F8;
+      border-radius: 12px;
+      border: 1px solid #ECEFF1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .kind-option input[type="radio"] {
+      accent-color: #E53935;
+      margin: 0;
+    }
+    .kind-option.selected {
+      background: #FFEBEE;
+      border-color: #E53935;
+      outline: 2px solid rgba(229, 57, 53, 0.25);
+    }
+    .kind-option b {
+      display: block;
+      color: #263238;
+      font-size: 13px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+    }
+    .kind-option small {
+      display: block;
+      color: #546E7A;
+      font-size: 11px;
+      font-family: 'Inter', sans-serif;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .overlay-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #F5F7F8;
+      border: 1px solid #ECEFF1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      color: #263238;
+      box-sizing: border-box;
+    }
+    .overlay-input:focus {
+      outline: none;
+      border-color: #E53935;
+      background: #ffffff;
+    }
+    .overlay-foot {
+      padding-top: 14px;
+      border-top: 1px solid #ECEFF1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn-cancel {
+      padding: 8px 16px;
+      background: #F5F7F8;
+      color: #263238;
+      border: 1px solid #ECEFF1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-save {
+      padding: 8px 16px;
+      background: #E53935;
+      color: #ffffff;
+      border: 0;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .btn-save:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .overlay-status {
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      min-height: 18px;
+      color: #546E7A;
+    }
+    .overlay-status.error {
+      color: #C62828;
+    }
+    .overlay-status.success {
+      color: #2E7D32;
+    }
+  </style>
 </head>
 <body>
-<main class="lifeline-page-shell">
-<div style="width: 1300px; height: 826px; padding: 16px; background: rgba(38, 50, 56, 0.50); backdrop-filter: blur(2px); justify-content: center; align-items: center; display: inline-flex">
-  <div style="width: 512px; height: 736px; max-width: 512px; max-height: 736px; position: relative; background: white; box-shadow: 0px 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden; border-radius: 16px">
-    <div style="width: 464px; padding-bottom: 12px; left: 24px; top: 24px; position: absolute; border-bottom: 1px #ECEFF1 solid; justify-content: space-between; align-items: flex-start; display: inline-flex">
-      <div style="justify-content: flex-start; align-items: center; gap: 12px; display: flex">
-        <div style="width: 40px; height: 40px; background: #FFEBEE; border-radius: 12px; justify-content: center; align-items: center; display: flex">
-          <div style="width: 20px; height: 20px; position: relative; overflow: hidden">
-            <div style="width: 11.67px; height: 15px; left: 4.17px; top: 2.50px; position: absolute; outline: 1.67px #E53935 solid; outline-offset: -0.83px"></div>
-          </div>
-        </div>
-        <div style="flex-direction: column; justify-content: flex-start; align-items: flex-start; display: inline-flex">
-          <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="justify-content: center; display: flex; flex-direction: column; color: #263238; font-size: 18px; font-family: Montserrat; font-weight: 700; line-height: 22.50px; word-wrap: break-word">Add New Facility</div>
-          </div>
-          <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="justify-content: center; display: flex; flex-direction: column; color: #546E7A; font-size: 12px; font-family: Inter; font-weight: 400; line-height: 20px; word-wrap: break-word">ISBT-128 Integrated Clinical Node Registry</div>
-          </div>
-        </div>
-      </div>
-      <div style="padding: 4px; border-radius: 8px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: inline-flex">
-        <div style="width: 20px; height: 20px; position: relative; overflow: hidden">
-          <div style="width: 10px; height: 10px; left: 5px; top: 5px; position: absolute; outline: 1.67px #546E7A solid; outline-offset: -0.83px"></div>
-          <div style="width: 10px; height: 10px; left: 5px; top: 5px; position: absolute; outline: 1.67px #546E7A solid; outline-offset: -0.83px"></div>
-        </div>
-      </div>
-    </div>
-    <div style="width: 464px; height: 615px; left: 24px; top: 96px; position: absolute; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 14px; display: inline-flex">
-      <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 6px; display: flex">
-        <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-          <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column"><span style="color: #263238; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">Facility Classification </span><span style="color: #E53935; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">*</span></div>
-        </div>
-        <div style="align-self: stretch; justify-content: center; align-items: flex-start; gap: 12px; display: inline-flex">
-          <div style="flex: 1 1 0; padding: 12px; background: #FFEBEE; border-radius: 12px; outline: 2px rgba(229, 57, 53, 0.30) solid; outline-offset: -2px; justify-content: flex-start; align-items: center; gap: 10px; display: flex">
-            <div style="width: 16px; height: 16px; border-radius: 9999px; outline: 2px #E53935 solid; outline-offset: -2px; justify-content: center; align-items: center; display: flex">
-              <div style="width: 8px; height: 8px; background: #E53935; border-radius: 9999px"></div>
+  <main class="lifeline-page-shell">
+    <div class="overlay-backdrop" id="facilityOverlayBackdrop">
+      <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+        <div class="overlay-head">
+          <div class="overlay-head-left">
+            <div class="overlay-icon">
+              <span class="material-symbols-outlined">local_hospital</span>
             </div>
-            <div style="flex-direction: column; justify-content: flex-start; align-items: flex-start; display: inline-flex">
-              <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-                <div style="justify-content: center; display: flex; flex-direction: column; color: #263238; font-size: 13px; font-family: Montserrat; font-weight: 700; line-height: 16.25px; word-wrap: break-word">Hospital</div>
-              </div>
-              <div style="align-self: stretch; padding-top: 2px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-                <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-                  <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: #546E7A; font-size: 10.50px; font-family: Inter; font-weight: 400; line-height: 13.13px; word-wrap: break-word">General, apex, or specialized<br/>clinic</div>
-                </div>
-              </div>
+            <div>
+              <h1 class="overlay-title" id="overlayTitle">Add New Facility</h1>
+              <p class="overlay-sub">ISBT-128 Integrated Clinical Node Registry</p>
             </div>
           </div>
-          <div style="flex: 1 1 0; padding-left: 12px; padding-right: 12px; padding-top: 19.56px; padding-bottom: 19.56px; background: #F5F7F8; border-radius: 12px; outline: 1px #ECEFF1 solid; outline-offset: -1px; justify-content: flex-start; align-items: center; gap: 10px; display: flex">
-            <div style="width: 16px; height: 16px; border-radius: 9999px; border: 1px #546067 solid"></div>
-            <div style="flex-direction: column; justify-content: flex-start; align-items: flex-start; display: inline-flex">
-              <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-                <div style="justify-content: center; display: flex; flex-direction: column; color: #263238; font-size: 13px; font-family: Montserrat; font-weight: 700; line-height: 16.25px; word-wrap: break-word">Blood Bank</div>
-              </div>
-              <div style="align-self: stretch; padding-top: 2px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-                <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-                  <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: #546E7A; font-size: 10.50px; font-family: Inter; font-weight: 400; line-height: 13.13px; word-wrap: break-word">Dedicated donor hub / depot</div>
-                </div>
-              </div>
+          <button type="button" class="overlay-close" id="closeOverlayBtn" aria-label="Close">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <form class="overlay-form" id="overlayFacilityForm">
+          <div>
+            <span class="overlay-label">Facility Classification <span class="req">*</span></span>
+            <div class="kind-grid">
+              <label class="kind-option selected" id="optHospital">
+                <input type="radio" name="kind" value="hospital" checked>
+                <span>
+                  <b>Hospital</b>
+                  <small>General, apex, or specialized clinic</small>
+                </span>
+              </label>
+              <label class="kind-option" id="optBloodBank">
+                <input type="radio" name="kind" value="blood_bank">
+                <span>
+                  <b>Blood Bank</b>
+                  <small>Dedicated donor hub / depot</small>
+                </span>
+              </label>
             </div>
           </div>
-        </div>
-      </div>
-      <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; display: flex">
-        <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-          <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column"><span style="color: #263238; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">Institution Official Name </span><span style="color: #E53935; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">*</span></div>
-        </div>
-        <div style="align-self: stretch; padding-left: 14px; padding-right: 14px; padding-top: 10px; padding-bottom: 10px; background: #F5F7F8; overflow: hidden; border-radius: 8px; outline: 1px rgba(0, 0, 0, 0) solid; outline-offset: -1px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-          <div style="align-self: stretch; overflow: hidden; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: rgba(84, 110, 122, 0.60); font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">e.g. St. Jude Regional Blood Bank</div>
+
+          <div>
+            <label class="overlay-label" for="facName">Institution Official Name <span class="req">*</span></label>
+            <input class="overlay-input" type="text" id="facName" name="name" placeholder="e.g. St. Jude Regional Blood Bank" required>
           </div>
-        </div>
-      </div>
-      <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; display: flex">
-        <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-          <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column"><span style="color: #263238; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">DOH / License Accreditation ID </span><span style="color: #E53935; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">*</span></div>
-        </div>
-        <div style="align-self: stretch; position: relative; justify-content: flex-start; align-items: center; display: inline-flex">
-          <div style="flex: 1 1 0; padding-top: 10px; padding-bottom: 10px; padding-left: 36px; padding-right: 14px; background: #F5F7F8; overflow: hidden; border-radius: 8px; outline: 1px rgba(0, 0, 0, 0) solid; outline-offset: -1px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: inline-flex">
-            <div style="align-self: stretch; overflow: hidden; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-              <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: rgba(84, 110, 122, 0.60); font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">e.g. DOH-BB-CEB-00063</div>
+
+          <div>
+            <label class="overlay-label" for="facLicense">DOH / License Accreditation ID <span class="req">*</span></label>
+            <input class="overlay-input" type="text" id="facLicense" name="license" placeholder="e.g. DOH-BB-CEB-00063" required>
+          </div>
+
+          <div class="field-row">
+            <div>
+              <label class="overlay-label" for="facStreet">Street Address <span class="req">*</span></label>
+              <input class="overlay-input" type="text" id="facStreet" name="street" placeholder="Gov. Cuenco Ave" required>
+            </div>
+            <div>
+              <label class="overlay-label" for="facCity">City &amp; Postal Code <span class="req">*</span></label>
+              <input class="overlay-input" type="text" id="facCity" name="city" placeholder="Cebu City, 6000" required>
             </div>
           </div>
-          <div style="width: 16px; height: 16px; left: 12px; top: 11px; position: absolute; overflow: hidden">
-            <div style="width: 13.33px; height: 13.33px; left: 1.33px; top: 1.33px; position: absolute; outline: 1.33px #546E7A solid; outline-offset: -0.67px"></div>
-            <div style="width: 8.67px; height: 6.67px; left: 6px; top: 2.67px; position: absolute; outline: 1.33px #546E7A solid; outline-offset: -0.67px"></div>
-          </div>
-        </div>
-      </div>
-      <div style="align-self: stretch; justify-content: center; align-items: flex-start; gap: 12px; display: inline-flex">
-        <div style="flex: 1 1 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; display: inline-flex">
-          <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column"><span style="color: #263238; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">Street Address </span><span style="color: #E53935; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">*</span></div>
-          </div>
-          <div style="align-self: stretch; padding-left: 14px; padding-right: 14px; padding-top: 10px; padding-bottom: 10px; background: #F5F7F8; overflow: hidden; border-radius: 8px; outline: 1px rgba(0, 0, 0, 0) solid; outline-offset: -1px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; overflow: hidden; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-              <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: rgba(84, 110, 122, 0.60); font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">Gov. Cuenco Ave</div>
+
+          <div class="field-row">
+            <div>
+              <label class="overlay-label" for="facHotline">Primary Clinical Hotline <span class="req">*</span></label>
+              <input class="overlay-input" type="tel" id="facHotline" name="hotline" placeholder="+63 (032) 416-2020" required>
+            </div>
+            <div>
+              <label class="overlay-label" for="facEmail">Official Intake Email <span class="req">*</span></label>
+              <input class="overlay-input" type="email" id="facEmail" name="email" placeholder="intake@institution.org" required>
             </div>
           </div>
-        </div>
-        <div style="flex: 1 1 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; display: inline-flex">
-          <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column"><span style="color: #263238; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">City & Postal Code </span><span style="color: #E53935; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">*</span></div>
-          </div>
-          <div style="align-self: stretch; padding-left: 14px; padding-right: 14px; padding-top: 10px; padding-bottom: 10px; background: #F5F7F8; overflow: hidden; border-radius: 8px; outline: 1px rgba(0, 0, 0, 0) solid; outline-offset: -1px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; overflow: hidden; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-              <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: rgba(84, 110, 122, 0.60); font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">Cebu City, 6000</div>
+
+          <div class="field-row">
+            <div>
+              <label class="overlay-label" for="facStations">Phlebotomy Stations / Beds</label>
+              <input class="overlay-input" type="text" id="facStations" name="stations" placeholder="e.g. 6 Chairs, 2 Beds">
+            </div>
+            <div>
+              <label class="overlay-label" for="facCryo">Cryo Storage Unit Spec</label>
+              <input class="overlay-input" type="text" id="facCryo" name="cryo" placeholder="e.g. 500 Unit Vault">
             </div>
           </div>
-        </div>
-      </div>
-      <div style="align-self: stretch; justify-content: center; align-items: flex-start; gap: 12px; display: inline-flex">
-        <div style="flex: 1 1 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; display: inline-flex">
-          <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column"><span style="color: #263238; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">Primary Clinical Hotline </span><span style="color: #E53935; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">*</span></div>
+
+          <div class="overlay-status" id="overlayStatus"></div>
+
+          <div class="overlay-foot">
+            <button type="button" class="btn-cancel" id="cancelOverlayBtn">Cancel</button>
+            <button type="submit" class="btn-save" id="saveOverlayBtn">
+              <span class="material-symbols-outlined" style="font-size:16px">check_circle</span>
+              Save Facility
+            </button>
           </div>
-          <div style="align-self: stretch; position: relative; justify-content: flex-start; align-items: center; display: inline-flex">
-            <div style="flex: 1 1 0; padding-top: 10px; padding-bottom: 10px; padding-left: 36px; padding-right: 14px; background: #F5F7F8; overflow: hidden; border-radius: 8px; outline: 1px rgba(0, 0, 0, 0) solid; outline-offset: -1px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: inline-flex">
-              <div style="align-self: stretch; overflow: hidden; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-                <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: rgba(84, 110, 122, 0.60); font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">+63 (032) 416-2020</div>
-              </div>
-            </div>
-            <div style="width: 16px; height: 16px; left: 12px; top: 11px; position: absolute; overflow: hidden">
-              <div style="width: 13.26px; height: 13.29px; left: 1.41px; top: 1.33px; position: absolute; outline: 1.33px #546E7A solid; outline-offset: -0.67px"></div>
-            </div>
-          </div>
-        </div>
-        <div style="flex: 1 1 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; display: inline-flex">
-          <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column"><span style="color: #263238; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">Official Intake Email </span><span style="color: #E53935; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">*</span></div>
-          </div>
-          <div style="align-self: stretch; position: relative; justify-content: flex-start; align-items: center; display: inline-flex">
-            <div style="flex: 1 1 0; padding-top: 10px; padding-bottom: 10px; padding-left: 36px; padding-right: 14px; background: #F5F7F8; overflow: hidden; border-radius: 8px; outline: 1px rgba(0, 0, 0, 0) solid; outline-offset: -1px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: inline-flex">
-              <div style="align-self: stretch; overflow: hidden; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-                <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: rgba(84, 110, 122, 0.60); font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">intake@institution.org</div>
-              </div>
-            </div>
-            <div style="width: 16px; height: 16px; left: 12px; top: 11px; position: absolute; overflow: hidden">
-              <div style="width: 13.33px; height: 10.67px; left: 1.33px; top: 2.67px; position: absolute; outline: 1.33px #546E7A solid; outline-offset: -0.67px"></div>
-              <div style="width: 13.33px; height: 4.67px; left: 1.33px; top: 4px; position: absolute; outline: 1.33px #546E7A solid; outline-offset: -0.67px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div style="align-self: stretch; justify-content: center; align-items: flex-start; gap: 12px; display: inline-flex">
-        <div style="flex: 1 1 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; display: inline-flex">
-          <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: #263238; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">Phlebotomy Stations / Beds</div>
-          </div>
-          <div style="align-self: stretch; padding-left: 14px; padding-right: 14px; padding-top: 10px; padding-bottom: 10px; background: #F5F7F8; overflow: hidden; border-radius: 8px; outline: 1px rgba(0, 0, 0, 0) solid; outline-offset: -1px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; overflow: hidden; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-              <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: rgba(84, 110, 122, 0.60); font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">e.g. 6 Chairs, 2 Beds</div>
-            </div>
-          </div>
-        </div>
-        <div style="flex: 1 1 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; display: inline-flex">
-          <div style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: #263238; font-size: 12px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">Cryo Storage Unit Spec</div>
-          </div>
-          <div style="align-self: stretch; padding-left: 14px; padding-right: 14px; padding-top: 10px; padding-bottom: 10px; background: #F5F7F8; overflow: hidden; border-radius: 8px; outline: 1px rgba(0, 0, 0, 0) solid; outline-offset: -1px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-            <div style="align-self: stretch; overflow: hidden; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
-              <div style="align-self: stretch; justify-content: center; display: flex; flex-direction: column; color: rgba(84, 110, 122, 0.60); font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">e.g. 500 Unit Vault</div>
-            </div>
-          </div>
-        </div>
+        </form>
       </div>
     </div>
-    <div style="width: 464px; padding-top: 12px; left: 24px; top: 662px; position: absolute; border-top: 1px #ECEFF1 solid; justify-content: flex-end; align-items: center; gap: 9.99px; display: inline-flex">
-      <div style="padding-left: 16px; padding-right: 16px; padding-top: 8px; padding-bottom: 8px; background: #F5F7F8; border-radius: 8px; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
-        <div style="text-align: center; justify-content: center; display: flex; flex-direction: column; color: #263238; font-size: 13px; font-family: Inter; font-weight: 500; line-height: 20px; word-wrap: break-word">Cancel</div>
-      </div>
-      <div style="padding-left: 16px; padding-right: 16px; padding-top: 8px; padding-bottom: 8px; background: #E53935; box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); border-radius: 8px; justify-content: flex-start; align-items: center; gap: 6px; display: flex">
-        <div style="width: 16px; height: 16px; position: relative; overflow: hidden">
-          <div style="width: 13.33px; height: 13.33px; left: 1.33px; top: 1.33px; position: absolute; outline: 1.33px white solid; outline-offset: -0.67px"></div>
-          <div style="width: 8.67px; height: 6.67px; left: 6px; top: 2.67px; position: absolute; outline: 1.33px white solid; outline-offset: -0.67px"></div>
-        </div>
-        <div style="flex-direction: column; justify-content: flex-start; align-items: center; display: inline-flex">
-          <div style="text-align: center; justify-content: center; display: flex; flex-direction: column; color: white; font-size: 13px; font-family: Inter; font-weight: 600; line-height: 20px; word-wrap: break-word">Save Facility</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- Lifeline Universal Sidebar & Hamburger Menu -->
-<link rel="stylesheet" href="../../components/sidebar.css">
-<script src="../../components/sidebar.js"></script>
-</main>
+  </main>
+
+  <script src="../../supabaseClient.js"></script>
+  <script src="../../components/sidebar.js"></script>
+  <script>
+    const FAC_KEY = 'lifeline_admin_facilities';
+    const form = document.getElementById('overlayFacilityForm');
+    const statusEl = document.getElementById('overlayStatus');
+    const saveBtn = document.getElementById('saveOverlayBtn');
+
+    function setStatus(msg, type = '') {
+      statusEl.textContent = msg;
+      statusEl.className = `overlay-status ${type}`.trim();
+    }
+
+    function goBackToFacilities() {
+      if (window.history.length > 1 && document.referrer.includes('hospitals-blood-banks')) {
+        window.history.back();
+      } else {
+        window.location.href = '../hospitals-blood-banks/index.html';
+      }
+    }
+
+    document.querySelectorAll('input[name="kind"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        document.getElementById('optHospital')?.classList.toggle('selected', radio.value === 'hospital');
+        document.getElementById('optBloodBank')?.classList.toggle('selected', radio.value === 'blood_bank');
+      });
+    });
+
+    document.getElementById('closeOverlayBtn')?.addEventListener('click', goBackToFacilities);
+    document.getElementById('cancelOverlayBtn')?.addEventListener('click', goBackToFacilities);
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setStatus('');
+      saveBtn.disabled = true;
+
+      const kind = form.querySelector('input[name="kind"]:checked')?.value || 'hospital';
+      const name = form.name.value.trim();
+      const license = form.license.value.trim();
+      const street = form.street.value.trim();
+      const city = form.city.value.trim();
+      const hotline = form.hotline.value.trim();
+      const email = form.email.value.trim();
+      const stations = form.stations.value.trim();
+      const cryo = form.cryo.value.trim();
+      const location = [street, city].filter(Boolean).join(', ');
+
+      let facilityId = 'fac-' + Date.now();
+
+      if (typeof SUPABASE_URL !== 'undefined' && typeof getHeaders === 'function') {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/hospitals`, {
+            method: 'POST',
+            headers: Object.assign({}, getHeaders(localStorage.getItem('lifeline_token')), {
+              'Prefer': 'return=representation'
+            }),
+            body: JSON.stringify({ name, location })
+          });
+
+          if (res.ok) {
+            const inserted = await res.json();
+            const row = Array.isArray(inserted) ? inserted[0] : inserted;
+            if (row?.id) facilityId = row.id;
+          } else {
+            const errText = await res.text();
+            console.warn('Supabase hospitals insert notice:', res.status, errText);
+          }
+        } catch (err) {
+          console.warn('Supabase hospitals insert error:', err);
+        }
+      }
+
+      const localList = JSON.parse(localStorage.getItem(FAC_KEY) || '[]');
+      localList.unshift({
+        id: facilityId,
+        kind,
+        name,
+        license,
+        street,
+        city,
+        hotline,
+        email,
+        stations,
+        cryo,
+        status: 'Active'
+      });
+      localStorage.setItem(FAC_KEY, JSON.stringify(localList));
+
+      setStatus('Facility saved! Redirecting...', 'success');
+      setTimeout(() => {
+        window.location.href = '../hospitals-blood-banks/index.html';
+      }, 400);
+    });
+  </script>
 </body>
+</html>
