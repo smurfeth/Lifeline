@@ -518,5 +518,45 @@
   </script>
   <script type="module" src="../../../js/staffDonationDrives.js"></script>
   <script type="module" src="../../../js/facilityAvatar.js"></script>
+
+  <script>
+  (() => {
+    const btn = document.getElementById('menuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('sidebarClose');
+
+    function toggleMenu(forceOpen) {
+      if (!sidebar) return;
+      const isOpen = typeof forceOpen === 'boolean'
+        ? forceOpen
+        : !document.body.classList.contains('sidebar-open');
+
+      document.body.classList.toggle('sidebar-open', isOpen);
+      sidebar.style.transform = isOpen ? 'translateX(0)' : 'translateX(-100%)';
+      sidebar.style.visibility = isOpen ? 'visible' : 'hidden';
+
+      if (overlay) {
+        overlay.style.opacity = isOpen ? '1' : '0';
+        overlay.style.visibility = isOpen ? 'visible' : 'hidden';
+        overlay.style.pointerEvents = isOpen ? 'auto' : 'none';
+      }
+      if (btn) btn.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    btn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleMenu();
+    });
+
+    closeBtn?.addEventListener('click', () => toggleMenu(false));
+    overlay?.addEventListener('click', () => toggleMenu(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggleMenu(false);
+    });
+  })();
+</script>
+
 </body>
 </html>
