@@ -1,12 +1,11 @@
-const body = document.body;
 const menuBtn = document.getElementById('menuBtn');
 
 function setSidebar(open) {
-  body.classList.toggle('sidebar-open', open);
+  document.body.classList.toggle('sidebar-open', open);
   menuBtn?.setAttribute('aria-expanded', String(open));
 }
 
-menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('sidebar-open')));
+menuBtn?.addEventListener('click', () => setSidebar(!document.body.classList.contains('sidebar-open')));
 document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
 document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
 
