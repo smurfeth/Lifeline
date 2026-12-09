@@ -92,7 +92,7 @@
           <div class="tabs"><button class="tab" type="button">This Week</button><button class="tab active" type="button">This Month</button><button class="tab" type="button">This Year</button></div></div>
         <div class="chart-sum"><div class="big" id="chartTotalBig">0 <small>units this month</small></div>
           <div class="legend" id="chartLegend"><span><i style="background:#E53935"></i>Whole Blood (0)</span><span><i style="background:#263238"></i>Platelets / Apheresis (0)</span></div>
-          <small class="small" style="color:#546E7A;font-weight:500" id="chartTargetText">Supabase Live Analytics</small></div>
+          <small class="small" style="color:#546E7A;font-weight:500" id="chartTargetText">Cebu Network Collection Analytics</small></div>
         <div class="chart">
           <div class="y-axis" id="chartYAxis"><span>100</span><span>75</span><span>50</span><span>25</span></div>
           <div class="plot" id="chartPlot"></div>
@@ -157,6 +157,85 @@
       }
     }
 
+    function toLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function toLocalMonthKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    // Demo regional blood collection series (Whole Blood + Platelets/Apheresis)
+    function getDemoCollectionRecords() {
+      const now = new Date();
+      const demo = [];
+
+      // Past 14 days daily breakdown (powers "This Week" and "This Month")
+      const dailySeries = [
+        { whole: 14, plt: 4 },
+        { whole: 18, plt: 5 },
+        { whole: 12, plt: 3 },
+        { whole: 22, plt: 6 },
+        { whole: 19, plt: 5 },
+        { whole: 28, plt: 8 }, // Peak drive day
+        { whole: 16, plt: 4 },
+        { whole: 15, plt: 4 },
+        { whole: 21, plt: 6 },
+        { whole: 25, plt: 7 },
+        { whole: 19, plt: 5 },
+        { whole: 24, plt: 7 },
+        { whole: 31, plt: 9 }, // Weekend mobile drive peak
+        { whole: 20, plt: 6 }  // Today
+      ];
+
+      dailySeries.forEach((entry, idx) => {
+        const daysAgo = dailySeries.length - 1 - idx;
+        const d = new Date(now);
+        d.setDate(now.getDate() - daysAgo);
+        const dateKey = toLocalDateKey(d);
+        for (let w = 0; w < entry.whole; w++) {
+          demo.push({ status: 'completed', scheduled_date: dateKey, notes: 'Whole Blood Collection' });
+        }
+        for (let p = 0; p < entry.plt; p++) {
+          demo.push({ status: 'completed', scheduled_date: dateKey, notes: 'Platelet Apheresis' });
+        }
+      });
+
+      // Earlier 11 months historical totals (powers "This Year")
+      const monthlyHistorical = [
+        { whole: 142, plt: 36 },
+        { whole: 156, plt: 41 },
+        { whole: 168, plt: 44 },
+        { whole: 161, plt: 39 },
+        { whole: 184, plt: 48 },
+        { whole: 195, plt: 52 },
+        { whole: 189, plt: 49 },
+        { whole: 214, plt: 58 },
+        { whole: 228, plt: 61 },
+        { whole: 246, plt: 66 },
+        { whole: 274, plt: 74 }
+      ];
+
+      monthlyHistorical.forEach((entry, idx) => {
+        const monthsAgo = monthlyHistorical.length - idx;
+        const d = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 15);
+        const dateKey = toLocalDateKey(d);
+        for (let w = 0; w < entry.whole; w++) {
+          demo.push({ status: 'completed', scheduled_date: dateKey, notes: 'Whole Blood Collection' });
+        }
+        for (let p = 0; p < entry.plt; p++) {
+          demo.push({ status: 'completed', scheduled_date: dateKey, notes: 'Platelet Apheresis' });
+        }
+      });
+
+      return demo;
+    }
+
     function buildSmoothPath(points) {
       if (points.length === 0) return '';
       if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
@@ -178,9 +257,10 @@
       const legendEl = document.getElementById('chartLegend');
       if (!plot || !xAxis) return;
 
-      const completed = records.filter(r =>
+      const liveCompleted = (Array.isArray(records) ? records : []).filter(r =>
         r.status && (r.status.toLowerCase() === 'completed' || r.status.toLowerCase() === 'done')
       );
+      const combinedCompleted = [...getDemoCollectionRecords(), ...liveCompleted];
 
       const now = new Date();
       let buckets = [];
@@ -188,9 +268,8 @@
         for (let i = 6; i >= 0; i--) {
           const d = new Date(now);
           d.setDate(now.getDate() - i);
-          const key = d.toISOString().split('T')[0];
           buckets.push({
-            key,
+            key: toLocalDateKey(d),
             label: i === 0 ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' }),
             isToday: i === 0,
             whole: 0,
@@ -200,9 +279,8 @@
       } else if (rangeLabel === 'This Year') {
         for (let i = 11; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
           buckets.push({
-            key,
+            key: toLocalMonthKey(d),
             label: d.toLocaleDateString('en-US', { month: 'short' }),
             isToday: i === 0,
             whole: 0,
@@ -213,9 +291,8 @@
         for (let i = 13; i >= 0; i--) {
           const d = new Date(now);
           d.setDate(now.getDate() - i);
-          const key = d.toISOString().split('T')[0];
           buckets.push({
-            key,
+            key: toLocalDateKey(d),
             label: i === 0 ? 'Today' : (i % 3 === 0 ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''),
             isToday: i === 0,
             whole: 0,
@@ -224,11 +301,13 @@
         }
       }
 
-      completed.forEach(r => {
-        const rawDate = (r.scheduled_date || r.created_at || '').slice(0, rangeLabel === 'This Year' ? 7 : 10);
+      combinedCompleted.forEach(r => {
+        const rawSource = r.preferred_date || r.scheduled_date || r.created_at || '';
+        const rawDate = String(rawSource).slice(0, rangeLabel === 'This Year' ? 7 : 10);
         const b = buckets.find(x => x.key === rawDate);
         if (b) {
-          const isPlt = (r.notes || '').toLowerCase().includes('platelet') || (r.notes || '').toLowerCase().includes('apheresis');
+          const noteText = `${r.notes || ''} ${r.component || ''}`.toLowerCase();
+          const isPlt = noteText.includes('platelet') || noteText.includes('apheresis');
           if (isPlt) b.platelets += 1;
           else b.whole += 1;
         }
@@ -247,7 +326,7 @@
 
       const rangeSuffix = rangeLabel === 'This Week' ? 'units this week' : rangeLabel === 'This Year' ? 'units this year' : 'units this month';
       if (bigEl) bigEl.innerHTML = `${totalAll.toLocaleString()} <small>${rangeSuffix}</small>`;
-      if (legendEl) legendEl.innerHTML = `<span><i style="background:#E53935"></i>Whole Blood (${totalWhole})</span><span><i style="background:#263238"></i>Platelets / Apheresis (${totalPlt})</span>`;
+      if (legendEl) legendEl.innerHTML = `<span><i style="background:#E53935"></i>Whole Blood (${totalWhole.toLocaleString()})</span><span><i style="background:#263238"></i>Platelets / Apheresis (${totalPlt.toLocaleString()})</span>`;
 
       let peakIdx = 0;
       totals.forEach((v, idx) => { if (v > totals[peakIdx]) peakIdx = idx; });
