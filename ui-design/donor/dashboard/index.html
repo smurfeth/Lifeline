@@ -46,6 +46,7 @@
       height: 235px !important;
       min-height: 235px !important;
       z-index: 1;
+      touch-action: pan-x pan-y pinch-zoom;
     }
     .mini-map-pill {
       position: absolute;
@@ -600,7 +601,6 @@
       const offsetLat = Math.sin(angle) * jitter;
       const offsetLng = Math.cos(angle) * jitter;
 
-      // Special check when both Chong Hua and Mandaue appear
       if (text.includes('chong hua') && text.includes('mandaue')) {
         return { lat: 10.3257 + offsetLat, lng: 123.9293 + offsetLng };
       }
@@ -611,7 +611,6 @@
         }
       }
 
-      // Live OpenStreetMap Nominatim lookup bounded strictly to Cebu Province
       const candidateQueries = [
         [item.address, 'Cebu, Philippines'].filter(Boolean).join(', '),
         [item.facility_name || hosp.name, 'Cebu, Philippines'].filter(Boolean).join(', '),
@@ -657,12 +656,17 @@
 
       const miniMap = L.map('dashboardMiniMap', {
         zoomControl: false,
-        attributionControl: false
-      }).setView([10.3157, 123.9050], 11);
+        attributionControl: false,
+        scrollWheelZoom: true,
+        doubleClickZoom: true,
+        touchZoom: true,
+        maxZoom: 19
+      }).setView([10.3157, 123.9050], 12);
 
-      // Esri World Street Map (free, no API key required)
+      // Esri World Street Map with maxNativeZoom: 16 prevents gray "Map data not yet available" tiles at high zoom
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
+        maxNativeZoom: 16,
         maxZoom: 19
       }).addTo(miniMap);
 
@@ -729,20 +733,23 @@
         }
       }
 
+      let didInitialFit = false;
       function frameCebuBounds() {
         miniMap.invalidateSize();
+        if (didInitialFit) return;
+        didInitialFit = true;
         if (bounds.length === 1) {
-          miniMap.setView(bounds[0], 13);
+          miniMap.setView(bounds[0], 14);
         } else if (bounds.length > 1) {
-          miniMap.fitBounds(bounds, { padding: [32, 32], maxZoom: 13 });
+          miniMap.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
         } else {
-          miniMap.setView([10.3157, 123.9050], 11);
+          miniMap.setView([10.3157, 123.9050], 12);
         }
       }
 
       setTimeout(frameCebuBounds, 180);
       if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(() => frameCebuBounds());
+        const ro = new ResizeObserver(() => miniMap.invalidateSize());
         ro.observe(mapEl);
         setTimeout(() => ro.disconnect(), 1500);
       }
