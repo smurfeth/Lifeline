@@ -1,9 +1,6 @@
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
-// =========================================================================
-// SIDEBAR NAVIGATION
-// =========================================================================
 const body = document.body;
 const menuBtn = document.getElementById('menuBtn');
 
@@ -16,9 +13,6 @@ menuBtn?.addEventListener('click', () => setSidebar(!body.classList.contains('si
 document.getElementById('sidebarClose')?.addEventListener('click', () => setSidebar(false));
 document.getElementById('overlay')?.addEventListener('click', () => setSidebar(false));
 
-// =========================================================================
-// CUSTOM LIFELINE DIALOG HELPERS (replaces browser confirm & prompt)
-// =========================================================================
 function showConfirmDialog({ title, message, confirmText = 'Confirm' }) {
   return new Promise((resolve) => {
     const overlay = document.getElementById('lifelineDialogOverlay');
@@ -99,9 +93,6 @@ function showPromptDialog({ title, message, defaultValue = '', confirmText = 'Ap
   });
 }
 
-// =========================================================================
-// STAFF ACCOUNT APPROVALS & STAFF CODE ISSUANCE
-// =========================================================================
 const APPROVALS_KEY = 'lifeline_staff_approvals';
 let supabaseStaffList = [];
 
@@ -217,7 +208,6 @@ async function loadStaffFromSupabase() {
                 year: 'numeric'
               })
             : 'Recent',
-          submittedSub: 'Supabase Profiles',
           status,
           urgent: false,
           flagged: status === 'Flagged',
@@ -275,9 +265,6 @@ if (eligSelect) {
   `;
 }
 
-// =========================================================================
-// INSPECT CREDENTIALS MODAL
-// =========================================================================
 const inspectModal = document.createElement('div');
 inspectModal.id = 'inspectModal';
 inspectModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:450;background:rgba(20,24,26,0.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;';
@@ -434,9 +421,6 @@ document.getElementById('inspRejectBtn').addEventListener('click', async () => {
   }
 });
 
-// =========================================================================
-// RENDER TABLE & FILTERS
-// =========================================================================
 function renderApprovals() {
   const list = getApprovals();
   const pendingList = list.filter((a) => a.status === 'Pending' || a.status === 'Flagged');
@@ -559,7 +543,6 @@ function renderApprovals() {
           </td>
           <td>
             <b style="font-size:11px;font-weight:500">${escapeHtml(item.submittedLabel)}</b>
-            <small>${escapeHtml(item.submittedSub)}</small>
           </td>
           <td>
             <div class="btn-row">
@@ -769,9 +752,6 @@ exportBtn?.addEventListener('click', () => {
   showToast('Audit log CSV exported.', 'success', 'Export Complete');
 });
 
-// =========================================================================
-// INITIALIZE ON LOAD
-// =========================================================================
 async function initAdminApprovals() {
   const logoutLink = document.querySelector('.nav-item.logout');
   if (logoutLink && !logoutLink.dataset.bound) {
