@@ -177,20 +177,14 @@ h1, h2, h3, h4 { font-family: var(--font-head); }
   display: grid;
   place-items: center;
   justify-self: end;
-  width: min(100%, 440px);
+  width: min(100%, 520px);
   aspect-ratio: 1;
-  overflow: hidden;
-  border: 1px solid rgba(183, 19, 26, .14);
-  border-radius: 32px;
-  background:
-    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .92), rgba(255, 248, 245, .58) 68%),
-    rgba(255, 255, 255, .25);
-  box-shadow: 0 18px 48px rgba(183, 19, 26, .08), inset 0 0 0 8px rgba(255, 255, 255, .28);
+  overflow: visible;
 }
 .hero-mascot-stage::before {
   content: "";
   position: absolute;
-  width: 70%;
+  width: 78%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: rgba(229, 57, 53, .07);
@@ -198,7 +192,7 @@ h1, h2, h3, h4 { font-family: var(--font-head); }
 .hero-mascot {
   position: relative;
   z-index: 1;
-  width: 78%;
+  width: 96%;
   filter: drop-shadow(0 12px 12px rgba(127, 29, 29, .12));
   transform-origin: 50% 85%;
   animation: mascot-dance 3.2s ease-in-out infinite;

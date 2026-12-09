@@ -1103,6 +1103,12 @@
         drive.facility
       ].filter(Boolean).join(' ').toLowerCase();
 
+      if (text.includes('chong hua') && text.includes('mandaue')) {
+        const coords = { lat: 10.3257 + offsetLat, lng: 123.9293 + offsetLng };
+        resolvedCoordsCache.set(key, coords);
+        return coords;
+      }
+
       for (const lm of CEBU_LANDMARKS) {
         if (lm.keywords.some(kw => text.includes(kw))) {
           const coords = { lat: lm.lat + offsetLat, lng: lm.lng + offsetLng };
@@ -1385,7 +1391,6 @@
         syncNearMeUI();
         await applyDriveFilters();
       } catch (_) {
-        // Fallback to Consolacion / Cebu area selector if desktop browser blocks GPS
         if (!userCoords) {
           userCoords = { lat: 10.3765, lng: 123.9576 };
           userLocationLabel = 'Consolacion (Select your area →)';
@@ -1448,7 +1453,6 @@
         return true;
       });
 
-      // Resolve coordinates and calculate distances whenever userCoords is known or Near Me is active
       let nearestOutOfRangeKm = null;
       if (userCoords || nearMeActive) {
         const enriched = await Promise.all(
@@ -1460,7 +1464,6 @@
         );
 
         if (nearMeActive && userCoords) {
-          // STRICT FILTER: Keep ONLY drives within nearMeRadiusKm
           const strictlyNearby = enriched.filter(
             d => Number.isFinite(d._distanceKm) && d._distanceKm <= nearMeRadiusKm
           );
@@ -1502,20 +1505,43 @@
       }
 
       if (currentViewMode === 'map') {
-        await renderMapView(currentFilteredDrives);
+        await renderMapView(currentFilteredDrives, { fitBounds: true, focusSelected: false });
       }
     }
 
     // =========================================================================
-    // INTERACTIVE 3-COLUMN LEAFLET MAP VIEW
+    // INTERACTIVE 3-COLUMN LEAFLET MAP VIEW (ESRI WORLD STREET MAP)
     // =========================================================================
     function ensureLeafletMap() {
       if (leafletMap) return leafletMap;
       if (typeof L === 'undefined') return null;
 
+      leafletMap = L.map('drivesLeafletMap', {
+        zoomControl: true,
+        scrollWheelZoom: true,
+        doubleClickZoom: true,
+        touchZoom: true,
+        maxZoom: 19
+      }).setView([10.3157, 123.8854], 12);
+
+      // Esri World Street Map with maxNativeZoom: 16 prevents gray "Map data not yet available" tiles
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxNativeZoom: 16,
+        maxZoom: 19
+      }).addTo(leafletMap);
+
+      markersLayer = L.layerGroup().addTo(leafletMap);
+      return leafletMap;
+    }
+    function ensureLeafletMap() {
+      if (leafletMap) return leafletMap;
+      if (typeof L === 'undefined') return null;
+
       leafletMap = L.map('drivesLeafletMap', { zoomControl: true }).setView([10.3157, 123.8854], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
+      // Esri World Street Map (clean road/hospital detail, zero API key required)
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
         maxZoom: 19
       }).addTo(leafletMap);
       markersLayer = L.layerGroup().addTo(leafletMap);
@@ -1579,7 +1605,8 @@
       `;
     }
 
-    async function renderMapView(drives) {
+    async function renderMapView(drives, options = {}) {
+      const { fitBounds = true, focusSelected = false } = options;
       const listEl = document.getElementById('mapDriveList');
       const countEl = document.getElementById('mapSidebarCount');
       const subEl = document.getElementById('mapPanelSubtitle');
@@ -1631,7 +1658,7 @@
             : '<p class="map-empty-state">No available donation drives to display on the map.</p>';
         }
         renderMapInspector(null, null);
-        if (userCoords && radiusCircleLayer) {
+        if (fitBounds && userCoords && radiusCircleLayer) {
           map.fitBounds(radiusCircleLayer.getBounds(), { padding: [30, 30] });
         }
         return;
@@ -1674,7 +1701,7 @@
         listEl.querySelectorAll('.map-drive-item').forEach(btn => {
           btn.addEventListener('click', () => {
             selectedMapDriveKey = btn.dataset.driveKey;
-            renderMapView(list);
+            renderMapView(list, { fitBounds: false, focusSelected: true });
           });
         });
       }
@@ -1710,25 +1737,66 @@
 
         marker.on('click', () => {
           selectedMapDriveKey = key;
-          renderMapView(list);
+          renderMapView(list, { fitBounds: false, focusSelected: true });
         });
 
         bounds.push([coords.lat, coords.lng]);
       });
 
-      renderMapInspector(selectedDriveObj || entries[0].drive, selectedCoordsObj || entries[0].coords);
+      const activeCoords = selectedCoordsObj || entries[0].coords;
+      renderMapInspector(selectedDriveObj || entries[0].drive, activeCoords);
 
-      if (userCoords && selectedCoordsObj) {
+      if (userCoords && activeCoords) {
         routeLineLayer = L.polyline(
-          [[userCoords.lat, userCoords.lng], [selectedCoordsObj.lat, selectedCoordsObj.lng]],
+          [[userCoords.lat, userCoords.lng], [activeCoords.lat, activeCoords.lng]],
           { color: '#2563eb', weight: 3, dashArray: '8, 8', opacity: 0.85 }
         ).addTo(map);
       }
 
-      if (bounds.length === 1) {
-        map.setView(bounds[0], 14);
-      } else if (bounds.length > 1) {
-        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 });
+      // Focus selected pin without zooming out when clicked; only fitBounds on initial load / "Fit All"
+      if (focusSelected && activeCoords) {
+        const targetZoom = Math.max(map.getZoom(), 15);
+        map.flyTo([activeCoords.lat, activeCoords.lng], targetZoom, { duration: 0.45 });
+      } else if (fitBounds) {
+        if (bounds.length === 1) {
+          map.setView(bounds[0], 15);
+        } else if (bounds.length > 1) {
+          map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 });
+        }
+      }
+    }
+
+    function switchViewMode(mode, shouldRender = true) {
+      currentViewMode = mode === 'map' ? 'map' : 'list';
+
+      document.querySelectorAll('.toggle-btn').forEach((b) => {
+        const isTarget = (b.dataset.view || 'list') === currentViewMode;
+        b.classList.toggle('active', isTarget);
+        b.setAttribute('aria-selected', String(isTarget));
+      });
+
+      const listSection = document.getElementById('drivesList');
+      const mapSection = document.getElementById('drivesMapView');
+      const filterControls = document.querySelectorAll('.card.filters .field-search, .card.filters .selects, .card.filters .quick');
+
+      if (currentViewMode === 'map') {
+        filterControls.forEach(el => { el.style.display = 'none'; });
+        listSection.style.display = 'none';
+        mapSection.classList.add('active');
+        ensureLeafletMap();
+        setTimeout(async () => {
+          leafletMap?.invalidateSize();
+          if (shouldRender) {
+            await renderMapView(currentFilteredDrives, { fitBounds: true, focusSelected: false });
+          }
+          if (!userCoords) {
+            requestDonorPosition(false).then(() => applyDriveFilters()).catch(() => {});
+          }
+        }, 80);
+      } else {
+        filterControls.forEach(el => { el.style.display = ''; });
+        mapSection.classList.remove('active');
+        listSection.style.display = '';
       }
     }
 
@@ -1765,6 +1833,12 @@
 
       syncDonorProfilePhoto(null);
 
+      // Open directly in Map view when launched from Dashboard "Open Full Map" (?view=map)
+      const initialView = new URLSearchParams(window.location.search).get('view');
+      if (initialView === 'map') {
+        switchViewMode('map', false);
+      }
+
       document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
         e.preventDefault();
         if (typeof signOutUser === 'function') signOutUser();
@@ -1784,6 +1858,9 @@
       }
 
       await loadPublishedDrives();
+      if (currentViewMode === 'map') {
+        setTimeout(() => leafletMap?.invalidateSize(), 120);
+      }
     });
 
     // Live Search & Filter Event Listeners
@@ -1848,36 +1925,8 @@
 
     // List / Map View Switcher
     document.querySelectorAll('.toggle-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        document.querySelectorAll('.toggle-btn').forEach((b) => {
-          b.classList.remove('active');
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
-
-        currentViewMode = btn.dataset.view || 'list';
-        const listSection = document.getElementById('drivesList');
-        const mapSection = document.getElementById('drivesMapView');
-        const filterControls = document.querySelectorAll('.card.filters .field-search, .card.filters .selects, .card.filters .quick');
-
-        if (currentViewMode === 'map') {
-          filterControls.forEach(el => { el.style.display = 'none'; });
-          listSection.style.display = 'none';
-          mapSection.classList.add('active');
-          ensureLeafletMap();
-          setTimeout(async () => {
-            leafletMap?.invalidateSize();
-            await renderMapView(currentFilteredDrives);
-            if (!userCoords) {
-              requestDonorPosition(false).then(() => applyDriveFilters()).catch(() => {});
-            }
-          }, 80);
-        } else {
-          filterControls.forEach(el => { el.style.display = ''; });
-          mapSection.classList.remove('active');
-          listSection.style.display = '';
-        }
+      btn.addEventListener('click', () => {
+        switchViewMode(btn.dataset.view || 'list', true);
       });
     });
 
@@ -1894,7 +1943,7 @@
     });
 
     document.getElementById('btnFitDrives')?.addEventListener('click', async () => {
-      await renderMapView(currentFilteredDrives);
+      await renderMapView(currentFilteredDrives, { fitBounds: true, focusSelected: false });
     });
   </script>
 </body>

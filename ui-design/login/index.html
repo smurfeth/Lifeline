@@ -131,6 +131,27 @@
     </div>
   </div>
 
+  <!-- Loading Screen (shown after sign in, before entering the portal) -->
+  <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite" aria-hidden="true" hidden>
+    <div class="loading-content">
+      <div class="loading-logo-ring">
+        <span class="loading-ring-spin" aria-hidden="true"></span>
+        <div class="loading-logo">
+          <img src="assets/lifeline-logo.jpg" alt="" onerror="this.onerror=null; this.src='https://placehold.co/80x80?text=LIFE+LINE';">
+        </div>
+      </div>
+
+      <div class="loading-brand">
+        <span class="brand-title-life">LIFE</span><span class="brand-title-line">LINE</span>
+      </div>
+
+      <p class="loading-text" id="loadingText">Signing you in...</p>
+      <p class="loading-subtext" id="loadingSubtext">Please wait while we prepare your account.</p>
+
+      <div class="loading-bar" aria-hidden="true"><span id="loadingBarFill"></span></div>
+    </div>
+  </div>
+
   <!-- Official Supabase SDK & Authentication Logic -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
@@ -144,6 +165,49 @@
       const authAlert = document.getElementById('authAlert');
       const forgotPasswordLink = document.getElementById('forgotPasswordLink');
       const submitBtn = document.getElementById('submitBtn');
+
+      const loadingScreen = document.getElementById('loadingScreen');
+      const loadingText = document.getElementById('loadingText');
+      const loadingSubtext = document.getElementById('loadingSubtext');
+      const loadingBarFill = document.getElementById('loadingBarFill');
+
+      // Loading screen helpers
+      function showLoading(title, subtitle, progress) {
+        if (!loadingScreen) return;
+        loadingScreen.hidden = false;
+        loadingScreen.setAttribute('aria-hidden', 'false');
+        // next frame so the fade-in transition runs
+        requestAnimationFrame(() => loadingScreen.classList.add('is-visible'));
+        setLoadingStep(title, subtitle, progress);
+      }
+
+      function setLoadingStep(title, subtitle, progress) {
+        if (title && loadingText) loadingText.textContent = title;
+        if (subtitle && loadingSubtext) loadingSubtext.textContent = subtitle;
+        if (typeof progress === 'number' && loadingBarFill) loadingBarFill.style.width = progress + '%';
+      }
+
+      function hideLoading() {
+        if (!loadingScreen) return;
+        loadingScreen.classList.remove('is-visible');
+        loadingScreen.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          loadingScreen.hidden = true;
+          if (loadingBarFill) loadingBarFill.style.width = '0%';
+        }, 250);
+      }
+
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      // Start downloading the target page in the background so it opens faster
+      function prefetchPage(url) {
+        try {
+          const link = document.createElement('link');
+          link.rel = 'prefetch';
+          link.href = url;
+          document.head.appendChild(link);
+        } catch (_) { /* prefetch is optional */ }
+      }
 
       // Toggle password visibility
       if (togglePasswordBtn && passwordInput && togglePasswordIcon) {
@@ -210,6 +274,7 @@
           }
 
           submitBtn.disabled = true;
+          showLoading('Signing you in...', 'Verifying your credentials.', 15);
 
           try {
             // 1. Authenticate using official Supabase SDK
@@ -219,10 +284,13 @@
             });
 
             if (error) {
+              hideLoading();
               showAlert(error.message || 'Invalid email or password.');
               submitBtn.disabled = false;
               return;
             }
+
+            setLoadingStep('Welcome back!', 'Securing your session.', 45);
 
             // Save session keys expected by ui-design/supabaseClient.js
             if (data?.session) {
@@ -234,6 +302,7 @@
             }
 
             // 2. Fetch role from public.profiles (fallback to user_metadata)
+            setLoadingStep('Loading your profile...', 'Checking your account role.', 70);
             const { data: profile } = await supabase
               .from('profiles')
               .select('role')
@@ -244,15 +313,33 @@
             localStorage.setItem('lifeline_role', role);
 
             const targetPortal = portalRoutes[role] || '../donor/dashboard/index.html';
+
+            // 3. Warm up the next page, then give it a moment before entering
+            setLoadingStep('Preparing your dashboard...', 'Almost there.', 90);
+            prefetchPage(targetPortal);
+            await wait(900);
+
+            setLoadingStep('Opening your dashboard...', 'Redirecting now.', 100);
+            await wait(250);
+
             window.location.href = targetPortal;
           } catch (err) {
             console.error('Database auth error:', err);
             const detail = err && err.message ? err.message : String(err);
+            hideLoading();
             showAlert(`Connection to database failed (${detail}). Please verify your Supabase project status and keys.`);
             submitBtn.disabled = false;
           }
         });
       }
+
+      // If the user comes back with the browser's Back button, don't leave the loader stuck on screen
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          hideLoading();
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
     });
   </script>
 </body>
