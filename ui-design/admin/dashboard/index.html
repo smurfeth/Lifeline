@@ -170,6 +170,100 @@
       return `${y}-${m}`;
     }
 
+    // Generates realistic completed donation records relative to today's date so
+    // "This Week", "This Month", and "This Year" always render an active trend curve for demos.
+    function generateDemoDonationRecords() {
+      const now = new Date();
+      const demo = [];
+      let idCounter = 1;
+
+      // Last 14 days pattern (populates both "This Week" and "This Month")
+      const recent14DaysPattern = [
+        { whole: 14, plt: 4 },
+        { whole: 18, plt: 5 },
+        { whole: 12, plt: 3 },
+        { whole: 22, plt: 6 },
+        { whole: 28, plt: 8 },
+        { whole: 19, plt: 5 },
+        { whole: 16, plt: 4 },
+        { whole: 24, plt: 7 },
+        { whole: 34, plt: 10 }, // Peak day
+        { whole: 26, plt: 7 },
+        { whole: 21, plt: 6 },
+        { whole: 29, plt: 8 },
+        { whole: 25, plt: 7 },
+        { whole: 31, plt: 9 }   // Today
+      ];
+
+      recent14DaysPattern.forEach((counts, idx) => {
+        const daysAgo = (recent14DaysPattern.length - 1) - idx;
+        const d = new Date(now);
+        d.setDate(now.getDate() - daysAgo);
+        const dateKey = toLocalDateKey(d);
+
+        for (let i = 0; i < counts.whole; i++) {
+          demo.push({
+            id: `demo-w-${idCounter++}`,
+            status: 'Completed',
+            scheduled_date: dateKey,
+            component: 'Whole Blood',
+            notes: 'Whole blood donation'
+          });
+        }
+        for (let i = 0; i < counts.plt; i++) {
+          demo.push({
+            id: `demo-p-${idCounter++}`,
+            status: 'Completed',
+            scheduled_date: dateKey,
+            component: 'Platelets / Apheresis',
+            notes: 'Platelet apheresis session'
+          });
+        }
+      });
+
+      // Earlier months over the past year (populates "This Year" smoothly)
+      const pastMonthsPattern = [
+        { whole: 142, plt: 38 },
+        { whole: 158, plt: 42 },
+        { whole: 174, plt: 46 },
+        { whole: 165, plt: 41 },
+        { whole: 192, plt: 54 },
+        { whole: 210, plt: 58 },
+        { whole: 198, plt: 51 },
+        { whole: 226, plt: 63 },
+        { whole: 240, plt: 68 },
+        { whole: 232, plt: 61 },
+        { whole: 255, plt: 72 }
+      ];
+
+      pastMonthsPattern.forEach((counts, idx) => {
+        const monthsAgo = pastMonthsPattern.length - idx;
+        const d = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 15);
+        const dateKey = toLocalDateKey(d);
+
+        for (let i = 0; i < counts.whole; i++) {
+          demo.push({
+            id: `demo-yr-w-${idCounter++}`,
+            status: 'Completed',
+            scheduled_date: dateKey,
+            component: 'Whole Blood',
+            notes: 'Whole blood donation'
+          });
+        }
+        for (let i = 0; i < counts.plt; i++) {
+          demo.push({
+            id: `demo-yr-p-${idCounter++}`,
+            status: 'Completed',
+            scheduled_date: dateKey,
+            component: 'Platelets / Apheresis',
+            notes: 'Platelet apheresis session'
+          });
+        }
+      });
+
+      return demo;
+    }
+
     function buildSmoothPath(points) {
       if (points.length === 0) return '';
       if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
@@ -259,7 +353,7 @@
 
       const rangeSuffix = rangeLabel === 'This Week' ? 'units this week' : rangeLabel === 'This Year' ? 'units this year' : 'units this month';
       if (bigEl) bigEl.innerHTML = `${totalAll.toLocaleString()} <small>${rangeSuffix}</small>`;
-      if (legendEl) legendEl.innerHTML = `<span><i style="background:#E53935"></i>Whole Blood (${totalWhole})</span><span><i style="background:#263238"></i>Platelets / Apheresis (${totalPlt})</span>`;
+      if (legendEl) legendEl.innerHTML = `<span><i style="background:#E53935"></i>Whole Blood (${totalWhole.toLocaleString()})</span><span><i style="background:#263238"></i>Platelets / Apheresis (${totalPlt.toLocaleString()})</span>`;
 
       let peakIdx = 0;
       totals.forEach((v, idx) => { if (v > totals[peakIdx]) peakIdx = idx; });
@@ -347,9 +441,19 @@
 
       const allDrives = dbDrives.length > 0 ? dbDrives : localDrives;
       const allFacilities = dbHospitals.length > 0 ? dbHospitals : localFacilities;
-      const completedRecords = donationRecords.filter(r =>
+
+      const realCompletedRecords = donationRecords.filter(r =>
         r.status && (r.status.toLowerCase() === 'completed' || r.status.toLowerCase() === 'done')
       );
+
+      // Use real completed records if present, otherwise use demo analytics data
+      const chartRecords = realCompletedRecords.length > 0
+        ? donationRecords
+        : [...donationRecords, ...generateDemoDonationRecords()];
+
+      const displayCompletedCount = realCompletedRecords.length > 0
+        ? realCompletedRecords.length
+        : chartRecords.filter(r => (r.status || '').toLowerCase() === 'completed').length;
 
       document.getElementById('kpiDonors').textContent = donors.length;
       document.getElementById('kpiFacilities').innerHTML = `${allFacilities.length}<span class="tag red">Accredited</span>`;
@@ -362,16 +466,16 @@
         ? localApprovals.filter(a => a.status === 'Pending' || a.status === 'Flagged')
         : staffProfiles;
       document.getElementById('kpiPendingStaff').innerHTML = `${pendingStaffList.length}<span class="tag red">Staff Accounts</span>`;
-      document.getElementById('kpiCompletedDonations').innerHTML = `${completedRecords.length}<span class="tag sand">Units</span>`;
+      document.getElementById('kpiCompletedDonations').innerHTML = `${displayCompletedCount.toLocaleString()}<span class="tag sand">Units</span>`;
 
       let activeRange = 'This Month';
-      renderAnalyticsChart(donationRecords, activeRange);
+      renderAnalyticsChart(chartRecords, activeRange);
       document.querySelectorAll('.chart-card .tabs .tab').forEach(tab => {
         tab.addEventListener('click', () => {
           document.querySelectorAll('.chart-card .tabs .tab').forEach(t => t.classList.remove('active'));
           tab.classList.add('active');
           activeRange = tab.textContent.trim();
-          renderAnalyticsChart(donationRecords, activeRange);
+          renderAnalyticsChart(chartRecords, activeRange);
         });
       });
 
