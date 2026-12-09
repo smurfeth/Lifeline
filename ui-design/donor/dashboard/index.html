@@ -27,24 +27,24 @@
       background: #fcf9f9 !important;
       border: 1px solid #eadede !important;
       border-radius: 14px !important;
-      overflow: visible !important;
+      overflow: hidden !important;
     }
     .mini-map-frame {
       position: relative !important;
       flex: none !important;
       width: 100% !important;
-      height: 240px !important;
-      min-height: 240px !important;
+      height: 235px !important;
+      min-height: 235px !important;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid #e4d6d6;
-      background: #f1ede8;
+      background: #f4f1ea;
       z-index: 1;
     }
     #dashboardMiniMap {
       width: 100% !important;
-      height: 240px !important;
-      min-height: 240px !important;
+      height: 235px !important;
+      min-height: 235px !important;
       z-index: 1;
     }
     .mini-map-pill {
@@ -64,48 +64,57 @@
     }
     .mini-map-footer {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 9px;
       padding: 2px 2px 0;
     }
     .mini-map-info {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       min-width: 0;
     }
     .mini-map-info .material-symbols-outlined {
       font-size: 20px;
       flex-shrink: 0;
+      margin-top: 1px;
     }
-    .mini-map-info strong {
+    .mini-map-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .mini-map-text strong {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       color: #1f1717;
-      line-height: 1.25;
+      line-height: 1.3;
+      white-space: normal;
     }
-    .mini-map-info .small {
+    .mini-map-text .small {
       display: block;
-      font-size: 0.73rem;
-      color: #7d6b6b;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 0.74rem;
+      color: #6b5b5b;
+      line-height: 1.35;
+      margin-top: 1px;
+      white-space: normal;
+      word-break: break-word;
     }
     .mini-map-expand {
-      flex-shrink: 0;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 4px;
-      font-size: 0.75rem;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 0.78rem;
       font-weight: 700;
       color: #b91c1c;
       text-decoration: none;
       background: #fff1f2;
       border: 1px solid #fecdd3;
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 8px 12px;
+      border-radius: 9px;
       transition: all 0.15s ease;
     }
     .mini-map-expand:hover {
@@ -398,13 +407,13 @@
               <div class="mini-map-footer">
                 <div class="mini-map-info">
                   <span class="material-symbols-outlined red">location_on</span>
-                  <div>
+                  <div class="mini-map-text">
                     <strong>Interactive Drive Locator</strong>
-                    <span class="small" id="miniMapStatus">Tap a pin or open full map</span>
+                    <span class="small" id="miniMapStatus">Tap a pin to preview &amp; book</span>
                   </div>
                 </div>
                 <a class="mini-map-expand" href="../donation-drives/index.html">
-                  Full Map <span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span>
+                  Open Full Map <span class="material-symbols-outlined" style="font-size:15px;">open_in_new</span>
                 </a>
               </div>
             </div>
@@ -480,9 +489,10 @@
       );
     }
 
-    // Cebu Province Landmark Coordinates for Dashboard Mini-Map
+    // Cebu Province Hospitals, Campuses, Malls & Municipalities (North to South)
     const MINI_MAP_LANDMARKS = [
-      { keywords: ['cebu provincial hospital - bogo', 'taytayan', 'bogo'], lat: 11.0365, lng: 123.9972 },
+      // Northern Cebu & Islands
+      { keywords: ['cebu provincial hospital - bogo', 'cebu provincial hospital (bogo', 'taytayan', 'bogo city', 'bogo'], lat: 11.0365, lng: 123.9972 },
       { keywords: ['daanbantayan'], lat: 11.2519, lng: 124.0046 },
       { keywords: ['medellin'], lat: 11.1286, lng: 123.9624 },
       { keywords: ['san remigio'], lat: 11.0811, lng: 123.9389 },
@@ -491,54 +501,98 @@
       { keywords: ['sogod'], lat: 10.7513, lng: 124.0017 },
       { keywords: ['catmon'], lat: 10.7107, lng: 124.0156 },
       { keywords: ['carmen'], lat: 10.5912, lng: 124.0177 },
-      { keywords: ['danao'], lat: 10.5218, lng: 124.0273 },
+      { keywords: ['cebu provincial hospital - danao', 'danao'], lat: 10.5218, lng: 124.0273 },
       { keywords: ['compostela'], lat: 10.4573, lng: 124.0119 },
       { keywords: ['liloan'], lat: 10.4008, lng: 123.9994 },
-      { keywords: ['consolacion', 'mendero'], lat: 10.3765, lng: 123.9576 },
+      { keywords: ['bantayan', 'santa fe', 'madridejos'], lat: 11.1683, lng: 123.7231 },
+      { keywords: ['camotes', 'san francisco cebu', 'poro', 'tudela'], lat: 10.6425, lng: 124.3578 },
+
+      // Metro Cebu
+      { keywords: ['mendero', 'pitogo consolacion'], lat: 10.3762, lng: 123.9598 },
+      { keywords: ['sm city consolacion', 'sm consolacion'], lat: 10.3771, lng: 123.9579 },
+      { keywords: ['consolacion'], lat: 10.3765, lng: 123.9576 },
       { keywords: ['eversley', 'jagobiao'], lat: 10.3547, lng: 123.9479 },
-      { keywords: ['ucmed', 'chong hua hospital mandaue', 'rcy mandaue', 'mandaue'], lat: 10.3321, lng: 123.9357 },
-      { keywords: ['mactan doctors', 'allegiant', 'lapu-lapu', 'lapulapu', 'mactan'], lat: 10.3103, lng: 123.9494 },
+      { keywords: ['ucmed', 'university of cebu medical'], lat: 10.3264, lng: 123.9301 },
+      { keywords: ['chong hua hospital mandaue', 'chong hua mandaue'], lat: 10.3257, lng: 123.9293 },
+      { keywords: ['rcy mandaue', 'red cross mandaue', 'mandaue'], lat: 10.3321, lng: 123.9357 },
+      { keywords: ['mactan doctors', 'basak lapu'], lat: 10.2921, lng: 123.9634 },
+      { keywords: ['allegiant', 'arc hospital', 'agus'], lat: 10.2817, lng: 123.9781 },
+      { keywords: ['lapu-lapu district', 'lapu-lapu', 'lapulapu', 'mactan'], lat: 10.3103, lng: 123.9494 },
       { keywords: ['cordova'], lat: 10.2524, lng: 123.9491 },
-      { keywords: ['cebu doctors', 'cduh'], lat: 10.3137, lng: 123.8923 },
-      { keywords: ['chong hua', 'fuente'], lat: 10.3112, lng: 123.8916 },
-      { keywords: ['vicente sotto', 'vsmmc'], lat: 10.3075, lng: 123.8919 },
-      { keywords: ['perpetual succour'], lat: 10.3196, lng: 123.9016 },
-      { keywords: ['talisay', 'cebu south medical'], lat: 10.2447, lng: 123.8494 },
+      { keywords: ['cebu doctors', 'cduh', 'osmena blvd', 'osmeña blvd'], lat: 10.3137, lng: 123.8923 },
+      { keywords: ['chong hua', 'fuente osmena', 'fuente osmeña'], lat: 10.3112, lng: 123.8916 },
+      { keywords: ['vicente sotto', 'vsmmc', 'b. rodriguez'], lat: 10.3075, lng: 123.8919 },
+      { keywords: ['perpetual succour', 'gorordo'], lat: 10.3196, lng: 123.9016 },
+      { keywords: ['visayas community medical', 'vcmc'], lat: 10.3016, lng: 123.8986 },
+      { keywords: ['sacred heart hospital', 'southwestern university', 'swu'], lat: 10.3039, lng: 123.8906 },
+      { keywords: ['st. vincent', 'saint vincent'], lat: 10.3046, lng: 123.8927 },
+      { keywords: ['velez', 'cebu institute of medicine'], lat: 10.3114, lng: 123.8973 },
+      { keywords: ['miller hospital', 'adventist hospital cebu'], lat: 10.2968, lng: 123.8767 },
+      { keywords: ['philippine red cross cebu', 'red cross cebu'], lat: 10.3094, lng: 123.8936 },
+      { keywords: ['university of cebu banilad', 'uc banilad'], lat: 10.3385, lng: 123.9118 },
+      { keywords: ['university of cebu', 'uc main', 'sanciangko'], lat: 10.2966, lng: 123.8975 },
+      { keywords: ['university of san carlos talamban', 'usc talamban', 'usc tc'], lat: 10.3522, lng: 123.9132 },
+      { keywords: ['university of san carlos', 'usc main', 'p. del rosario'], lat: 10.3002, lng: 123.8979 },
+      { keywords: ['up cebu', 'university of the philippines cebu', 'lahug'], lat: 10.3223, lng: 123.8981 },
+      { keywords: ['cit-u', 'cebu institute of technology', 'n. bacalso'], lat: 10.2945, lng: 123.8813 },
+      { keywords: ['ayala center cebu', 'cebu business park'], lat: 10.3173, lng: 123.9056 },
+      { keywords: ['sm city cebu', 'mabolo'], lat: 10.3119, lng: 123.9182 },
+      { keywords: ['sm seaside', 'srp'], lat: 10.2818, lng: 123.8806 },
+      { keywords: ['it park', 'as fortuna'], lat: 10.3304, lng: 123.9061 },
+
+      // Southern & Western Cebu
+      { keywords: ['cebu south medical', 'talisay district', 'talisay'], lat: 10.2447, lng: 123.8494 },
       { keywords: ['minglanilla'], lat: 10.2452, lng: 123.7963 },
-      { keywords: ['naga'], lat: 10.2086, lng: 123.7580 },
-      { keywords: ['carcar'], lat: 10.1069, lng: 123.6402 },
+      { keywords: ['city of naga', 'naga cebu'], lat: 10.2086, lng: 123.7580 },
+      { keywords: ['san fernando'], lat: 10.1636, lng: 123.7069 },
+      { keywords: ['cebu provincial hospital - carcar', 'carcar'], lat: 10.1069, lng: 123.6402 },
+      { keywords: ['sibonga'], lat: 10.0156, lng: 123.6214 },
       { keywords: ['argao'], lat: 9.8825, lng: 123.6061 },
       { keywords: ['dalaguete'], lat: 9.7611, lng: 123.5350 },
       { keywords: ['oslob'], lat: 9.4628, lng: 123.3806 },
       { keywords: ['moalboal'], lat: 9.9422, lng: 123.3978 },
       { keywords: ['barili'], lat: 10.1144, lng: 123.5133 },
       { keywords: ['toledo'], lat: 10.3772, lng: 123.6386 },
-      { keywords: ['balamban'], lat: 10.4872, lng: 123.7145 },
+      { keywords: ['cebu provincial hospital - balamban', 'balamban'], lat: 10.4872, lng: 123.7145 },
       { keywords: ['tuburan'], lat: 10.7289, lng: 123.8242 }
     ];
 
-    function resolveMiniMapCoords(item, hospitalMap, idx = 0) {
+    function isWithinCebuBounds(lat, lng) {
+      return Number.isFinite(lat) && Number.isFinite(lng) &&
+        lat >= 9.35 && lat <= 11.40 &&
+        lng >= 123.20 && lng <= 124.50;
+    }
+
+    async function resolveMiniMapCoords(item, hospitalMap, idx = 0) {
       const latNum = Number(item.lat ?? item.latitude);
       const lngNum = Number(item.lng ?? item.longitude);
-      if (Number.isFinite(latNum) && Number.isFinite(lngNum) && latNum !== 0 && lngNum !== 0) {
+      if (isWithinCebuBounds(latNum, lngNum)) {
         return { lat: latNum, lng: lngNum };
       }
+
       if (item.map_url) {
         const m = String(item.map_url).match(/(?:@|!3d|[?&](?:q|ll|query)=)(-?\d+\.\d+)(?:,|!4d)(-?\d+\.\d+)/);
-        if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+        if (m) {
+          const lat = parseFloat(m[1]);
+          const lng = parseFloat(m[2]);
+          if (isWithinCebuBounds(lat, lng)) return { lat, lng };
+        }
       }
 
       const hosp = hospitalMap[item.hospital_id] || {};
       const text = [
-        item.title,
-        item.name,
+        item.facility_name,
+        item.host_name,
+        item.venue,
         item.venue_details,
-        item.location,
         item.address,
+        item.location,
         hosp.name,
         hosp.location,
         hosp.city,
-        hosp.address
+        hosp.address,
+        item.title,
+        item.name
       ].filter(Boolean).join(' ').toLowerCase();
 
       const angle = (idx * 137.5) * (Math.PI / 180);
@@ -546,16 +600,56 @@
       const offsetLat = Math.sin(angle) * jitter;
       const offsetLng = Math.cos(angle) * jitter;
 
+      // Special check when both Chong Hua and Mandaue appear
+      if (text.includes('chong hua') && text.includes('mandaue')) {
+        return { lat: 10.3257 + offsetLat, lng: 123.9293 + offsetLng };
+      }
+
       for (const lm of MINI_MAP_LANDMARKS) {
         if (lm.keywords.some((kw) => text.includes(kw))) {
           return { lat: lm.lat + offsetLat, lng: lm.lng + offsetLng };
         }
       }
 
+      // Live OpenStreetMap Nominatim lookup bounded strictly to Cebu Province
+      const candidateQueries = [
+        [item.address, 'Cebu, Philippines'].filter(Boolean).join(', '),
+        [item.facility_name || hosp.name, 'Cebu, Philippines'].filter(Boolean).join(', '),
+        [item.location || hosp.location, 'Cebu, Philippines'].filter(Boolean).join(', ')
+      ].filter((q, i, arr) => q && q !== 'Cebu, Philippines' && arr.indexOf(q) === i);
+
+      for (const query of candidateQueries) {
+        const storageKey = `lifeline_cebu_geo_v4_${query.toLowerCase()}`;
+        try {
+          const cached = localStorage.getItem(storageKey);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (isWithinCebuBounds(parsed.lat, parsed.lng)) {
+              return { lat: parsed.lat + offsetLat, lng: parsed.lng + offsetLng };
+            }
+          }
+          const url =
+            `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ph` +
+            `&viewbox=123.25,11.35,124.45,9.35&bounded=1&q=${encodeURIComponent(query)}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data[0]) {
+              const lat = parseFloat(data[0].lat);
+              const lng = parseFloat(data[0].lon);
+              if (isWithinCebuBounds(lat, lng)) {
+                localStorage.setItem(storageKey, JSON.stringify({ lat, lng }));
+                return { lat: lat + offsetLat, lng: lng + offsetLng };
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
       return { lat: 10.3157 + offsetLat, lng: 123.8854 + offsetLng };
     }
 
-    function initDashboardMiniMap(drives, hospitalMap, donorMunicipality) {
+    async function initDashboardMiniMap(drives, hospitalMap, donorMunicipality) {
       const mapEl = document.getElementById('dashboardMiniMap');
       const countPill = document.getElementById('miniMapPinCount');
       const statusText = document.getElementById('miniMapStatus');
@@ -564,10 +658,12 @@
       const miniMap = L.map('dashboardMiniMap', {
         zoomControl: false,
         attributionControl: false
-      }).setView([10.3157, 123.8854], 11);
+      }).setView([10.3157, 123.9050], 11);
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18
+      // Clean CartoDB Voyager street tiles (no cluttered sea boundary lines)
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd',
+        maxZoom: 19
       }).addTo(miniMap);
 
       L.control.zoom({ position: 'bottomright' }).addTo(miniMap);
@@ -577,32 +673,27 @@
         countPill.textContent = `${list.length} active pin${list.length === 1 ? '' : 's'}`;
       }
 
-      if (list.length === 0) {
-        if (statusText) statusText.textContent = 'Explore accredited centers in Cebu';
-       setTimeout(() => {
-        miniMap.invalidateSize();
-        if (bounds.length === 1) {
-          miniMap.setView(bounds[0], 13);
-        } else if (bounds.length > 1) {
-          miniMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 13 });
-        }
-      }, 200);
-        return;
-      }
-
       const bounds = [];
-      list.forEach((d, idx) => {
-        const coords = resolveMiniMapCoords(d, hospitalMap, idx);
+      const resolved = await Promise.all(
+        list.map(async (d, idx) => ({
+          drive: d,
+          coords: await resolveMiniMapCoords(d, hospitalMap, idx)
+        }))
+      );
+
+      resolved.forEach(({ drive: d, coords }) => {
+        const hosp = hospitalMap[d.hospital_id] || {};
         const title = d.title || d.name || 'Community Blood Drive';
-        const loc = d.displayLocation || d.location || 'Cebu Province';
+        const hostName = d.facility_name || hosp.name || '';
+        const loc = [hostName, d.displayLocation].filter(Boolean).join(' • ') || 'Cebu Province';
         const dateLabel = d.dateStr || 'Upcoming';
         const isOngoing = String(d.status || '').trim().toLowerCase() === 'ongoing';
 
         const icon = L.divIcon({
           className: '',
-          html: `<div class="mini-drive-pin ${isOngoing ? '' : 'upcoming'}"><img src="../../assets/blood-drop-character.svg" alt="" style="width:15px;height:15px;object-fit:contain;"></div>`,
-          iconSize: [26, 26],
-          iconAnchor: [13, 13]
+          html: `<div class="mini-drive-pin ${isOngoing ? '' : 'upcoming'}"><img src="../../assets/blood-drop-character.svg" alt="" style="width:16px;height:16px;object-fit:contain;"></div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
         });
 
         const params = new URLSearchParams({
@@ -612,16 +703,16 @@
         });
 
         const popupHtml = `
-          <div style="font-family:Inter,sans-serif;min-width:150px;">
+          <div style="font-family:Inter,sans-serif;min-width:160px;">
             <strong style="font-size:12px;color:#1f1717;display:block;margin-bottom:2px;">${escapeHtml(title)}</strong>
             <span style="font-size:11px;color:#5c4b4b;display:block;">${escapeHtml(loc)}</span>
             <span style="font-size:10px;color:#7d6b6b;display:block;margin:3px 0 6px;">${escapeHtml(dateLabel)}</span>
-            <a href="../submit-donation/index.html?${params.toString()}" style="display:inline-block;background:#b91c1c;color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;text-decoration:none;">Book Slot</a>
+            <a href="../submit-donation/index.html?${params.toString()}" style="display:inline-block;background:#b91c1c;color:#fff;font-size:11px;font-weight:600;padding:4px 9px;border-radius:6px;text-decoration:none;">Book Slot</a>
           </div>
         `;
 
         L.marker([coords.lat, coords.lng], { icon })
-          .bindTooltip(title, { direction: 'top', offset: [0, -10] })
+          .bindTooltip(title, { direction: 'top', offset: [0, -12] })
           .bindPopup(popupHtml)
           .addTo(miniMap);
 
@@ -629,18 +720,33 @@
       });
 
       if (statusText) {
-        statusText.textContent = donorMunicipality
-          ? `Showing ${list.length} drive${list.length === 1 ? '' : 's'} across Cebu`
-          : 'Tap a pin to preview & book';
+        if (list.length === 0) {
+          statusText.textContent = 'Explore accredited centers across Cebu';
+        } else if (donorMunicipality) {
+          statusText.textContent = `${list.length} active drive${list.length === 1 ? '' : 's'} mapped across Cebu`;
+        } else {
+          statusText.textContent = 'Tap any pin on the map to preview & book';
+        }
       }
 
-      if (bounds.length === 1) {
-        miniMap.setView(bounds[0], 13);
-      } else if (bounds.length > 1) {
-        miniMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
+      function frameCebuBounds() {
+        miniMap.invalidateSize();
+        if (bounds.length === 1) {
+          miniMap.setView(bounds[0], 13);
+        } else if (bounds.length > 1) {
+          miniMap.fitBounds(bounds, { padding: [32, 32], maxZoom: 13 });
+        } else {
+          miniMap.setView([10.3157, 123.9050], 11);
+        }
       }
 
-      setTimeout(() => miniMap.invalidateSize(), 120);
+      // Re-fit once container finishes painting so it never zooms out to country level
+      setTimeout(frameCebuBounds, 180);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => frameCebuBounds());
+        ro.observe(mapEl);
+        setTimeout(() => ro.disconnect(), 1500);
+      }
     }
 
     // 5-Tier Donor Milestone Achievement Helper
@@ -792,7 +898,10 @@
           const combinedLoc = [
             d.location,
             d.address,
+            d.venue,
             d.venue_details,
+            d.facility_name,
+            hosp.name,
             hosp.location,
             hosp.city,
             hosp.address
@@ -801,7 +910,7 @@
           const isNearDonor = matchesMunicipality(combinedLoc, normalizedDonorMuni);
           const dateStr = (d.event_date || d.drive_date || d.date || '').split('T')[0];
           const displayLocation =
-            d.venue_details || d.location || hosp.location || hosp.name || 'Accredited Blood Center';
+            d.venue_details || d.venue || d.location || hosp.location || hosp.name || 'Accredited Blood Center';
 
           return {
             ...d,
@@ -815,7 +924,7 @@
       const drivesToShow = (localDrives.length > 0 ? localDrives : eligibleDrives).slice(0, 3);
 
       // Initialize the embedded interactive mini-map with eligible drives
-      initDashboardMiniMap(eligibleDrives, hospitalMap, rawDonorMunicipality);
+      await initDashboardMiniMap(eligibleDrives, hospitalMap, rawDonorMunicipality);
 
       if (drivesNearSubtitle) {
         if (rawDonorMunicipality && localDrives.length > 0) {
