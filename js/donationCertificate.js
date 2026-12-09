@@ -26,6 +26,8 @@ function createCertificateDialog() {
       width: min(820px, calc(100vw - 32px));
       max-width: 820px;
       max-height: calc(100vh - 32px);
+      margin: auto;
+      overflow: auto;
       padding: 24px;
       border: 0;
       border-radius: 16px;
