@@ -12,21 +12,29 @@
   <style>
     /* ===== Embedded Interactive Drive Locator Mini-Map ===== */
     .map.mini-map-card {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      text-align: left;
-      padding: 10px;
-      gap: 9px;
-      margin-top: 12px;
-      background: #fcf9f9;
-      border: 1px solid #eadede;
-      border-radius: 14px;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
+      text-align: left !important;
+      padding: 12px !important;
+      gap: 10px !important;
+      margin-top: 12px !important;
+      background: #fcf9f9 !important;
+      border: 1px solid #eadede !important;
+      border-radius: 14px !important;
+      overflow: visible !important;
     }
     .mini-map-frame {
-      position: relative;
-      width: 100%;
-      height: 175px;
+      position: relative !important;
+      flex: none !important;
+      width: 100% !important;
+      height: 240px !important;
+      min-height: 240px !important;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid #e4d6d6;
@@ -34,23 +42,24 @@
       z-index: 1;
     }
     #dashboardMiniMap {
-      width: 100%;
-      height: 100%;
+      width: 100% !important;
+      height: 240px !important;
+      min-height: 240px !important;
       z-index: 1;
     }
     .mini-map-pill {
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 10px;
+      left: 10px;
       z-index: 500;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       color: #b91c1c;
       border: 1px solid #f3c6c6;
       border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 0.7rem;
+      padding: 4px 10px;
+      font-size: 0.72rem;
       font-weight: 700;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
       pointer-events: none;
     }
     .mini-map-footer {
@@ -58,27 +67,27 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 0 2px;
+      padding: 2px 2px 0;
     }
     .mini-map-info {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       min-width: 0;
     }
     .mini-map-info .material-symbols-outlined {
-      font-size: 19px;
+      font-size: 20px;
       flex-shrink: 0;
     }
     .mini-map-info strong {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: #1f1717;
       line-height: 1.25;
     }
     .mini-map-info .small {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: #7d6b6b;
       white-space: nowrap;
       overflow: hidden;
@@ -88,14 +97,14 @@
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      font-size: 0.74rem;
+      gap: 4px;
+      font-size: 0.75rem;
       font-weight: 700;
       color: #b91c1c;
       text-decoration: none;
       background: #fff1f2;
       border: 1px solid #fecdd3;
-      padding: 5px 9px;
+      padding: 6px 10px;
       border-radius: 8px;
       transition: all 0.15s ease;
     }
@@ -108,12 +117,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 26px;
-      height: 26px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: #b91c1c;
       border: 2.5px solid #ffffff;
-      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
     }
     .mini-drive-pin.upcoming {
       background: #1e293b;
@@ -570,7 +579,14 @@
 
       if (list.length === 0) {
         if (statusText) statusText.textContent = 'Explore accredited centers in Cebu';
-        setTimeout(() => miniMap.invalidateSize(), 120);
+       setTimeout(() => {
+        miniMap.invalidateSize();
+        if (bounds.length === 1) {
+          miniMap.setView(bounds[0], 13);
+        } else if (bounds.length > 1) {
+          miniMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 13 });
+        }
+      }, 200);
         return;
       }
 
