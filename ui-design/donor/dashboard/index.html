@@ -7,7 +7,118 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Material+Symbols+Outlined" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* ===== Embedded Interactive Drive Locator Mini-Map ===== */
+    .map.mini-map-card {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      padding: 10px;
+      gap: 9px;
+      margin-top: 12px;
+      background: #fcf9f9;
+      border: 1px solid #eadede;
+      border-radius: 14px;
+    }
+    .mini-map-frame {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #e4d6d6;
+      background: #f1ede8;
+      z-index: 1;
+    }
+    #dashboardMiniMap {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .mini-map-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.95);
+      color: #b91c1c;
+      border: 1px solid #f3c6c6;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      pointer-events: none;
+    }
+    .mini-map-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .mini-map-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .mini-map-info .material-symbols-outlined {
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .mini-map-info strong {
+      display: block;
+      font-size: 0.82rem;
+      color: #1f1717;
+      line-height: 1.25;
+    }
+    .mini-map-info .small {
+      display: block;
+      font-size: 0.72rem;
+      color: #7d6b6b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-map-expand {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #b91c1c;
+      text-decoration: none;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      padding: 5px 9px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+    .mini-map-expand:hover {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+    .mini-drive-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #b91c1c;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.28);
+    }
+    .mini-drive-pin.upcoming {
+      background: #1e293b;
+    }
+  </style>
 </head>
 <body>
   <!-- ===== Sidebar (opens with the menu button) ===== -->
@@ -270,10 +381,23 @@
             <div id="drivesList">
               <p class="small muted">Loading upcoming donation drives...</p>
             </div>
-            <div class="map">
-              <span class="material-symbols-outlined red">location_on</span>
-              <strong>Interactive Drive Locator</strong>
-              <span class="small">Explore accredited donation centers near you</span>
+            <div class="map mini-map-card">
+              <div class="mini-map-frame">
+                <div id="dashboardMiniMap" aria-label="Interactive mini-map of Cebu blood donation drives"></div>
+                <span class="mini-map-pill" id="miniMapPinCount">Cebu Province</span>
+              </div>
+              <div class="mini-map-footer">
+                <div class="mini-map-info">
+                  <span class="material-symbols-outlined red">location_on</span>
+                  <div>
+                    <strong>Interactive Drive Locator</strong>
+                    <span class="small" id="miniMapStatus">Tap a pin or open full map</span>
+                  </div>
+                </div>
+                <a class="mini-map-expand" href="../donation-drives/index.html">
+                  Full Map <span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span>
+                </a>
+              </div>
             </div>
           </section>
         </aside>
@@ -299,7 +423,8 @@
     });
   </script>
 
-  <!-- Official Supabase SDK & Live Dashboard Logic -->
+  <!-- Leaflet JS & Official Supabase SDK -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
     import { supabase } from '../../../js/supabaseClient.js';
@@ -344,6 +469,162 @@
         hay.includes(donorMuni) ||
         (coreTown.length >= 4 && hay.includes(coreTown))
       );
+    }
+
+    // Cebu Province Landmark Coordinates for Dashboard Mini-Map
+    const MINI_MAP_LANDMARKS = [
+      { keywords: ['cebu provincial hospital - bogo', 'taytayan', 'bogo'], lat: 11.0365, lng: 123.9972 },
+      { keywords: ['daanbantayan'], lat: 11.2519, lng: 124.0046 },
+      { keywords: ['medellin'], lat: 11.1286, lng: 123.9624 },
+      { keywords: ['san remigio'], lat: 11.0811, lng: 123.9389 },
+      { keywords: ['tabogon'], lat: 10.9416, lng: 124.0044 },
+      { keywords: ['borbon'], lat: 10.8407, lng: 124.0279 },
+      { keywords: ['sogod'], lat: 10.7513, lng: 124.0017 },
+      { keywords: ['catmon'], lat: 10.7107, lng: 124.0156 },
+      { keywords: ['carmen'], lat: 10.5912, lng: 124.0177 },
+      { keywords: ['danao'], lat: 10.5218, lng: 124.0273 },
+      { keywords: ['compostela'], lat: 10.4573, lng: 124.0119 },
+      { keywords: ['liloan'], lat: 10.4008, lng: 123.9994 },
+      { keywords: ['consolacion', 'mendero'], lat: 10.3765, lng: 123.9576 },
+      { keywords: ['eversley', 'jagobiao'], lat: 10.3547, lng: 123.9479 },
+      { keywords: ['ucmed', 'chong hua hospital mandaue', 'rcy mandaue', 'mandaue'], lat: 10.3321, lng: 123.9357 },
+      { keywords: ['mactan doctors', 'allegiant', 'lapu-lapu', 'lapulapu', 'mactan'], lat: 10.3103, lng: 123.9494 },
+      { keywords: ['cordova'], lat: 10.2524, lng: 123.9491 },
+      { keywords: ['cebu doctors', 'cduh'], lat: 10.3137, lng: 123.8923 },
+      { keywords: ['chong hua', 'fuente'], lat: 10.3112, lng: 123.8916 },
+      { keywords: ['vicente sotto', 'vsmmc'], lat: 10.3075, lng: 123.8919 },
+      { keywords: ['perpetual succour'], lat: 10.3196, lng: 123.9016 },
+      { keywords: ['talisay', 'cebu south medical'], lat: 10.2447, lng: 123.8494 },
+      { keywords: ['minglanilla'], lat: 10.2452, lng: 123.7963 },
+      { keywords: ['naga'], lat: 10.2086, lng: 123.7580 },
+      { keywords: ['carcar'], lat: 10.1069, lng: 123.6402 },
+      { keywords: ['argao'], lat: 9.8825, lng: 123.6061 },
+      { keywords: ['dalaguete'], lat: 9.7611, lng: 123.5350 },
+      { keywords: ['oslob'], lat: 9.4628, lng: 123.3806 },
+      { keywords: ['moalboal'], lat: 9.9422, lng: 123.3978 },
+      { keywords: ['barili'], lat: 10.1144, lng: 123.5133 },
+      { keywords: ['toledo'], lat: 10.3772, lng: 123.6386 },
+      { keywords: ['balamban'], lat: 10.4872, lng: 123.7145 },
+      { keywords: ['tuburan'], lat: 10.7289, lng: 123.8242 }
+    ];
+
+    function resolveMiniMapCoords(item, hospitalMap, idx = 0) {
+      const latNum = Number(item.lat ?? item.latitude);
+      const lngNum = Number(item.lng ?? item.longitude);
+      if (Number.isFinite(latNum) && Number.isFinite(lngNum) && latNum !== 0 && lngNum !== 0) {
+        return { lat: latNum, lng: lngNum };
+      }
+      if (item.map_url) {
+        const m = String(item.map_url).match(/(?:@|!3d|[?&](?:q|ll|query)=)(-?\d+\.\d+)(?:,|!4d)(-?\d+\.\d+)/);
+        if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+      }
+
+      const hosp = hospitalMap[item.hospital_id] || {};
+      const text = [
+        item.title,
+        item.name,
+        item.venue_details,
+        item.location,
+        item.address,
+        hosp.name,
+        hosp.location,
+        hosp.city,
+        hosp.address
+      ].filter(Boolean).join(' ').toLowerCase();
+
+      const angle = (idx * 137.5) * (Math.PI / 180);
+      const jitter = idx === 0 ? 0 : 0.00025;
+      const offsetLat = Math.sin(angle) * jitter;
+      const offsetLng = Math.cos(angle) * jitter;
+
+      for (const lm of MINI_MAP_LANDMARKS) {
+        if (lm.keywords.some((kw) => text.includes(kw))) {
+          return { lat: lm.lat + offsetLat, lng: lm.lng + offsetLng };
+        }
+      }
+
+      return { lat: 10.3157 + offsetLat, lng: 123.8854 + offsetLng };
+    }
+
+    function initDashboardMiniMap(drives, hospitalMap, donorMunicipality) {
+      const mapEl = document.getElementById('dashboardMiniMap');
+      const countPill = document.getElementById('miniMapPinCount');
+      const statusText = document.getElementById('miniMapStatus');
+      if (!mapEl || typeof L === 'undefined') return;
+
+      const miniMap = L.map('dashboardMiniMap', {
+        zoomControl: false,
+        attributionControl: false
+      }).setView([10.3157, 123.8854], 11);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18
+      }).addTo(miniMap);
+
+      L.control.zoom({ position: 'bottomright' }).addTo(miniMap);
+
+      const list = Array.isArray(drives) ? drives : [];
+      if (countPill) {
+        countPill.textContent = `${list.length} active pin${list.length === 1 ? '' : 's'}`;
+      }
+
+      if (list.length === 0) {
+        if (statusText) statusText.textContent = 'Explore accredited centers in Cebu';
+        setTimeout(() => miniMap.invalidateSize(), 120);
+        return;
+      }
+
+      const bounds = [];
+      list.forEach((d, idx) => {
+        const coords = resolveMiniMapCoords(d, hospitalMap, idx);
+        const title = d.title || d.name || 'Community Blood Drive';
+        const loc = d.displayLocation || d.location || 'Cebu Province';
+        const dateLabel = d.dateStr || 'Upcoming';
+        const isOngoing = String(d.status || '').trim().toLowerCase() === 'ongoing';
+
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="mini-drive-pin ${isOngoing ? '' : 'upcoming'}"><img src="../../assets/blood-drop-character.svg" alt="" style="width:15px;height:15px;object-fit:contain;"></div>`,
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        });
+
+        const params = new URLSearchParams({
+          drive: d.id,
+          ...(d.hospital_id ? { facility: d.hospital_id } : {}),
+          ...(d.dateStr ? { date: d.dateStr } : {})
+        });
+
+        const popupHtml = `
+          <div style="font-family:Inter,sans-serif;min-width:150px;">
+            <strong style="font-size:12px;color:#1f1717;display:block;margin-bottom:2px;">${escapeHtml(title)}</strong>
+            <span style="font-size:11px;color:#5c4b4b;display:block;">${escapeHtml(loc)}</span>
+            <span style="font-size:10px;color:#7d6b6b;display:block;margin:3px 0 6px;">${escapeHtml(dateLabel)}</span>
+            <a href="../submit-donation/index.html?${params.toString()}" style="display:inline-block;background:#b91c1c;color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;text-decoration:none;">Book Slot</a>
+          </div>
+        `;
+
+        L.marker([coords.lat, coords.lng], { icon })
+          .bindTooltip(title, { direction: 'top', offset: [0, -10] })
+          .bindPopup(popupHtml)
+          .addTo(miniMap);
+
+        bounds.push([coords.lat, coords.lng]);
+      });
+
+      if (statusText) {
+        statusText.textContent = donorMunicipality
+          ? `Showing ${list.length} drive${list.length === 1 ? '' : 's'} across Cebu`
+          : 'Tap a pin to preview & book';
+      }
+
+      if (bounds.length === 1) {
+        miniMap.setView(bounds[0], 13);
+      } else if (bounds.length > 1) {
+        miniMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
+      }
+
+      setTimeout(() => miniMap.invalidateSize(), 120);
     }
 
     // 5-Tier Donor Milestone Achievement Helper
@@ -516,6 +797,9 @@
 
       const localDrives = eligibleDrives.filter((d) => d.isNearDonor);
       const drivesToShow = (localDrives.length > 0 ? localDrives : eligibleDrives).slice(0, 3);
+
+      // Initialize the embedded interactive mini-map with eligible drives
+      initDashboardMiniMap(eligibleDrives, hospitalMap, rawDonorMunicipality);
 
       if (drivesNearSubtitle) {
         if (rawDonorMunicipality && localDrives.length > 0) {
