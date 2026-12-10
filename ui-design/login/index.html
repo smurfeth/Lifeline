@@ -176,8 +176,7 @@
         if (!loadingScreen) return;
         loadingScreen.hidden = false;
         loadingScreen.setAttribute('aria-hidden', 'false');
-        // next frame so the fade-in transition runs
-        requestAnimationFrame(() => loadingScreen.classList.add('is-visible'));
+        loadingScreen.classList.add('is-visible');
         setLoadingStep(title, subtitle, progress);
       }
 

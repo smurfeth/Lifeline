@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const loginForm = document.getElementById('login-form') || document.querySelector('form');
   if (!loginForm) return;
+  const loadingScreen = document.getElementById('loadingScreen');
 
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -70,6 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    if (loadingScreen) loadingScreen.hidden = false;
+
     const submitBtn = loginForm.querySelector('button[type="submit"]');
     const originalHtml = submitBtn?.innerHTML;
     if (submitBtn) {
@@ -80,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
+        if (loadingScreen) loadingScreen.hidden = true;
         showToast(error.message, 'error');
         return;
       }
@@ -103,6 +107,10 @@ document.addEventListener('DOMContentLoaded', () => {
           window.location.href = '../donor/dashboard/index.html';
         }
       }, 600);
+    } catch (error) {
+      console.error('Unable to complete sign in:', error);
+      if (loadingScreen) loadingScreen.hidden = true;
+      showToast('Unable to sign in right now. Please try again.', 'error');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
