@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lifeline - Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -17,9 +20,21 @@
     <p>Don't have an account? <a href="register.html">Sign Up</a></p>
   </div>
 
-  <div id="loadingScreen" class="login-loading-screen" role="status" aria-live="polite" hidden>
-    <span class="login-loading-spinner" aria-hidden="true"></span>
-    <p>Signing you in...</p>
+  <div id="loadingScreen" class="login-loading-screen" role="status" aria-live="polite" aria-hidden="true" hidden>
+    <div class="login-loading-content">
+      <div class="login-loading-logo-ring">
+        <span class="login-loading-ring-spin" aria-hidden="true"></span>
+        <div class="login-loading-logo">
+          <img src="ui-design/login/assets/lifeline-logo.jpg" alt="">
+        </div>
+      </div>
+      <div class="login-loading-brand">
+        <span class="login-loading-brand-life">LIFE</span><span class="login-loading-brand-line">LINE</span>
+      </div>
+      <p class="login-loading-text" id="loginLoadingText">Signing you in...</p>
+      <p class="login-loading-subtext" id="loginLoadingSubtext">Please wait while we prepare your account.</p>
+      <div class="login-loading-bar" aria-hidden="true"><span id="loginLoadingBarFill"></span></div>
+    </div>
   </div>
 
   <!-- Supabase CDN and Page Script -->
