@@ -3927,6 +3927,8 @@
   padding: 24px;
   background: linear-gradient(180deg, #fff1fa 0%, #fff8f5 50%, #fff 100%);
   opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   transition: opacity 250ms ease;
 }
 
@@ -3936,6 +3938,8 @@
 
 .login-loading-screen.is-visible {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .login-loading-content {

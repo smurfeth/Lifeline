@@ -648,6 +648,8 @@ html, body {
   padding: 24px;
   background: var(--bg-page);
   opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   transition: opacity 250ms ease;
 }
 
@@ -657,6 +659,8 @@ html, body {
 
 .loading-screen.is-visible {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .loading-content {
