@@ -1,90 +1,7 @@
-// js/login.js — Unified Donor, Staff & Admin Login + Password Eye Toggle + Loading Screen
+// js/login.js — Unified Donor, Staff & Admin Login + Password Eye Toggle
 import { supabase } from './supabaseClient.js';
 import { showToast } from './toast.js';
 
-/* ==========================================================================
-   Loading screen (injected by this script, so no HTML or CSS edits are needed)
-   ========================================================================== */
-const MIN_LOADER_MS = 1500; // minimum time the loading screen stays visible
-
-const LOADER_MESSAGES = {
-  donor: 'Opening your donor portal…',
-  staff: 'Opening your staff station…',
-  admin: 'Opening the admin console…'
-};
-
-function injectLoader() {
-  if (document.getElementById('pageLoader')) return;
-
-  const style = document.createElement('style');
-  style.textContent = `
-    .page-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      background: linear-gradient(180deg, #FFF1FA 0%, #FFF8F5 50%, #FFFFFF 100%);
-    }
-    .page-loader.is-visible { display: flex; }
-    .page-loader-spinner {
-      width: 46px;
-      height: 46px;
-      border: 4px solid rgba(229, 57, 53, 0.15);
-      border-top-color: #E53935;
-      border-radius: 50%;
-      animation: loaderSpin 0.8s linear infinite !important;
-    }
-    .page-loader-text {
-      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      font-size: 13px;
-      font-weight: 500;
-      color: #6B7280;
-    }
-    @keyframes loaderSpin { to { transform: rotate(360deg); } }
-  `;
-  document.head.appendChild(style);
-
-  const loader = document.createElement('div');
-  loader.id = 'pageLoader';
-  loader.className = 'page-loader';
-  loader.setAttribute('role', 'status');
-  loader.setAttribute('aria-live', 'polite');
-  loader.setAttribute('aria-hidden', 'true');
-  loader.innerHTML = `
-    <div class="page-loader-spinner" aria-hidden="true"></div>
-    <p class="page-loader-text" id="pageLoaderText">Signing you in…</p>
-  `;
-  document.body.appendChild(loader);
-}
-
-function showLoader(message) {
-  const loader = document.getElementById('pageLoader');
-  const text = document.getElementById('pageLoaderText');
-  if (!loader) return;
-  if (text && message) text.textContent = message;
-  loader.classList.add('is-visible');
-  loader.setAttribute('aria-hidden', 'false');
-}
-
-function hideLoader() {
-  const loader = document.getElementById('pageLoader');
-  if (!loader) return;
-  loader.classList.remove('is-visible');
-  loader.setAttribute('aria-hidden', 'true');
-}
-
-function setLoaderText(message) {
-  const text = document.getElementById('pageLoaderText');
-  if (text) text.textContent = message;
-}
-
-/* ==========================================================================
-   Password visibility toggles (unchanged)
-   ========================================================================== */
 function wirePasswordVisibilityToggles() {
   document.querySelectorAll('input[type="password"]').forEach((pwdInput) => {
     const wrapper = pwdInput.parentElement;
@@ -128,17 +45,8 @@ function wirePasswordVisibilityToggles() {
   });
 }
 
-/* ==========================================================================
-   Login
-   ========================================================================== */
 document.addEventListener('DOMContentLoaded', () => {
-  injectLoader();
   wirePasswordVisibilityToggles();
-
-  // Restore the page if the browser returns here via the Back button (bfcache)
-  window.addEventListener('pageshow', (e) => {
-    if (e.persisted) hideLoader();
-  });
 
   const loginForm = document.getElementById('login-form') || document.querySelector('form');
   if (!loginForm) return;
@@ -212,8 +120,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const submitBtn = loginForm.querySelector('button[type="submit"]');
     const originalHtml = submitBtn?.innerHTML;
-    let redirecting = false;
-
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Signing in...';
@@ -232,16 +138,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-<<<<<<< Updated upstream
       setLoadingStep('Welcome back!', 'Securing your session.', 45);
       await wait(250);
       setLoadingStep('Loading your profile...', 'Checking your account role.', 70);
-=======
-      // Credentials accepted: show the full-screen loader for every role
-      showLoader('Signing you in…');
-      const loaderShownAt = Date.now();
-
->>>>>>> Stashed changes
       const user = data.user;
       let profile = null;
       try {
@@ -260,21 +159,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const role = (profile?.role || user.user_metadata?.role || 'donor').toLowerCase();
-      setLoaderText(LOADER_MESSAGES[role] || LOADER_MESSAGES.donor);
+      showToast('Signed in successfully! Redirecting...', 'success');
 
-<<<<<<< Updated upstream
       setLoadingStep('Preparing your dashboard...', 'Almost there.', 90);
       await wait(900);
       setLoadingStep('Opening your dashboard...', 'Redirecting now.', 100);
       await wait(250);
 
-=======
-      // Keep the loader on screen for at least MIN_LOADER_MS
-      const wait = Math.max(0, MIN_LOADER_MS - (Date.now() - loaderShownAt));
-      await new Promise((resolve) => setTimeout(resolve, wait));
-
-      redirecting = true;
->>>>>>> Stashed changes
       if (role === 'admin') {
         window.location.href = '../admin/dashboard/index.html';
       } else if (role === 'staff') {
@@ -282,21 +173,13 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         window.location.href = '../donor/dashboard/index.html';
       }
-<<<<<<< Updated upstream
     } catch (error) {
       console.error('Unable to complete sign in:', error);
       hideLoading();
       showToast('Unable to sign in right now. Please try again.', 'error');
       signInInProgress = false;
-=======
-    } catch (err) {
-      console.error('Login error:', err);
-      hideLoader();
-      showToast('Something went wrong while signing in. Please try again.', 'error');
->>>>>>> Stashed changes
     } finally {
-      // Leave the button locked while the page is redirecting
-      if (submitBtn && !redirecting) {
+      if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalHtml;
       }
