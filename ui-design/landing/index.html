@@ -24,10 +24,10 @@
       </a>
 
       <nav class="nav-links">
-        <a href="#" class="active">Home</a>
+        <a href="#home" class="active" aria-current="location">Home</a>
         <a href="#how-it-works">How It Works</a>
         <a href="#drives">Donation Drives</a>
-        <a href="#contact">About Us</a>
+        <a href="#about">About Us</a>
       </nav>
 
       <div class="nav-actions">
@@ -40,7 +40,7 @@
 
   <main>
     <!-- HERO -->
-    <section class="hero">
+    <section class="hero" id="home">
       <img class="hero-orbs" src="../assets/Ambient%20glowing%20orbs.png" alt="">
       <div class="container">
         <div class="hero-content">
@@ -424,6 +424,31 @@
       showAllLandingDrives = !showAllLandingDrives;
       renderLandingDrivesSection();
     });
+
+    const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+    const navSections = navLinks
+      .map(link => document.querySelector(link.getAttribute('href')))
+      .filter(Boolean);
+
+    function updateActiveNavLink() {
+      const currentSection = navSections.reduce((activeSection, section) => {
+        return section.getBoundingClientRect().top <= 100 ? section : activeSection;
+      }, navSections[0]);
+
+      navLinks.forEach(link => {
+        const isActive = link.getAttribute('href') === `#${currentSection.id}`;
+        link.classList.toggle('active', isActive);
+        if (isActive) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', updateActiveNavLink, { passive: true });
+    window.addEventListener('hashchange', updateActiveNavLink);
+    updateActiveNavLink();
 
     document.addEventListener('DOMContentLoaded', loadLandingDrives);
   </script>
