@@ -725,17 +725,12 @@ html, body {
   }
 }
 
-/* Reduced motion: drop decorative animation, but keep the loading spinner turning (it signals progress) */
+/* Reduced motion: keep the spinner moving (it signals progress), slow it down, drop everything else */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .page-loader-spinner {
-    animation-duration: 1.6s !important;
-    animation-iteration-count: infinite !important;
   }
 }
