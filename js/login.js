@@ -54,6 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const loadingText = document.getElementById('loginLoadingText');
   const loadingSubtext = document.getElementById('loginLoadingSubtext');
   const loadingBarFill = document.getElementById('loginLoadingBarFill');
+  let loadingHideTimer = null;
+  let signInInProgress = false;
 
   function setLoadingStep(title, subtitle, progress) {
     if (loadingText) loadingText.textContent = title;
@@ -63,6 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showLoading(title, subtitle, progress) {
     if (!loadingScreen) return;
+    if (loadingHideTimer) {
+      clearTimeout(loadingHideTimer);
+      loadingHideTimer = null;
+    }
     loadingScreen.hidden = false;
     loadingScreen.setAttribute('aria-hidden', 'false');
     loadingScreen.classList.add('is-visible');
@@ -73,16 +79,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!loadingScreen) return;
     loadingScreen.classList.remove('is-visible');
     loadingScreen.setAttribute('aria-hidden', 'true');
-    setTimeout(() => {
+    if (loadingHideTimer) clearTimeout(loadingHideTimer);
+    loadingHideTimer = setTimeout(() => {
       loadingScreen.hidden = true;
       if (loadingBarFill) loadingBarFill.style.width = '0%';
+      loadingHideTimer = null;
     }, 250);
   }
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const withTimeout = (promise, ms, timeoutMessage) => Promise.race([
+    promise,
+    wait(ms).then(() => {
+      throw new Error(timeoutMessage);
+    })
+  ]);
 
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (signInInProgress) return;
 
     const email = (
       document.getElementById('email')?.value ||
@@ -100,6 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    signInInProgress = true;
     showLoading('Signing you in...', 'Verifying your credentials.', 15);
 
     const submitBtn = loginForm.querySelector('button[type="submit"]');
@@ -110,10 +126,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await withTimeout(
+        supabase.auth.signInWithPassword({ email, password }),
+        15000,
+        'The sign-in request timed out.'
+      );
       if (error) {
         hideLoading();
         showToast(error.message, 'error');
+        signInInProgress = false;
         return;
       }
 
@@ -121,11 +142,21 @@ document.addEventListener('DOMContentLoaded', () => {
       await wait(250);
       setLoadingStep('Loading your profile...', 'Checking your account role.', 70);
       const user = data.user;
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single();
+      let profile = null;
+      try {
+        const profileResult = await withTimeout(
+          supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', user.id)
+            .single(),
+          8000,
+          'Profile lookup timed out.'
+        );
+        profile = profileResult.data;
+      } catch (profileError) {
+        console.warn('Could not load profile role; using account metadata:', profileError);
+      }
 
       const role = (profile?.role || user.user_metadata?.role || 'donor').toLowerCase();
       showToast('Signed in successfully! Redirecting...', 'success');
@@ -146,11 +177,21 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error('Unable to complete sign in:', error);
       hideLoading();
       showToast('Unable to sign in right now. Please try again.', 'error');
+      signInInProgress = false;
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalHtml;
       }
+    }
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      hideLoading();
+      signInInProgress = false;
+      const submitBtn = loginForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 });

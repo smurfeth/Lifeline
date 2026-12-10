@@ -652,7 +652,11 @@ html, body {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 200ms ease, visibility 200ms ease;
+  transition: opacity 250ms ease;
+}
+
+.loading-screen[hidden] {
+  display: none;
 }
 
 .page-loader.is-visible {
