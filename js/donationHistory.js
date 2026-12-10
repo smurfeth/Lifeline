@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let allRecords = [];
 
-  // 4. Fetch donor's real records from Supabase
+  // 4. Fetch donor's real records from Supabase (own records only)
   async function loadRecords() {
     const { data: records, error } = await supabase
       .from('donation_records')
@@ -367,11 +367,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       })
       .join('');
 
+    // Wire "View Certificate" buttons (donor can only open their own certificate)
     logsContainer.querySelectorAll('[data-certificate-id]').forEach((button) => {
       button.addEventListener('click', () => {
         const record = allRecords.find((item) => String(item.id) === button.dataset.certificateId);
         if (!record) {
           showToast('Could not find this donation record.', 'error');
+          return;
+        }
+
+        // Ownership check: only the donor who owns this record may view its certificate
+        if (record.donor_id !== user.id) {
+          showToast('You can only view your own certificate.', 'error');
           return;
         }
 

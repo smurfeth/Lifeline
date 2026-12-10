@@ -1516,13 +1516,21 @@
       if (leafletMap) return leafletMap;
       if (typeof L === 'undefined') return null;
 
-      leafletMap = L.map('drivesLeafletMap', { zoomControl: true }).setView([10.3157, 123.8854], 12);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        subdomains: 'abcd',
-        maxNativeZoom: 18,
+      leafletMap = L.map('drivesLeafletMap', {
+        zoomControl: true,
+        scrollWheelZoom: true,
+        doubleClickZoom: true,
+        touchZoom: true,
+        maxZoom: 19
+      }).setView([10.3157, 123.8854], 12);
+
+      // Esri World Street Map with maxNativeZoom: 16 prevents gray "Map data not yet available" tiles
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxNativeZoom: 16,
         maxZoom: 19
       }).addTo(leafletMap);
+
       markersLayer = L.layerGroup().addTo(leafletMap);
       return leafletMap;
     }
@@ -1747,11 +1755,11 @@
 
       // Focus selected pin without zooming out when clicked; only fitBounds on initial load / "Fit All"
       if (focusSelected && activeCoords) {
-        const targetZoom = Math.max(map.getZoom(), 14);
-        map.setView([activeCoords.lat, activeCoords.lng], targetZoom, { animate: true });
+        const targetZoom = Math.max(map.getZoom(), 15);
+        map.flyTo([activeCoords.lat, activeCoords.lng], targetZoom, { duration: 0.45 });
       } else if (fitBounds) {
         if (bounds.length === 1) {
-          map.setView(bounds[0], 14);
+          map.setView(bounds[0], 15);
         } else if (bounds.length > 1) {
           map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 });
         }
