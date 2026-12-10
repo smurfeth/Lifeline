@@ -329,6 +329,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     ? `<button class="btn btn-sm btn-light" type="button" data-certificate-id="${escapeHtml(rec.id)}">
                          <span class="material-symbols-outlined">workspace_premium</span>View Certificate
                        </button>`
+                    : isApproved
+                    ? `<button class="btn btn-sm btn-light" type="button" disabled
+                         title="Available once your donation is completed"
+                         style="opacity:.55;cursor:not-allowed;transform:none;">
+                         <span class="material-symbols-outlined">workspace_premium</span>View Certificate
+                       </button>`
                     : ''
                 }
                 ${

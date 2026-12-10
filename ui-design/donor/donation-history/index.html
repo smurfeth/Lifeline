@@ -135,6 +135,32 @@
     </div>
   </main>
 
+  <!-- ===== Donation certificate (native dialog, centered automatically) ===== -->
+  <dialog class="cert-dialog" id="certDialog" aria-labelledby="certTitle">
+    <div class="cert" id="certPaper">
+      <img class="cert-logo" src="../../assets/Lifeline%20Logo.png" alt="Lifeline logo">
+      <p class="cert-eyebrow">Lifeline Blood Donation Program</p>
+      <h2 id="certTitle">Certificate of Appreciation</h2>
+      <p class="cert-small">This certificate is proudly presented to</p>
+      <p class="cert-name" id="certName">Donor Name</p>
+      <p class="cert-text">
+        for generously donating <b id="certMl">450</b> mL of
+        <b id="certBlood">O+</b> blood on <b id="certDate">January 1, 2026</b>
+        at <b id="certFacility">Facility</b>. Your gift gives someone a second chance.
+      </p>
+      <div class="cert-foot">
+        <div><span id="certRef">Ref: —</span><small>Record ID</small></div>
+        <div><span>Lifeline</span><small>Your Blood. Their Hope.</small></div>
+      </div>
+    </div>
+    <div class="cert-actions">
+      <button class="btn btn-light btn-sm" type="button" id="certClose">Close</button>
+      <button class="btn btn-primary btn-sm" type="button" id="certPrint">
+        <span class="material-symbols-outlined">print</span> Print / Save PDF
+      </button>
+    </div>
+  </dialog>
+
   <!-- Sidebar toggle -->
   <script>
     const body = document.body;
@@ -153,6 +179,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../../../js/toast.js"></script>
   <script type="module" src="../../../js/donationHistory.js"></script>
+  <script type="module" src="../../../js/certificate.js"></script>
   <script type="module" src="../../../js/donorAvatar.js"></script>
   <script src="../../supabaseClient.js"></script>
 </body>

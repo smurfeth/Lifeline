@@ -116,7 +116,7 @@
             <span class="btn-icon" aria-hidden="true">
               <img src="assets/container.svg" alt="" width="15" height="15">
             </span>
-            <span id="submitLabel">Sign In to Lifeline</span>
+            <span>Sign In to Lifeline</span>
           </button>
         </form>
 
@@ -131,10 +131,10 @@
     </div>
   </div>
 
-  <!-- Full-screen loading screen (shown after a successful sign-in, for every role) -->
-  <div id="pageLoader" class="page-loader" role="status" aria-live="polite" aria-hidden="true">
-    <div class="page-loader-spinner" aria-hidden="true"></div>
-    <p class="page-loader-text" id="pageLoaderText">Signing you in…</p>
+  <!-- LOADING SCREEN (added) -->
+  <div id="pageLoader" class="page-loader">
+    <div class="page-loader-spinner"></div>
+    <p class="page-loader-text">Signing you in…</p>
   </div>
 
   <!-- Official Supabase SDK & Authentication Logic -->
@@ -150,70 +150,6 @@
       const authAlert = document.getElementById('authAlert');
       const forgotPasswordLink = document.getElementById('forgotPasswordLink');
       const submitBtn = document.getElementById('submitBtn');
-      const submitLabel = document.getElementById('submitLabel');
-      const pageLoader = document.getElementById('pageLoader');
-      const pageLoaderText = document.getElementById('pageLoaderText');
-
-<<<<<<< Updated upstream
-      const loadingScreen = document.getElementById('loadingScreen');
-      const loadingText = document.getElementById('loadingText');
-      const loadingSubtext = document.getElementById('loadingSubtext');
-      const loadingBarFill = document.getElementById('loadingBarFill');
-      let loadingHideTimer = null;
-      let signInInProgress = false;
-
-      // Loading screen helpers
-      function showLoading(title, subtitle, progress) {
-        if (!loadingScreen) return;
-        if (loadingHideTimer) {
-          clearTimeout(loadingHideTimer);
-          loadingHideTimer = null;
-        }
-        loadingScreen.hidden = false;
-        loadingScreen.setAttribute('aria-hidden', 'false');
-        loadingScreen.classList.add('is-visible');
-        setLoadingStep(title, subtitle, progress);
-      }
-
-      function setLoadingStep(title, subtitle, progress) {
-        if (title && loadingText) loadingText.textContent = title;
-        if (subtitle && loadingSubtext) loadingSubtext.textContent = subtitle;
-        if (typeof progress === 'number' && loadingBarFill) loadingBarFill.style.width = progress + '%';
-      }
-
-      function hideLoading() {
-        if (!loadingScreen) return;
-        loadingScreen.classList.remove('is-visible');
-        loadingScreen.setAttribute('aria-hidden', 'true');
-        if (loadingHideTimer) clearTimeout(loadingHideTimer);
-        loadingHideTimer = setTimeout(() => {
-          loadingScreen.hidden = true;
-          if (loadingBarFill) loadingBarFill.style.width = '0%';
-          loadingHideTimer = null;
-        }, 250);
-      }
-
-      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-      const withTimeout = (promise, ms, timeoutMessage) => Promise.race([
-        promise,
-        wait(ms).then(() => {
-          throw new Error(timeoutMessage);
-        })
-      ]);
-
-      // Start downloading the target page in the background so it opens faster
-      function prefetchPage(url) {
-        try {
-          const link = document.createElement('link');
-          link.rel = 'prefetch';
-          link.href = url;
-          document.head.appendChild(link);
-        } catch (_) { /* prefetch is optional */ }
-      }
-=======
-      const SUBMIT_LABEL_DEFAULT = 'Sign In to Lifeline';
-      const MIN_LOADER_MS = 1500; // minimum time the loading screen stays visible
->>>>>>> Stashed changes
 
       // Toggle password visibility
       if (togglePasswordBtn && passwordInput && togglePasswordIcon) {
@@ -252,50 +188,16 @@
         authAlert.style.display = 'none';
       }
 
-      // Button state helpers
-      function setSubmitting(isSubmitting) {
-        submitBtn.disabled = isSubmitting;
-        submitLabel.textContent = isSubmitting ? 'Signing in…' : SUBMIT_LABEL_DEFAULT;
-      }
-
-      // Loading screen helpers
-      function showLoader(message) {
-        pageLoaderText.textContent = message;
-        pageLoader.style.transition = 'none'; // appear instantly, no fade-in
-        pageLoader.classList.add('is-visible');
-        pageLoader.setAttribute('aria-hidden', 'false');
-      }
-
-      function hideLoader() {
-        pageLoader.classList.remove('is-visible');
-        pageLoader.setAttribute('aria-hidden', 'true');
-      }
-
-      // Restore the page if the browser returns here via the Back button (bfcache)
-      window.addEventListener('pageshow', (e) => {
-        if (e.persisted) {
-          hideLoader();
-          setSubmitting(false);
-        }
-      });
-
       const portalRoutes = {
         donor: '../donor/dashboard/index.html',
         staff: '../staff/dashboard/index.html',
         admin: '../admin/dashboard/index.html'
       };
 
-      const loaderMessages = {
-        donor: 'Opening your donor portal…',
-        staff: 'Opening your staff station…',
-        admin: 'Opening the admin console…'
-      };
-
       // Form validation & Supabase Auth submission
       if (form) {
         form.addEventListener('submit', async (e) => {
           e.preventDefault();
-          if (signInInProgress) return;
           clearAlert();
 
           const email = document.getElementById('identifier').value.trim();
@@ -313,36 +215,23 @@
             return;
           }
 
-<<<<<<< Updated upstream
           submitBtn.disabled = true;
-          signInInProgress = true;
-          showLoading('Signing you in...', 'Verifying your credentials.', 15);
-=======
-          setSubmitting(true);
->>>>>>> Stashed changes
 
           try {
             // 1. Authenticate using official Supabase SDK
-            const { data, error } = await withTimeout(
-              supabase.auth.signInWithPassword({ email, password }),
-              15000,
-              'The sign-in request timed out.'
-            );
+            const { data, error } = await supabase.auth.signInWithPassword({
+              email,
+              password
+            });
 
             if (error) {
               showAlert(error.message || 'Invalid email or password.');
-<<<<<<< Updated upstream
               submitBtn.disabled = false;
-              signInInProgress = false;
-=======
-              setSubmitting(false);
->>>>>>> Stashed changes
               return;
             }
 
-            // Credentials accepted: show the full-screen loader for every role
-            showLoader('Signing you in…');
-            const loaderShownAt = Date.now();
+            // LOADING SCREEN (added): show it once the credentials are accepted
+            document.getElementById('pageLoader').classList.add('is-visible');
 
             // Save session keys expected by ui-design/supabaseClient.js
             if (data?.session) {
@@ -354,70 +243,28 @@
             }
 
             // 2. Fetch role from public.profiles (fallback to user_metadata)
-<<<<<<< Updated upstream
-            setLoadingStep('Loading your profile...', 'Checking your account role.', 70);
-            let profile = null;
-            try {
-              const profileResult = await withTimeout(
-                supabase
-                  .from('profiles')
-                  .select('role')
-                  .eq('id', data.user.id)
-                  .single(),
-                8000,
-                'Profile lookup timed out.'
-              );
-              profile = profileResult.data;
-            } catch (profileError) {
-              console.warn('Could not load profile role; using account metadata:', profileError);
-            }
-=======
             const { data: profile } = await supabase
               .from('profiles')
               .select('role')
               .eq('id', data.user.id)
               .single();
->>>>>>> Stashed changes
 
             const role = (profile?.role || data.user?.user_metadata?.role || 'donor').toLowerCase();
             localStorage.setItem('lifeline_role', role);
 
-            // Role-specific loading message, then redirect
-            pageLoaderText.textContent = loaderMessages[role] || loaderMessages.donor;
+            const targetPortal = portalRoutes[role] || '../donor/dashboard/index.html';
 
-            const targetPortal = portalRoutes[role] || portalRoutes.donor;
-
-            // Keep the loader on screen for at least MIN_LOADER_MS
-            const wait = Math.max(0, MIN_LOADER_MS - (Date.now() - loaderShownAt));
-            await new Promise((resolve) => setTimeout(resolve, wait));
-
-            window.location.href = targetPortal;
+            // LOADING SCREEN (added): keep it visible for 1.5 seconds before redirecting
+            setTimeout(() => { window.location.href = targetPortal; }, 1500);
           } catch (err) {
             console.error('Database auth error:', err);
-            hideLoader();
+            document.getElementById('pageLoader').classList.remove('is-visible'); // LOADING SCREEN (added)
             const detail = err && err.message ? err.message : String(err);
             showAlert(`Connection to database failed (${detail}). Please verify your Supabase project status and keys.`);
-<<<<<<< Updated upstream
             submitBtn.disabled = false;
-            signInInProgress = false;
           }
         });
       }
-
-      // If the user comes back with the browser's Back button, don't leave the loader stuck on screen
-      window.addEventListener('pageshow', (event) => {
-        if (event.persisted) {
-          hideLoading();
-          if (submitBtn) submitBtn.disabled = false;
-          signInInProgress = false;
-        }
-      });
-=======
-            setSubmitting(false);
-          }
-        });
-      }
->>>>>>> Stashed changes
     });
   </script>
 </body>
